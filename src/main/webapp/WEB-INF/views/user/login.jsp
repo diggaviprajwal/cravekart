@@ -25,42 +25,63 @@
 }
 @keyframes ckFloatSoft {
     0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-6px); }
+    50% { transform: translateY(-8px); }
+}
+@keyframes ckFloatAlt {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(7px); }
 }
 @keyframes ckPulseGlow {
-    0%, 100% { transform: scale(1); opacity: 0.85; }
-    50% { transform: scale(1.06); opacity: 1; }
+    0%, 100% { transform: scale(0.96); opacity: 0.78; }
+    50% { transform: scale(1.08); opacity: 1; }
+}
+@keyframes ckFadeRise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ckProgressFill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+@keyframes ckBadgePop {
+    0% { opacity: 0.35; transform: translateY(6px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 .ck-editorial-login {
-    max-width: 1020px;
+    max-width: 1120px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1fr 430px;
-    gap: clamp(24px, 4vw, 52px);
+    grid-template-columns: 1.08fr 445px;
+    gap: clamp(28px, 4.5vw, 60px);
     align-items: center;
-    padding: clamp(12px, 2.5vw, 28px) 0 18px;
+    padding: clamp(14px, 2.5vw, 32px) 0 20px;
 }
-@media (max-width: 900px) {
+@media (max-width: 940px) {
     .ck-editorial-login {
         grid-template-columns: 1fr;
-        gap: 24px;
-        padding: 8px 0 18px;
+        gap: 28px;
+        padding: 10px 0 20px;
     }
 }
-/* Left Balanced Animated Dish Showcase */
+/* Left Showcase */
 .ck-showcase {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 14px;
 }
+.ck-reveal { opacity: 0; animation: ckFadeRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.ck-reveal-1 { animation-delay: 0.04s; }
+.ck-reveal-2 { animation-delay: 0.12s; }
+.ck-reveal-3 { animation-delay: 0.2s; }
+.ck-reveal-4 { animation-delay: 0.28s; }
 .ck-eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
     color: #EA580C;
 }
@@ -72,57 +93,83 @@
     box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
 }
 .ck-display-title {
-    font-size: clamp(2rem, 3.4vw, 2.85rem);
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
     font-weight: 900;
-    line-height: 1.06;
+    line-height: 1.03;
     letter-spacing: -0.04em;
     color: #1A120E;
     margin: 0;
 }
 .ck-display-accent {
     display: block;
-    background: linear-gradient(120deg, #FF5200 0%, #F59E0B 100%);
+    background: linear-gradient(120deg, #FF5200 0%, #F59E0B 60%, #EA580C 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
 .ck-display-sub {
-    font-size: 0.94rem;
-    line-height: 1.5;
+    font-size: 0.96rem;
+    line-height: 1.55;
     color: #6B5B53;
-    max-width: 410px;
+    max-width: 440px;
     margin: 0;
 }
-/* Compact Balanced Orbit Stage with Multi-Dish Crossfade */
+
+/* Bigger Interactive 3D Orbit Stage */
 .ck-orbit-stage {
     position: relative;
-    width: 268px;
-    height: 268px;
-    margin: 8px 0 4px;
+    width: clamp(285px, 30vw, 355px);
+    height: clamp(285px, 30vw, 355px);
+    margin: 10px 0 6px;
     display: grid;
     place-items: center;
+    perspective: 900px;
+    transition: transform 0.22s ease-out;
 }
 .ck-orbit-glow {
     position: absolute;
-    inset: -14px;
+    inset: -18px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 82, 0, 0.22) 0%, rgba(245, 158, 11, 0.09) 48%, transparent 72%);
-    filter: blur(8px);
-    animation: ckPulseGlow 5s ease-in-out infinite;
+    background: radial-gradient(circle, rgba(255, 82, 0, 0.26) 0%, rgba(245, 158, 11, 0.12) 48%, transparent 72%);
+    filter: blur(10px);
+    animation: ckPulseGlow 4.6s ease-in-out infinite;
 }
 .ck-orbit-ring {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 1.5px dashed rgba(255, 82, 0, 0.34);
-    animation: ckOrbitSpin 28s linear infinite;
+    border: 1.5px dashed rgba(255, 82, 0, 0.36);
+    animation: ckOrbitSpin 26s linear infinite;
 }
+.ck-orbit-sat {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(26, 18, 14, 0.14);
+    display: grid;
+    place-items: center;
+    font-size: 0.85rem;
+}
+.ck-orbit-sat--a { top: -14px; left: 50%; transform: translateX(-50%); }
+.ck-orbit-sat--b { bottom: -14px; left: 50%; transform: translateX(-50%); }
 .ck-orbit-ring-inner {
     position: absolute;
-    inset: 14px;
+    inset: 18px;
     border-radius: 50%;
-    border: 1px solid rgba(245, 158, 11, 0.28);
-    animation: ckOrbitSpinRev 22s linear infinite;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    animation: ckOrbitSpinRev 19s linear infinite;
+}
+.ck-orbit-dot-inner {
+    position: absolute;
+    top: 50%;
+    right: -5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #FF5200;
+    box-shadow: 0 0 10px rgba(255, 82, 0, 0.6);
 }
 .ck-plate-wrap {
     position: relative;
@@ -130,7 +177,7 @@
     height: 78%;
     border-radius: 50%;
     overflow: hidden;
-    box-shadow: 0 24px 48px rgba(26, 18, 14, 0.22), 0 0 0 7px rgba(255, 255, 255, 0.95);
+    box-shadow: 0 30px 60px rgba(26, 18, 14, 0.24), 0 0 0 8px rgba(255, 255, 255, 0.96);
     background: #1A120E;
 }
 .ck-dish-slide {
@@ -140,73 +187,121 @@
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transform: scale(1.1);
-    transition: opacity 0.85s ease, transform 3.8s ease;
+    transform: scale(1.14) rotate(2deg);
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 4.2s ease-out;
 }
 .ck-dish-slide.active {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1.01) rotate(0deg);
 }
 .ck-float-tag {
     position: absolute;
-    z-index: 3;
+    z-index: 4;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 7px 13px;
+    gap: 8px;
+    padding: 9px 15px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(12px);
-    box-shadow: 0 10px 26px rgba(26, 18, 14, 0.12);
-    font-size: 0.76rem;
+    box-shadow: 0 14px 32px rgba(26, 18, 14, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    font-size: 0.8rem;
     font-weight: 700;
     color: #1A120E;
     white-space: nowrap;
-    animation: ckFloatSoft 4s ease-in-out infinite;
-    transition: opacity 0.25s ease;
 }
-.ck-float-tag--top { top: 8px; right: -34px; }
-.ck-float-tag--bot { bottom: 10px; left: -18px; animation-delay: 1.3s; }
-.ck-dish-dots {
-    display: flex;
-    gap: 6px;
-    margin-top: 2px;
+.ck-float-tag--top {
+    top: 10px;
+    right: -36px;
+    animation: ckFloatSoft 4.2s ease-in-out infinite;
 }
-.ck-dish-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: #DFD3C8;
-    transition: all 0.25s ease;
+.ck-float-tag--top.pop {
+    animation: ckBadgePop 0.4s ease, ckFloatSoft 4.2s ease-in-out infinite;
 }
-.ck-dish-dot.active {
-    width: 22px;
-    background: #FF5200;
-}
-@media (max-width: 900px) {
-    .ck-showcase { align-items: center; text-align: center; }
-    .ck-orbit-stage { width: 220px; height: 220px; }
-    .ck-float-tag--top { right: -14px; }
-    .ck-float-tag--bot { left: -10px; }
+.ck-float-tag--bot {
+    bottom: 14px;
+    left: -24px;
+    animation: ckFloatAlt 4.6s ease-in-out infinite;
 }
 
-/* Right Balanced Sign-In Surface (Unified Create Account / Partner / Rider right inside) */
+/* Interactive Thumbnail Dish Switcher */
+.ck-dish-thumbs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+}
+.ck-dish-thumb {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px 8px 6px;
+    border-radius: 999px;
+    border: 1px solid #EAE0D8;
+    background: rgba(255, 255, 255, 0.88);
+    cursor: pointer;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #5C4B43;
+    overflow: hidden;
+    transition: all 0.2s ease;
+}
+.ck-dish-thumb img {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.ck-dish-thumb:hover {
+    border-color: #FF8A4C;
+    transform: translateY(-2px);
+}
+.ck-dish-thumb.active {
+    border-color: #FF5200;
+    background: #FFFFFF;
+    color: #1A120E;
+    box-shadow: 0 8px 18px rgba(255, 82, 0, 0.14);
+}
+.ck-dish-thumb .ck-thumb-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    background: linear-gradient(90deg, #FF5200, #F59E0B);
+    transform-origin: left center;
+    transform: scaleX(0);
+}
+.ck-dish-thumb.active .ck-thumb-bar {
+    animation: ckProgressFill 3.8s linear forwards;
+}
+
+@media (max-width: 940px) {
+    .ck-showcase { align-items: center; text-align: center; }
+    .ck-orbit-stage { width: 256px; height: 256px; }
+    .ck-float-tag--top { right: -12px; }
+    .ck-float-tag--bot { left: -12px; }
+    .ck-dish-thumbs { justify-content: center; }
+}
+
+/* Right Elevated Sign-In Surface */
 .ck-signin-surface {
     width: 100%;
-    max-width: 430px;
+    max-width: 445px;
     justify-self: center;
-    background: rgba(255, 255, 255, 0.97);
-    border-radius: 26px;
-    padding: 26px 28px 22px;
-    box-shadow: 0 22px 60px rgba(26, 18, 14, 0.08), 0 2px 10px rgba(26, 18, 14, 0.04);
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 28px;
+    padding: 28px 30px 24px;
+    box-shadow: 0 26px 70px rgba(26, 18, 14, 0.09), 0 2px 12px rgba(26, 18, 14, 0.04);
     border: 1px solid rgba(26, 18, 14, 0.06);
 }
 @media (max-width: 540px) { .ck-signin-surface { padding: 22px 18px; } }
-.ck-signin-head {
-    margin-bottom: 16px;
-}
+.ck-signin-head { margin-bottom: 16px; }
 .ck-signin-head h1 {
-    font-size: 1.6rem;
+    font-size: 1.68rem;
     font-weight: 800;
     letter-spacing: -0.03em;
     margin: 0 0 6px;
@@ -214,14 +309,11 @@
 }
 .ck-signin-links {
     margin: 0;
-    font-size: 0.83rem;
+    font-size: 0.84rem;
     color: #7C6A60;
     line-height: 1.45;
 }
-.ck-signin-links a {
-    font-weight: 700;
-    text-decoration: none;
-}
+.ck-signin-links a { font-weight: 700; text-decoration: none; }
 .ck-signin-links a.ck-link-brand { color: var(--brand); }
 .ck-signin-links a.ck-link-sub { color: #3D2E27; }
 .ck-signin-links a:hover { text-decoration: underline; }
@@ -235,8 +327,8 @@
 }
 .ck-pill-switch .view-toggle-btn {
     border-radius: 999px;
-    padding: 8px 12px;
-    font-size: 0.84rem;
+    padding: 9px 12px;
+    font-size: 0.85rem;
     font-weight: 700;
     border: none;
     background: transparent;
@@ -261,22 +353,22 @@
 }
 .ck-submit-pill {
     width: 100%;
-    padding: 12px 18px;
+    padding: 13px 20px;
     border-radius: 999px;
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     font-weight: 800;
-    box-shadow: 0 10px 22px rgba(255, 82, 0, 0.22);
+    box-shadow: 0 12px 24px rgba(255, 82, 0, 0.22);
     transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 .ck-submit-pill:hover {
     transform: translateY(-1px);
-    box-shadow: 0 14px 26px rgba(255, 82, 0, 0.28);
+    box-shadow: 0 15px 28px rgba(255, 82, 0, 0.28);
 }
 .ck-hairline-or {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 14px 0 12px;
+    margin: 15px 0 12px;
     color: #9C8B82;
     font-size: 0.74rem;
     font-weight: 600;
@@ -293,12 +385,12 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    padding: 10px 16px;
+    padding: 11px 16px;
     border-radius: 999px;
     background: #FFFFFF;
     border: 1.5px solid #E5DBD2;
     color: #1A120E;
-    font-size: 0.88rem;
+    font-size: 0.89rem;
     font-weight: 700;
     text-decoration: none;
     transition: all 0.18s ease;
@@ -308,25 +400,21 @@
     background: #FAF7F4;
 }
 .ck-demo-strip {
-    margin-top: 14px;
-    padding-top: 12px;
+    margin-top: 15px;
+    padding-top: 13px;
     border-top: 1px solid #F2EAE3;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
 }
-.ck-demo-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
+.ck-demo-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .ck-demo-pill {
     border: 1px solid #EAE0D8;
     background: #FAF6F2;
     color: #3D2E27;
-    padding: 6px 11px;
+    padding: 6px 12px;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.16s ease;
@@ -343,7 +431,7 @@
     background: #FCF9F6;
     font-weight: 800;
     font-size: 1.12rem;
-    height: 46px;
+    height: 48px;
 }
 .ck-signin-surface .otp-digit:focus {
     background: #FFFFFF;
@@ -353,28 +441,33 @@
 </style>
 
 <div class="ck-editorial-login">
-    <!-- Left Animated Dish Showcase -->
+    <!-- Left Bigger Animated Culinary Showcase -->
     <div class="ck-showcase">
-        <span class="ck-eyebrow">
+        <span class="ck-eyebrow ck-reveal ck-reveal-1">
             <span class="ck-eyebrow-dot"></span>
             <span><%= partnerPortal ? "Partner & Rider Network" : "43+ Live Kitchens · Real-Time GPS" %></span>
         </span>
 
-        <h2 class="ck-display-title">
+        <h2 class="ck-display-title ck-reveal ck-reveal-2">
             <span id="authTaglineRotator"><%= partnerPortal ? "Kitchens & Riders." : "Hot plates." %></span>
             <span class="ck-display-accent"><%= partnerPortal ? "Synced in real time." : "Zero wait." %></span>
         </h2>
 
-        <p class="ck-display-sub">
+        <p class="ck-display-sub ck-reveal ck-reveal-3">
             <%= partnerPortal
                 ? "Manage live orders, stream delivery GPS over WebSockets, or onboard restaurant partners seamlessly."
                 : "From Hyderabadi biryani to wood-fired pizzas — order in seconds and watch your rider live on the map." %>
         </p>
 
-        <div class="ck-orbit-stage" aria-hidden="true">
+        <div class="ck-orbit-stage ck-reveal ck-reveal-4" id="ckOrbitStage" aria-hidden="true">
             <div class="ck-orbit-glow"></div>
-            <div class="ck-orbit-ring"></div>
-            <div class="ck-orbit-ring-inner"></div>
+            <div class="ck-orbit-ring">
+                <span class="ck-orbit-sat ck-orbit-sat--a">✨</span>
+                <span class="ck-orbit-sat ck-orbit-sat--b">🔥</span>
+            </div>
+            <div class="ck-orbit-ring-inner">
+                <span class="ck-orbit-dot-inner"></span>
+            </div>
             <div class="ck-plate-wrap">
                 <img class="ck-dish-slide active" src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=80" alt="Hyderabadi Dum Biryani">
                 <img class="ck-dish-slide" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80" alt="Wood-Fired Pizza">
@@ -385,20 +478,37 @@
                 <span>🍛</span> <span>Dum Biryani · 22 min</span>
             </div>
             <div class="ck-float-tag ck-float-tag--bot">
-                <span>🏷️</span> <span>Code <strong>CRAVE100</strong> · ₹100 off</span>
+                <span>🛵</span> <span>Live Rider GPS · Code <strong>CRAVE100</strong></span>
             </div>
         </div>
 
-        <div class="ck-dish-dots" aria-hidden="true">
-            <span class="ck-dish-dot active"></span>
-            <span class="ck-dish-dot"></span>
-            <span class="ck-dish-dot"></span>
-            <span class="ck-dish-dot"></span>
+        <!-- Interactive Multi-Dish Selector Pills -->
+        <div class="ck-dish-thumbs ck-reveal ck-reveal-4" role="group" aria-label="Featured dishes">
+            <button type="button" class="ck-dish-thumb active" onclick="selectDishScene(0)">
+                <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=120&q=70" alt="">
+                <span>Biryani</span>
+                <span class="ck-thumb-bar"></span>
+            </button>
+            <button type="button" class="ck-dish-thumb" onclick="selectDishScene(1)">
+                <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=120&q=70" alt="">
+                <span>Pizza</span>
+                <span class="ck-thumb-bar"></span>
+            </button>
+            <button type="button" class="ck-dish-thumb" onclick="selectDishScene(2)">
+                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=120&q=70" alt="">
+                <span>Burger</span>
+                <span class="ck-thumb-bar"></span>
+            </button>
+            <button type="button" class="ck-dish-thumb" onclick="selectDishScene(3)">
+                <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=120&q=70" alt="">
+                <span>Dessert</span>
+                <span class="ck-thumb-bar"></span>
+            </button>
         </div>
     </div>
 
-    <!-- Right Balanced Sign-In Surface (All account creation links kept unified here) -->
-    <div class="ck-signin-surface">
+    <!-- Right Balanced Sign-In Surface (Unified Create Account / Partner / Rider links inside) -->
+    <div class="ck-signin-surface ck-reveal ck-reveal-2">
         <div class="ck-signin-head">
             <h1><%= partnerPortal ? "Partner & Ops Sign In" : "Welcome to CraveKart" %></h1>
             <p class="ck-signin-links">
@@ -561,6 +671,44 @@
 
 <script>
 var otpTimer = null;
+var dishAutoTimer = null;
+var activeDishIdx = 0;
+var partnerMode = <%= partnerPortal ? "true" : "false" %>;
+var dishScenes = [
+    { line: partnerMode ? 'Kitchens & Riders.' : 'Hot plates.', icon: '🍛', label: 'Dum Biryani · 22 min' },
+    { line: partnerMode ? 'Live Order Alerts.' : 'Fresh from oven.', icon: '🍕', label: 'Wood-Fired Pizza · 18 min' },
+    { line: partnerMode ? 'Live GPS Radar.' : 'Live GPS radar.', icon: '🍔', label: 'Flame Burger · 17 min' },
+    { line: partnerMode ? 'Instant Payouts.' : 'Crafted flavours.', icon: '🍫', label: 'Truffle Cake · 15 min' }
+];
+
+function selectDishScene(newIdx) {
+    var slides = document.querySelectorAll('.ck-dish-slide');
+    var thumbs = document.querySelectorAll('.ck-dish-thumb');
+    var badge = document.getElementById('ckDishBadge');
+    var rotator = document.getElementById('authTaglineRotator');
+    if (!slides.length) return;
+    slides.forEach(function (el, i) { el.classList.toggle('active', i === newIdx); });
+    thumbs.forEach(function (el, i) {
+        el.classList.remove('active');
+        if (i === newIdx) {
+            void el.offsetWidth; // restart progress bar animation cleanly
+            el.classList.add('active');
+        }
+    });
+    activeDishIdx = newIdx;
+    if (rotator) rotator.textContent = dishScenes[newIdx].line;
+    if (badge) {
+        badge.classList.remove('pop');
+        void badge.offsetWidth;
+        badge.innerHTML = '<span>' + dishScenes[newIdx].icon + '</span> <span>' + dishScenes[newIdx].label + '</span>';
+        badge.classList.add('pop');
+    }
+    clearInterval(dishAutoTimer);
+    dishAutoTimer = setInterval(function () {
+        selectDishScene((activeDishIdx + 1) % dishScenes.length);
+    }, 3800);
+}
+
 function switchAuthTab(tab) {
     var otpPanel = document.getElementById('authOtpPanel');
     var pwForm = document.getElementById('loginForm');
@@ -780,29 +928,23 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Synchronized multi-dish crossfade + headline & badge animation
-    var slides = Array.prototype.slice.call(document.querySelectorAll('.ck-dish-slide'));
-    var dots = Array.prototype.slice.call(document.querySelectorAll('.ck-dish-dot'));
-    var badge = document.getElementById('ckDishBadge');
-    var rotator = document.getElementById('authTaglineRotator');
-    var partnerMode = <%= partnerPortal ? "true" : "false" %>;
-    var scenes = [
-        { line: partnerMode ? 'Kitchens & Riders.' : 'Hot plates.', icon: '🍛', label: 'Dum Biryani · 22 min' },
-        { line: partnerMode ? 'Live Order Alerts.' : 'Fresh from oven.', icon: '🍕', label: 'Wood-Fired Pizza · 18 min' },
-        { line: partnerMode ? 'Live GPS Radar.' : 'Live GPS radar.', icon: '🍔', label: 'Flame Burger · 17 min' },
-        { line: partnerMode ? 'Instant Payouts.' : 'Crafted flavours.', icon: '🍫', label: 'Truffle Cake · 15 min' }
-    ];
-    var idx = 0;
-    if (slides.length > 0) {
-        setInterval(function () {
-            slides[idx].classList.remove('active');
-            if (dots[idx]) dots[idx].classList.remove('active');
-            idx = (idx + 1) % slides.length;
-            slides[idx].classList.add('active');
-            if (dots[idx]) dots[idx].classList.add('active');
-            if (rotator) rotator.textContent = scenes[idx].line;
-            if (badge) badge.innerHTML = '<span>' + scenes[idx].icon + '</span> <span>' + scenes[idx].label + '</span>';
-        }, 3400);
+    // Start interactive animated showcase
+    dishAutoTimer = setInterval(function () {
+        selectDishScene((activeDishIdx + 1) % dishScenes.length);
+    }, 3800);
+
+    // Subtle pointer 3D parallax on desktop
+    var stage = document.getElementById('ckOrbitStage');
+    if (stage && window.matchMedia('(pointer: fine)').matches) {
+        stage.addEventListener('mousemove', function (e) {
+            var rect = stage.getBoundingClientRect();
+            var rx = ((e.clientY - rect.top) / rect.height - 0.5) * -8;
+            var ry = ((e.clientX - rect.left) / rect.width - 0.5) * 8;
+            stage.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+        });
+        stage.addEventListener('mouseleave', function () {
+            stage.style.transform = '';
+        });
     }
 });
 </script>
