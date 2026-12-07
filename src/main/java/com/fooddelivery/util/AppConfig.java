@@ -126,6 +126,18 @@ public final class AppConfig {
         return !getSmtpUsername().isEmpty() && !getSmtpPassword().isEmpty();
     }
 
+    public static boolean isBrevoConfigured() {
+        return !get("email.brevo.apiKey", "").isEmpty();
+    }
+
+    public static boolean isResendConfigured() {
+        return !get("email.resend.apiKey", "").isEmpty();
+    }
+
+    public static boolean isEmailConfigured() {
+        return isBrevoConfigured() || isResendConfigured() || isSmtpConfigured();
+    }
+
     public static boolean isGoogleOAuthConfigured() {
         return !get("oauth.google.clientId", "").isEmpty() && !get("oauth.google.clientSecret", "").isEmpty();
     }

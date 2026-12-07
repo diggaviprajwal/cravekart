@@ -65,7 +65,11 @@ public class SmtpEmailProvider implements EmailProvider {
             Transport.send(message);
             return new EmailSendResult(true, "SMTP_GMAIL", "Email sent successfully via " + host);
         } catch (Exception e) {
-            return new EmailSendResult(false, "SMTP_GMAIL", "SMTP delivery failed: " + e.getMessage());
+            String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            if (msg.contains("Couldn't connect") || msg.contains("timeout") || msg.contains("timed out")) {
+                msg += " — Note: Free cloud hosts (including Render Free tier) block outbound SMTP ports 465/587. Set CRAVEKART_EMAIL_BREVO_APIKEY or CRAVEKART_EMAIL_RESEND_APIKEY to send via HTTPS (port 443).";
+            }
+            return new EmailSendResult(false, "SMTP_GMAIL", "SMTP delivery failed: " + msg);
         }
     }
 }

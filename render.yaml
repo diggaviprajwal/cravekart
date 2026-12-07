@@ -24,7 +24,13 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
       - key: CRAVEKART_EMAIL_PROVIDER
-        value: SMTP
+        value: AUTO
+      - key: CRAVEKART_EMAIL_BREVO_APIKEY
+        sync: false
+      - key: CRAVEKART_EMAIL_RESEND_APIKEY
+        sync: false
+      - key: CRAVEKART_EMAIL_FROM
+        sync: false
       - key: CRAVEKART_EMAIL_SMTP_HOST
         value: smtp.gmail.com
       - key: CRAVEKART_EMAIL_SMTP_PORT

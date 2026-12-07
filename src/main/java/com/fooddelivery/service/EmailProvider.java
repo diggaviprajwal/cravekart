@@ -26,14 +26,36 @@ public interface EmailProvider {
     EmailSendResult sendEmail(String toEmail, String subject, String htmlBody, String textBody);
 
     static EmailProvider getConfigured() {
-        String p = AppConfig.get("email.provider", "SMTP").toUpperCase();
-        if ("SMTP".equals(p) && AppConfig.isSmtpConfigured()) {
-            return new SmtpEmailProvider();
+        String p = AppConfig.get("email.provider", "AUTO").toUpperCase();
+        if ("BREVO".equals(p)) {
+            if (AppConfig.isBrevoConfigured()) {
+                return new HttpApiEmailProvider(HttpApiEmailProvider.Mode.BREVO);
+            }
+            return (to, subject, html, text) -> new EmailSendResult(false, "EMAIL_PROVIDER_NOT_CONFIGURED",
+                    "Brevo selected but CRAVEKART_EMAIL_BREVO_APIKEY is not set.");
+        }
+        if ("RESEND".equals(p)) {
+            if (AppConfig.isResendConfigured()) {
+                return new HttpApiEmailProvider(HttpApiEmailProvider.Mode.RESEND);
+            }
+            return (to, subject, html, text) -> new EmailSendResult(false, "EMAIL_PROVIDER_NOT_CONFIGURED",
+                    "Resend selected but CRAVEKART_EMAIL_RESEND_APIKEY is not set.");
+        }
+        if ("AUTO".equals(p) || "SMTP".equals(p)) {
+            if (AppConfig.isBrevoConfigured()) {
+                return new HttpApiEmailProvider(HttpApiEmailProvider.Mode.BREVO);
+            }
+            if (AppConfig.isResendConfigured()) {
+                return new HttpApiEmailProvider(HttpApiEmailProvider.Mode.RESEND);
+            }
+            if (AppConfig.isSmtpConfigured()) {
+                return new SmtpEmailProvider();
+            }
         }
         return (to, subject, html, text) -> {
             if (AppConfig.isProdMode()) {
                 return new EmailSendResult(false, "EMAIL_PROVIDER_NOT_CONFIGURED",
-                        "Email SMTP is not configured. Set mail.smtp.user & mail.smtp.password (Gmail App Password).");
+                        "Email delivery is not configured. Set CRAVEKART_EMAIL_BREVO_APIKEY (or Resend/SMTP credentials).");
             }
             String masked = to != null && to.contains("@") ? ("***@" + to.substring(to.indexOf('@') + 1)) : "***";
             System.out.println("[CraveKart DEV EMAIL] To=" + masked + " | Subject=" + subject);
