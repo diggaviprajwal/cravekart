@@ -29,9 +29,10 @@
 
         <form action="<%= ctx %>/register" method="post">
             <div class="form-group" style="margin-bottom:12px">
-                <select name="role" id="roleSelect" class="select" onchange="toggleRiderFields()">
+                <select name="role" id="roleSelect" class="select" onchange="toggleRoleFields()">
                     <option value="CUSTOMER">Customer — Order Food</option>
                     <option value="DELIVERY_PARTNER">Delivery Partner — Deliver Orders</option>
+                    <option value="RESTAURANT_OWNER">Restaurant / Hotel Owner — Partner With Us</option>
                 </select>
             </div>
             <div class="fl-field">
@@ -63,8 +64,22 @@
                     <input type="text" name="vehicleType" class="input" placeholder="Vehicle (e.g. Scooter)">
                     <input type="text" name="vehicleNumber" class="input" placeholder="KA-01-EV-1234">
                     <input type="text" name="licenseNumber" class="input" placeholder="License No">
-                    <input type="text" name="city" class="input" value="Bengaluru">
+                    <input type="text" name="city" id="riderCity" class="input" value="Bengaluru">
                 </div>
+            </div>
+
+            <div id="partnerFields" style="display:none;padding:12px;background:var(--canvas);border-radius:12px;border:1px solid var(--border);margin-bottom:12px">
+                <div style="font-size:0.78rem;font-weight:700;margin-bottom:8px;color:var(--brand)">🍳 Restaurant / Hotel Details (Admin approves before going live)</div>
+                <div class="grid-2" style="gap:8px;margin-bottom:8px">
+                    <input type="text" name="restaurantName" class="input" placeholder="Restaurant / Hotel Name">
+                    <input type="text" name="cuisineType" class="input" placeholder="Cuisines (e.g. North Indian, Biryani)">
+                    <input type="text" name="fssaiNo" class="input" placeholder="FSSAI No (optional)">
+                    <input type="text" name="partnerCity" class="input" value="Bengaluru" placeholder="City">
+                </div>
+                <input type="text" name="address" class="input" placeholder="Kitchen Street Address" style="margin-bottom:8px">
+                <label style="display:flex;gap:8px;align-items:center;font-size:0.82rem">
+                    <input type="checkbox" name="isPureVeg" value="true"> 🟢 100% Pure Vegetarian Kitchen
+                </label>
             </div>
 
             <button type="submit" class="btn btn-primary" style="width:100%;padding:12px 18px;font-size:0.94rem">Continue →</button>
@@ -88,9 +103,10 @@
 </div>
 
 <script>
-function toggleRiderFields() {
+function toggleRoleFields() {
     var role = document.getElementById('roleSelect').value;
     document.getElementById('riderFields').style.display = (role === 'DELIVERY_PARTNER') ? 'block' : 'none';
+    document.getElementById('partnerFields').style.display = (role === 'RESTAURANT_OWNER') ? 'block' : 'none';
 }
 </script>
 

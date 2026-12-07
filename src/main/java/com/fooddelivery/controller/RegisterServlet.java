@@ -1,8 +1,10 @@
 package com.fooddelivery.controller;
 
 import com.fooddelivery.dao.DeliveryDAO;
+import com.fooddelivery.dao.RestaurantDAO;
 import com.fooddelivery.dao.UserDAO;
 import com.fooddelivery.dao.impl.DeliveryDAOImpl;
+import com.fooddelivery.dao.impl.RestaurantDAOImpl;
 import com.fooddelivery.dao.impl.UserDAOImpl;
 import com.fooddelivery.model.DeliveryPartner;
 import com.fooddelivery.model.User;
@@ -25,6 +27,7 @@ public class RegisterServlet extends HttpServlet {
 
     private final UserDAO userDAO = new UserDAOImpl();
     private final DeliveryDAO deliveryDAO = new DeliveryDAOImpl();
+    private final RestaurantDAO restaurantDAO = new RestaurantDAOImpl();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -41,7 +44,7 @@ public class RegisterServlet extends HttpServlet {
         String password = req.getParameter("password");
         String role = ValidationUtil.trimOrNull(req.getParameter("role"));
 
-        if (!"DELIVERY_PARTNER".equals(role)) {
+        if (!"DELIVERY_PARTNER".equals(role) && !"RESTAURANT_OWNER".equals(role)) {
             role = "CUSTOMER";
         }
 
@@ -81,6 +84,13 @@ public class RegisterServlet extends HttpServlet {
                 dp.setCurrentCity(ValidationUtil.isBlank(req.getParameter("city")) ? "Bengaluru" : req.getParameter("city").trim());
                 dp.setAvailabilityStatus("AVAILABLE");
                 deliveryDAO.registerPartner(dp);
+            } else if ("RESTAURANT_OWNER".equals(role)) {
+                PartnerOnboardingServlet.createPendingRestaurant(req, user, restaurantDAO);
+                AuthService.establishSession(req, user, "ONBOARD_RESTAURANT");
+                req.getSession().setAttribute("approvalPendingMsg",
+                        "Kitchen application submitted! Status: PENDING Admin Verification.");
+                resp.sendRedirect(req.getContextPath() + "/approval-status");
+                return;
             }
 
             AuthService.establishSession(req, user, "REGISTER");

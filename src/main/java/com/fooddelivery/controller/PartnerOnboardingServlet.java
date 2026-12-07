@@ -85,41 +85,7 @@ public class PartnerOnboardingServlet extends HttpServlet {
             user.setUserId(uid);
 
             if (isRest) {
-                String restName = ValidationUtil.trimOrNull(req.getParameter("restaurantName"));
-                String cuisines = ValidationUtil.trimOrNull(req.getParameter("cuisineType"));
-                String address = ValidationUtil.trimOrNull(req.getParameter("address"));
-                String city = ValidationUtil.trimOrNull(req.getParameter("city"));
-                String fssai = ValidationUtil.trimOrNull(req.getParameter("fssaiNo"));
-                double lat = parseDoubleOr(req.getParameter("lat"), 12.9166);
-                double lng = parseDoubleOr(req.getParameter("lng"), 77.6101);
-                boolean pureVeg = "true".equals(req.getParameter("isPureVeg")) || "1".equals(req.getParameter("isPureVeg"));
-
-                Restaurant rest = new Restaurant();
-                rest.setOwnerId(uid);
-                rest.setName(!ValidationUtil.isBlank(restName) ? restName : (fullName + "'s Kitchen"));
-                rest.setDescription("Freshly onboarded kitchen awaiting FSSAI verification.");
-                rest.setCuisineType(!ValidationUtil.isBlank(cuisines) ? cuisines : "North Indian, Biryani");
-                rest.setPhone(phone);
-                rest.setEmail(email.toLowerCase());
-                rest.setAddress(!ValidationUtil.isBlank(address) ? address : "Main Road");
-                rest.setArea(!ValidationUtil.isBlank(city) ? city : "Bengaluru");
-                rest.setCity(!ValidationUtil.isBlank(city) ? city : "Bengaluru");
-                rest.setLatitude(lat);
-                rest.setLongitude(lng);
-                rest.setDeliveryRadiusKm(8.5);
-                rest.setImageUrl("https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80");
-                rest.setRating(new BigDecimal("4.50"));
-                rest.setDeliveryTimeMins(25);
-                rest.setMinOrderAmount(new BigDecimal("149.00"));
-                rest.setCostForTwo(new BigDecimal("350.00"));
-                rest.setPureVeg(pureVeg);
-                rest.setFssaiNo(fssai);
-                rest.setStatus("PENDING");
-                rest.setApproved(false);
-                rest.setOpen(false);
-                int rid = restaurantDAO.addRestaurant(rest);
-                OrderDispatchSocket.broadcastEvent("ONBOARD_RESTAURANT", rid,
-                        "New Kitchen Application PENDING: " + rest.getName() + " (" + rest.getCity() + ")");
+                createPendingRestaurant(req, user, restaurantDAO);
             } else {
                 String vehicleType = ValidationUtil.trimOrNull(req.getParameter("vehicleType"));
                 String vehicleNumber = ValidationUtil.trimOrNull(req.getParameter("vehicleNumber"));
@@ -158,7 +124,55 @@ public class PartnerOnboardingServlet extends HttpServlet {
         }
     }
 
-    private double parseDoubleOr(String v, double def) {
+    /**
+     * Creates a PENDING restaurant application for a newly registered RESTAURANT_OWNER.
+     */
+    public static int createPendingRestaurant(HttpServletRequest req, User owner, RestaurantDAO restaurantDAO)
+            throws SQLException {
+        String restName = ValidationUtil.trimOrNull(req.getParameter("restaurantName"));
+        String cuisines = ValidationUtil.trimOrNull(req.getParameter("cuisineType"));
+        String address = ValidationUtil.trimOrNull(req.getParameter("address"));
+        String city = ValidationUtil.trimOrNull(req.getParameter("partnerCity"));
+        if (ValidationUtil.isBlank(city)) {
+            city = ValidationUtil.trimOrNull(req.getParameter("city"));
+        }
+        String resolvedCity = !ValidationUtil.isBlank(city) ? city : "Bengaluru";
+        String fssai = ValidationUtil.trimOrNull(req.getParameter("fssaiNo"));
+        double[] hubCoords = com.fooddelivery.util.LocationUtil.resolveCityFallbackCoords(address, resolvedCity);
+        double lat = parseDoubleOr(req.getParameter("lat"), hubCoords[0]);
+        double lng = parseDoubleOr(req.getParameter("lng"), hubCoords[1]);
+        boolean pureVeg = "true".equals(req.getParameter("isPureVeg")) || "1".equals(req.getParameter("isPureVeg"));
+
+        Restaurant rest = new Restaurant();
+        rest.setOwnerId(owner.getUserId());
+        rest.setName(!ValidationUtil.isBlank(restName) ? restName : (owner.getFullName() + "'s Kitchen"));
+        rest.setDescription("Freshly onboarded kitchen awaiting FSSAI verification.");
+        rest.setCuisineType(!ValidationUtil.isBlank(cuisines) ? cuisines : "North Indian, Biryani");
+        rest.setPhone(owner.getPhone());
+        rest.setEmail(owner.getEmail());
+        rest.setAddress(!ValidationUtil.isBlank(address) ? address : "Main Road");
+        rest.setArea(resolvedCity);
+        rest.setCity(resolvedCity);
+        rest.setLatitude(lat);
+        rest.setLongitude(lng);
+        rest.setDeliveryRadiusKm(8.5);
+        rest.setImageUrl("https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80");
+        rest.setRating(new BigDecimal("4.50"));
+        rest.setDeliveryTimeMins(25);
+        rest.setMinOrderAmount(new BigDecimal("149.00"));
+        rest.setCostForTwo(new BigDecimal("350.00"));
+        rest.setPureVeg(pureVeg);
+        rest.setFssaiNo(fssai);
+        rest.setStatus("PENDING");
+        rest.setApproved(false);
+        rest.setOpen(false);
+        int rid = restaurantDAO.addRestaurant(rest);
+        OrderDispatchSocket.broadcastEvent("ONBOARD_RESTAURANT", rid,
+                "New Kitchen Application PENDING: " + rest.getName() + " (" + rest.getCity() + ")");
+        return rid;
+    }
+
+    private static double parseDoubleOr(String v, double def) {
         if (ValidationUtil.isBlank(v)) return def;
         try { return Double.parseDouble(v.trim()); } catch (NumberFormatException e) { return def; }
     }
