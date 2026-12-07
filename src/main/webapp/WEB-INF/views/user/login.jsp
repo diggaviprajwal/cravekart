@@ -116,15 +116,131 @@
 }
 
 /* Bigger Interactive 3D Orbit Stage */
+/* Left Showcase & Balanced Stage Row (Fills empty space beside dish orbit cleanly) */
+.ck-stage-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    margin: 6px 0 4px;
+}
 .ck-orbit-stage {
     position: relative;
-    width: clamp(285px, 30vw, 355px);
-    height: clamp(285px, 30vw, 355px);
-    margin: 10px 0 6px;
+    flex-shrink: 0;
+    width: clamp(255px, 25vw, 310px);
+    height: clamp(255px, 25vw, 310px);
     display: grid;
     place-items: center;
     perspective: 900px;
     transition: transform 0.22s ease-out;
+}
+@keyframes ckBeamFlow {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 0% 200%; }
+}
+@keyframes ckMiniRide {
+    0% { left: 6%; }
+    50% { left: 78%; }
+    100% { left: 6%; }
+}
+.ck-live-rail {
+    position: relative;
+    flex: 1;
+    min-width: 215px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-left: 18px;
+}
+.ck-live-rail::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 18px;
+    bottom: 18px;
+    width: 2.5px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 82, 0, 0.18), #FF5200, #F59E0B, rgba(34, 197, 94, 0.35), rgba(255, 82, 0, 0.18));
+    background-size: 100% 200%;
+    animation: ckBeamFlow 3.2s linear infinite;
+}
+.ck-pulse-node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 14px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 28px rgba(26, 18, 14, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.ck-pulse-node::before {
+    content: '';
+    position: absolute;
+    left: -18px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #FF5200;
+    border: 2px solid #FFF;
+    box-shadow: 0 0 0 3px rgba(255, 82, 0, 0.22);
+}
+.ck-pulse-node:nth-child(1) { animation: ckFloatSoft 4.2s ease-in-out infinite; }
+.ck-pulse-node:nth-child(2) { animation: ckFloatAlt 4.8s ease-in-out infinite; margin-left: 10px; }
+.ck-pulse-node:nth-child(3) { animation: ckFloatSoft 5.2s ease-in-out infinite; animation-delay: 0.7s; }
+.ck-pulse-node:hover {
+    transform: translateX(4px);
+    box-shadow: 0 14px 32px rgba(255, 82, 0, 0.12);
+}
+.ck-pulse-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: #FFF2E8;
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+.ck-pulse-body { flex: 1; min-width: 0; }
+.ck-pulse-body strong {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #1A120E;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ck-pulse-body span {
+    display: block;
+    font-size: 0.72rem;
+    color: #7C6A60;
+}
+.ck-mini-track {
+    position: relative;
+    height: 4px;
+    border-radius: 999px;
+    background: #F3E6DC;
+    margin-top: 6px;
+    overflow: visible;
+}
+.ck-mini-track-fill {
+    width: 68%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FF5200, #F59E0B);
+}
+.ck-mini-scooter {
+    position: absolute;
+    top: -9px;
+    font-size: 0.78rem;
+    animation: ckMiniRide 4.5s ease-in-out infinite;
 }
 .ck-orbit-glow {
     position: absolute;
@@ -281,9 +397,12 @@
 
 @media (max-width: 940px) {
     .ck-showcase { align-items: center; text-align: center; }
-    .ck-orbit-stage { width: 256px; height: 256px; }
-    .ck-float-tag--top { right: -12px; }
-    .ck-float-tag--bot { left: -12px; }
+    .ck-stage-row { flex-direction: column; gap: 18px; }
+    .ck-orbit-stage { width: 248px; height: 248px; }
+    .ck-live-rail { width: 100%; max-width: 360px; padding-left: 16px; text-align: left; }
+    .ck-pulse-node:nth-child(2) { margin-left: 0; }
+    .ck-float-tag--top { right: -10px; }
+    .ck-float-tag--bot { left: -10px; }
     .ck-dish-thumbs { justify-content: center; }
 }
 
@@ -459,26 +578,57 @@
                 : "From Hyderabadi biryani to wood-fired pizzas — order in seconds and watch your rider live on the map." %>
         </p>
 
-        <div class="ck-orbit-stage ck-reveal ck-reveal-4" id="ckOrbitStage" aria-hidden="true">
-            <div class="ck-orbit-glow"></div>
-            <div class="ck-orbit-ring">
-                <span class="ck-orbit-sat ck-orbit-sat--a">✨</span>
-                <span class="ck-orbit-sat ck-orbit-sat--b">🔥</span>
+        <div class="ck-stage-row ck-reveal ck-reveal-4">
+            <div class="ck-orbit-stage" id="ckOrbitStage" aria-hidden="true">
+                <div class="ck-orbit-glow"></div>
+                <div class="ck-orbit-ring">
+                    <span class="ck-orbit-sat ck-orbit-sat--a">✨</span>
+                    <span class="ck-orbit-sat ck-orbit-sat--b">🔥</span>
+                </div>
+                <div class="ck-orbit-ring-inner">
+                    <span class="ck-orbit-dot-inner"></span>
+                </div>
+                <div class="ck-plate-wrap">
+                    <img class="ck-dish-slide active" src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=80" alt="Hyderabadi Dum Biryani">
+                    <img class="ck-dish-slide" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80" alt="Wood-Fired Pizza">
+                    <img class="ck-dish-slide" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80" alt="Crispy Burger">
+                    <img class="ck-dish-slide" src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=80" alt="Belgian Truffle Dessert">
+                </div>
+                <div class="ck-float-tag ck-float-tag--top" id="ckDishBadge">
+                    <span>🍛</span> <span>Dum Biryani · 22 min</span>
+                </div>
+                <div class="ck-float-tag ck-float-tag--bot">
+                    <span>★</span> <span>4.8 Rated · Fresh</span>
+                </div>
             </div>
-            <div class="ck-orbit-ring-inner">
-                <span class="ck-orbit-dot-inner"></span>
-            </div>
-            <div class="ck-plate-wrap">
-                <img class="ck-dish-slide active" src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=80" alt="Hyderabadi Dum Biryani">
-                <img class="ck-dish-slide" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80" alt="Wood-Fired Pizza">
-                <img class="ck-dish-slide" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80" alt="Crispy Burger">
-                <img class="ck-dish-slide" src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=80" alt="Belgian Truffle Dessert">
-            </div>
-            <div class="ck-float-tag ck-float-tag--top" id="ckDishBadge">
-                <span>🍛</span> <span>Dum Biryani · 22 min</span>
-            </div>
-            <div class="ck-float-tag ck-float-tag--bot">
-                <span>🛵</span> <span>Live Rider GPS · Code <strong>CRAVE100</strong></span>
+
+            <!-- Live Kitchen-to-Doorstep Animated Constellation filling right space -->
+            <div class="ck-live-rail" aria-hidden="true">
+                <div class="ck-pulse-node">
+                    <div class="ck-pulse-ico" id="ckNodeIcon">🍛</div>
+                    <div class="ck-pulse-body">
+                        <strong id="ckNodeTitle">Meghana Special Biryani</strong>
+                        <span id="ckNodeSub">Fresh off stove · ₹345</span>
+                    </div>
+                </div>
+                <div class="ck-pulse-node">
+                    <div class="ck-pulse-ico">🛵</div>
+                    <div class="ck-pulse-body">
+                        <strong>Live Rider GPS Radar</strong>
+                        <span>1.8 km away · Real-time WSS</span>
+                        <div class="ck-mini-track">
+                            <div class="ck-mini-track-fill"></div>
+                            <span class="ck-mini-scooter">🛵</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="ck-pulse-node">
+                    <div class="ck-pulse-ico">🏷️</div>
+                    <div class="ck-pulse-body">
+                        <strong>Code CRAVE100 Active</strong>
+                        <span>₹100 off orders ₹399+ · 43 kitchens</span>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -675,10 +825,10 @@ var dishAutoTimer = null;
 var activeDishIdx = 0;
 var partnerMode = <%= partnerPortal ? "true" : "false" %>;
 var dishScenes = [
-    { line: partnerMode ? 'Kitchens & Riders.' : 'Hot plates.', icon: '🍛', label: 'Dum Biryani · 22 min' },
-    { line: partnerMode ? 'Live Order Alerts.' : 'Fresh from oven.', icon: '🍕', label: 'Wood-Fired Pizza · 18 min' },
-    { line: partnerMode ? 'Live GPS Radar.' : 'Live GPS radar.', icon: '🍔', label: 'Flame Burger · 17 min' },
-    { line: partnerMode ? 'Instant Payouts.' : 'Crafted flavours.', icon: '🍫', label: 'Truffle Cake · 15 min' }
+    { line: partnerMode ? 'Kitchens & Riders.' : 'Hot plates.', icon: '🍛', label: 'Dum Biryani · 22 min', dish: 'Meghana Special Biryani', meta: 'Fresh off stove · ₹345' },
+    { line: partnerMode ? 'Live Order Alerts.' : 'Fresh from oven.', icon: '🍕', label: 'Wood-Fired Pizza · 18 min', dish: '1441 Neapolitan Pizza', meta: 'Oak-fired crust · ₹329' },
+    { line: partnerMode ? 'Live GPS Radar.' : 'Live GPS radar.', icon: '🍔', label: 'Flame Burger · 17 min', dish: 'Truffles Crispy Burger', meta: 'Double cheese melt · ₹249' },
+    { line: partnerMode ? 'Instant Payouts.' : 'Crafted flavours.', icon: '🍫', label: 'Truffle Cake · 15 min', dish: 'Theobroma Belgian Cake', meta: 'Dense dark cocoa · ₹185' }
 ];
 
 function selectDishScene(newIdx) {
@@ -686,6 +836,9 @@ function selectDishScene(newIdx) {
     var thumbs = document.querySelectorAll('.ck-dish-thumb');
     var badge = document.getElementById('ckDishBadge');
     var rotator = document.getElementById('authTaglineRotator');
+    var nIco = document.getElementById('ckNodeIcon');
+    var nTitle = document.getElementById('ckNodeTitle');
+    var nSub = document.getElementById('ckNodeSub');
     if (!slides.length) return;
     slides.forEach(function (el, i) { el.classList.toggle('active', i === newIdx); });
     thumbs.forEach(function (el, i) {
@@ -697,6 +850,9 @@ function selectDishScene(newIdx) {
     });
     activeDishIdx = newIdx;
     if (rotator) rotator.textContent = dishScenes[newIdx].line;
+    if (nIco) nIco.textContent = dishScenes[newIdx].icon;
+    if (nTitle) nTitle.textContent = dishScenes[newIdx].dish;
+    if (nSub) nSub.textContent = dishScenes[newIdx].meta;
     if (badge) {
         badge.classList.remove('pop');
         void badge.offsetWidth;
