@@ -202,6 +202,26 @@ public class DatabaseSyncListener implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {
+        java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        Thread t = new Thread(() -> {
+            try {
+                runStartupSync();
+            } finally {
+                latch.countDown();
+            }
+        }, "cravekart-db-bootstrap");
+        t.setDaemon(true);
+        t.start();
+        try {
+            if (!latch.await(4, java.util.concurrent.TimeUnit.SECONDS)) {
+                System.out.println("[CraveKart] DB startup sync continuing in background so HTTP port opens promptly.");
+            }
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private void runStartupSync() {
         SchemaMigrationListener.runAll();
         try (Connection conn = DBConnection.getConnection()) {
             if (needsUpgrade(conn)) {
@@ -220,12 +240,12 @@ public class DatabaseSyncListener implements ServletContextListener {
                 } finally {
                     conn.setAutoCommit(true);
                 }
+                SchemaMigrationListener.runAll();
             }
             seedAdminFromEnv(conn);
         } catch (SQLException e) {
             System.err.println("[CraveKart] Startup DB check skipped: " + e.getMessage());
         }
-        SchemaMigrationListener.runAll();
     }
 
     private void seedAdminFromEnv(Connection conn) {
@@ -347,7 +367,7 @@ public class DatabaseSyncListener implements ServletContextListener {
     }
 
     private void seedExtendedMenuCatalog(Connection conn) throws SQLException {
-        String countSql = "SELECT COUNT(*) FROM menu_items WHERE restaurant_id = ?";
+        String countSql = "SELECT restaurant_id, COUNT(*) FROM menu_items GROUP BY restaurant_id";
         String insertSql = "INSERT INTO menu_items (item_id, restaurant_id, category_id, name, description, price, is_veg, is_egg, is_vegan, is_jain, cuisine_tag, is_bestseller, spice_level, calories, is_available, image_url) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?) "
                 + "AS nm ON DUPLICATE KEY UPDATE name = nm.name, price = nm.price, is_veg = nm.is_veg, is_egg = nm.is_egg, is_vegan = nm.is_vegan, is_jain = nm.is_jain, cuisine_tag = nm.cuisine_tag";
@@ -358,9 +378,16 @@ public class DatabaseSyncListener implements ServletContextListener {
             {"Crispy Peri-Peri Crunch Sides", "Golden crispy house sides seasoned with signature house spices.", "149.00", "Snacks", "MEDIUM", "320", "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=800&q=80", "1", "0"}
         };
 
-        int nextId = 201;
+        java.util.Map<Integer, Integer> existingCounts = new java.util.HashMap<>();
         try (PreparedStatement psCnt = conn.prepareStatement(countSql);
-             PreparedStatement psIns = conn.prepareStatement(insertSql)) {
+             ResultSet rs = psCnt.executeQuery()) {
+            while (rs.next()) {
+                existingCounts.put(rs.getInt(1), rs.getInt(2));
+            }
+        }
+
+        int nextId = 201;
+        try (PreparedStatement psIns = conn.prepareStatement(insertSql)) {
             for (String[] r : RESTAURANTS) {
                 int rid = Integer.parseInt(r[0]);
                 boolean pureVeg = PURE_VEG_IDS.contains(rid);
@@ -416,11 +443,7 @@ public class DatabaseSyncListener implements ServletContextListener {
                     pool.add(new String[]{g[0], g[1], g[2], g[3], g[4], g[5], g[6], "1", "0", g[7]});
                 }
 
-                psCnt.setInt(1, rid);
-                int existing = 0;
-                try (ResultSet rs = psCnt.executeQuery()) {
-                    if (rs.next()) existing = rs.getInt(1);
-                }
+                int existing = existingCounts.getOrDefault(rid, 0);
                 int needed = Math.max(0, 10 - existing);
                 for (int idx = 0; idx < needed; idx++) {
                     int iid = nextId++;

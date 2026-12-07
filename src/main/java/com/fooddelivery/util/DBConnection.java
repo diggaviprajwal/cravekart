@@ -42,8 +42,8 @@ public final class DBConnection {
                     "jdbc:mysql://localhost:3306/food_delivery_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"));
             cfg.setUsername(AppConfig.get("db.username", "cravewave_app"));
             cfg.setPassword(AppConfig.get("db.password", "cravewave123"));
-            cfg.setMaximumPoolSize(AppConfig.getInt("db.pool.max", 15));
-            cfg.setMinimumIdle(AppConfig.getInt("db.pool.minIdle", 3));
+            cfg.setMaximumPoolSize(AppConfig.getInt("db.pool.max", 10));
+            cfg.setMinimumIdle(AppConfig.getInt("db.pool.minIdle", 1));
             cfg.setConnectionTimeout(10_000L);
             cfg.setIdleTimeout(300_000L);
             cfg.setMaxLifetime(1_200_000L);

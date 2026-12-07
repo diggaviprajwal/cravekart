@@ -10,6 +10,9 @@ COPY --from=build /app/target/FoodDeliveryApp.war /usr/local/tomcat/webapps/Food
 RUN mkdir -p /usr/local/tomcat/webapps/ROOT \
     && printf '<%% response.sendRedirect("/FoodDeliveryApp/restaurants"); %%>' > /usr/local/tomcat/webapps/ROOT/index.jsp
 
+# Keep Tomcat well inside Render Free 512MB RAM & skip non-TLD dependency JAR scanning
+ENV CATALINA_OPTS="-Xms96m -Xmx320m -XX:+UseSerialGC -Dtomcat.util.scan.StandardJarScanFilter.jarsToSkip=mysql-connector-j-*.jar,HikariCP-*.jar,slf4j-*.jar,jakarta.mail-*.jar,angus-*.jar,jakarta.activation-*.jar,checker-qual-*.jar,protobuf-java-*.jar"
+
 # Configure Render dynamic PORT and HTTPS proxy forwarding header support
 CMD ["sh", "-c", "PORT_VAL=${PORT:-8080}; \
   sed -i \"s/port=\\\"8080\\\"/port=\\\"${PORT_VAL}\\\"/g\" /usr/local/tomcat/conf/server.xml; \
