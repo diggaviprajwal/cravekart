@@ -3,7 +3,7 @@ services:
     name: cravekart
     runtime: docker
     plan: free
-    healthCheckPath: /FoodDeliveryApp/restaurants
+    healthCheckPath: /FoodDeliveryApp/healthz
     envVars:
       - key: CRAVEKART_APP_MODE
         value: prod

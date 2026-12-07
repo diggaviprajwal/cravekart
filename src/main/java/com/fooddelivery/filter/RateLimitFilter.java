@@ -31,8 +31,13 @@ public class RateLimitFilter implements Filter {
         HttpServletResponse resp = (HttpServletResponse) response;
 
         String path = req.getServletPath();
-        if (path != null && (path.startsWith("/css/") || path.startsWith("/js/")
-                || path.startsWith("/images/") || path.equals("/manifest.json") || path.equals("/sw.js"))) {
+        if (path != null && (path.startsWith("/css/") || path.startsWith("/js/") || path.startsWith("/images/"))) {
+            resp.setHeader("Cache-Control", "public, max-age=86400");
+            chain.doFilter(request, response);
+            return;
+        }
+        if ("/healthz".equals(path) || "/ping".equals(path)
+                || "/manifest.json".equals(path) || "/sw.js".equals(path)) {
             chain.doFilter(request, response);
             return;
         }
@@ -43,6 +48,9 @@ public class RateLimitFilter implements Filter {
             ip = "unknown";
         }
         long now = System.currentTimeMillis();
+        if (WINDOWS.size() > 5000) {
+            WINDOWS.clear();
+        }
         Deque<Long> q = WINDOWS.computeIfAbsent(ip, k -> new ArrayDeque<>());
 
         boolean allowed;

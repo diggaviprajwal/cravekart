@@ -11,9 +11,24 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DeliveryDAOImpl implements DeliveryDAO {
+
+    private static final String ASSIGNMENT_SELECT_SQL =
+            "SELECT da.*, u.full_name AS partner_name, u.phone AS partner_phone, dp.rating AS partner_rating, dp.vehicle_type, dp.vehicle_number, "
+            + "r.name AS restaurant_name, r.address AS restaurant_address, r.latitude AS rest_lat, r.longitude AS rest_lng, "
+            + "cu.full_name AS customer_name, a.lat AS cust_lat, a.lng AS cust_lng, "
+            + "CONCAT(a.street_address, ', ', a.city, ' - ', a.postal_code) AS delivery_address, o.grand_total, o.delivery_otp "
+            + "FROM delivery_assignments da "
+            + "JOIN delivery_partners dp ON da.partner_id = dp.partner_id "
+            + "JOIN users u ON dp.user_id = u.user_id "
+            + "JOIN orders o ON da.order_id = o.order_id "
+            + "JOIN restaurants r ON o.restaurant_id = r.restaurant_id "
+            + "JOIN users cu ON o.user_id = cu.user_id "
+            + "JOIN addresses a ON o.address_id = a.address_id ";
 
     @Override
     public int registerPartner(DeliveryPartner partner) throws SQLException {
@@ -180,18 +195,7 @@ public class DeliveryDAOImpl implements DeliveryDAO {
 
     @Override
     public DeliveryAssignment getAssignmentByOrderId(int orderId) throws SQLException {
-        String sql = "SELECT da.*, u.full_name AS partner_name, u.phone AS partner_phone, dp.rating AS partner_rating, dp.vehicle_type, dp.vehicle_number, "
-                + "r.name AS restaurant_name, r.address AS restaurant_address, r.latitude AS rest_lat, r.longitude AS rest_lng, "
-                + "cu.full_name AS customer_name, a.lat AS cust_lat, a.lng AS cust_lng, "
-                + "CONCAT(a.street_address, ', ', a.city, ' - ', a.postal_code) AS delivery_address, o.grand_total, o.delivery_otp "
-                + "FROM delivery_assignments da "
-                + "JOIN delivery_partners dp ON da.partner_id = dp.partner_id "
-                + "JOIN users u ON dp.user_id = u.user_id "
-                + "JOIN orders o ON da.order_id = o.order_id "
-                + "JOIN restaurants r ON o.restaurant_id = r.restaurant_id "
-                + "JOIN users cu ON o.user_id = cu.user_id "
-                + "JOIN addresses a ON o.address_id = a.address_id "
-                + "WHERE da.order_id = ?";
+        String sql = ASSIGNMENT_SELECT_SQL + "WHERE da.order_id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, orderId);
@@ -202,6 +206,21 @@ public class DeliveryDAOImpl implements DeliveryDAO {
             }
         }
         return null;
+    }
+
+    @Override
+    public Map<Integer, DeliveryAssignment> getAllAssignmentsByOrderIdMap() throws SQLException {
+        Map<Integer, DeliveryAssignment> map = new HashMap<>();
+        String sql = ASSIGNMENT_SELECT_SQL + "ORDER BY da.assignment_id ASC";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                DeliveryAssignment da = mapAssignment(rs);
+                map.put(da.getOrderId(), da);
+            }
+        }
+        return map;
     }
 
     @Override

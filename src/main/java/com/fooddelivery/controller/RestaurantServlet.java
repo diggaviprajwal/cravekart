@@ -36,6 +36,20 @@ import java.util.Map;
 @WebServlet(urlPatterns = {"/restaurants", "/home"})
 public class RestaurantServlet extends HttpServlet {
 
+    private static final long SHOWCASE_TTL_MS = 120_000L;
+    private static final java.util.concurrent.ConcurrentHashMap<String, CacheEntry<?>> SHOWCASE_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static final class CacheEntry<T> {
+        final T data;
+        final long expiresAt;
+
+        CacheEntry(T data, long expiresAt) {
+            this.data = data;
+            this.expiresAt = expiresAt;
+        }
+    }
+
     private final RestaurantDAO restaurantDAO = new RestaurantDAOImpl();
     private final CartDAO cartDAO = new CartDAOImpl();
     private final AddressDAO addressDAO = new AddressDAOImpl();
@@ -67,7 +81,7 @@ public class RestaurantServlet extends HttpServlet {
         int maxDeliveryMins = ValidationUtil.parseInt(req.getParameter("maxDelivery"), fastOnly ? 25 : 0);
         double maxDistanceKm = parseDoubleParam(req.getParameter("distance"), 0.0);
         int page = ValidationUtil.parseInt(req.getParameter("page"), 1);
-        int pageSize = ValidationUtil.parseInt(req.getParameter("pageSize"), 24);
+        int pageSize = ValidationUtil.parseInt(req.getParameter("pageSize"), 12);
 
         try {
             HttpSession session = req.getSession(true);
@@ -216,7 +230,13 @@ public class RestaurantServlet extends HttpServlet {
         try { return Double.parseDouble(v.trim()); } catch (NumberFormatException e) { return def; }
     }
 
+    @SuppressWarnings("unchecked")
     private List<String> loadAllCuisines() {
+        long now = System.currentTimeMillis();
+        CacheEntry<?> cached = SHOWCASE_CACHE.get("cuisines");
+        if (cached != null && now < cached.expiresAt) {
+            return (List<String>) cached.data;
+        }
         List<String> list = new ArrayList<>();
         String sql = "SELECT cuisine_name FROM restaurant_cuisines GROUP BY cuisine_name ORDER BY COUNT(*) DESC, cuisine_name ASC LIMIT 24";
         try (Connection conn = DBConnection.getConnection();
@@ -224,33 +244,30 @@ public class RestaurantServlet extends HttpServlet {
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) list.add(rs.getString(1));
         } catch (SQLException ignored) {}
+        if (!list.isEmpty()) {
+            SHOWCASE_CACHE.put("cuisines", new CacheEntry<>(java.util.Collections.unmodifiableList(list), now + SHOWCASE_TTL_MS));
+        }
         return list;
     }
 
+    @SuppressWarnings("unchecked")
     private List<MenuItem> loadTopRatedUnder200Dishes(String diet) {
-        List<MenuItem> list = new ArrayList<>();
+        String key = "under200:" + (diet != null ? diet : "all");
+        long now = System.currentTimeMillis();
+        CacheEntry<?> cached = SHOWCASE_CACHE.get(key);
+        if (cached != null && now < cached.expiresAt) {
+            return (List<MenuItem>) cached.data;
+        }
         String vegClause = "veg".equals(diet) ? " AND r.is_pure_veg = TRUE AND m.is_veg = TRUE" : ("nonveg".equals(diet) ? " AND r.is_pure_veg = FALSE AND m.is_veg = FALSE" : "");
         String sql = "SELECT m.item_id, m.restaurant_id, m.name, m.description, m.price, m.is_veg, m.image_url, r.name AS restaurant_name "
                 + "FROM menu_items m JOIN restaurants r ON m.restaurant_id = r.restaurant_id "
                 + "WHERE m.is_available = TRUE AND r.is_approved = TRUE AND m.price <= 200.00 AND r.rating >= 4.40"
                 + vegClause
-                + " ORDER BY r.rating DESC, m.price ASC LIMIT 10";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                MenuItem item = new MenuItem();
-                item.setItemId(rs.getInt("item_id"));
-                item.setRestaurantId(rs.getInt("restaurant_id"));
-                item.setName(rs.getString("name"));
-                item.setDescription(rs.getString("description"));
-                item.setPrice(rs.getBigDecimal("price"));
-                item.setVeg(rs.getBoolean("is_veg"));
-                item.setImageUrl(rs.getString("image_url"));
-                item.setCategoryName(rs.getString("restaurant_name"));
-                list.add(item);
-            }
-        } catch (SQLException ignored) {}
+                + " ORDER BY r.rating DESC, m.price ASC LIMIT 8";
+        List<MenuItem> list = queryMenuShowcase(sql);
+        if (!list.isEmpty()) {
+            SHOWCASE_CACHE.put(key, new CacheEntry<>(java.util.Collections.unmodifiableList(list), now + SHOWCASE_TTL_MS));
+        }
         return list;
     }
 
@@ -277,14 +294,29 @@ public class RestaurantServlet extends HttpServlet {
         return list;
     }
 
+    @SuppressWarnings("unchecked")
     private List<MenuItem> loadTrendingDishes(String diet) {
-        List<MenuItem> dishes = new ArrayList<>();
+        String key = "trending:" + (diet != null ? diet : "all");
+        long now = System.currentTimeMillis();
+        CacheEntry<?> cached = SHOWCASE_CACHE.get(key);
+        if (cached != null && now < cached.expiresAt) {
+            return (List<MenuItem>) cached.data;
+        }
         String vegClause = "veg".equals(diet) ? " AND r.is_pure_veg = TRUE AND m.is_veg = TRUE" : ("nonveg".equals(diet) ? " AND r.is_pure_veg = FALSE AND m.is_veg = FALSE" : "");
         String sql = "SELECT m.item_id, m.restaurant_id, m.name, m.description, m.price, m.is_veg, m.image_url, r.name AS restaurant_name "
                 + "FROM menu_items m JOIN restaurants r ON m.restaurant_id = r.restaurant_id "
                 + "WHERE m.is_available = TRUE AND r.is_open = TRUE AND r.is_approved = TRUE"
                 + vegClause
-                + " ORDER BY m.is_bestseller DESC, r.rating DESC, m.item_id ASC LIMIT 12";
+                + " ORDER BY m.is_bestseller DESC, r.rating DESC, m.item_id ASC LIMIT 10";
+        List<MenuItem> dishes = queryMenuShowcase(sql);
+        if (!dishes.isEmpty()) {
+            SHOWCASE_CACHE.put(key, new CacheEntry<>(java.util.Collections.unmodifiableList(dishes), now + SHOWCASE_TTL_MS));
+        }
+        return dishes;
+    }
+
+    private List<MenuItem> queryMenuShowcase(String sql) {
+        List<MenuItem> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -298,9 +330,9 @@ public class RestaurantServlet extends HttpServlet {
                 item.setVeg(rs.getBoolean("is_veg"));
                 item.setImageUrl(rs.getString("image_url"));
                 item.setCategoryName(rs.getString("restaurant_name"));
-                dishes.add(item);
+                list.add(item);
             }
         } catch (SQLException ignored) {}
-        return dishes;
+        return list;
     }
 }

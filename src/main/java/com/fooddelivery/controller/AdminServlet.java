@@ -129,8 +129,9 @@ public class AdminServlet extends HttpServlet {
                 return;
             }
 
+            java.util.Map<Integer, com.fooddelivery.model.DeliveryAssignment> assignMap = deliveryDAO.getAllAssignmentsByOrderIdMap();
             for (Order o : orders) {
-                o.setAssignment(deliveryDAO.getAssignmentByOrderId(o.getOrderId()));
+                o.setAssignment(assignMap.get(o.getOrderId()));
             }
             List<User> users = userDAO.getAllUsers();
             List<Coupon> coupons = couponDAO.getAllCoupons();

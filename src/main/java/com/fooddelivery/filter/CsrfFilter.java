@@ -47,6 +47,8 @@ public class CsrfFilter implements Filter {
         String path = req.getServletPath();
         if (path != null && (path.startsWith("/css/") || path.startsWith("/js/")
                 || path.startsWith("/images/") || path.startsWith("/ws/")
+                || "/healthz".equals(path) || "/ping".equals(path)
+                || "/manifest.json".equals(path) || "/sw.js".equals(path) || "/favicon.ico".equals(path)
                 || "/api/razorpay/webhook".equals(path))) {
             chain.doFilter(request, response);
             return;
