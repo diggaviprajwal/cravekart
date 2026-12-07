@@ -47,10 +47,10 @@ public class HttpApiEmailProvider implements EmailProvider {
 
     private EmailSendResult sendViaBrevo(String toEmail, String subject, String htmlBody, String textBody) {
         String apiKey = AppConfig.get("email.brevo.apiKey", "");
-        String fromEmail = AppConfig.get("email.from", AppConfig.getSmtpUsername());
+        String fromEmail = AppConfig.get("email.brevo.from", AppConfig.get("email.from", AppConfig.getSmtpUsername()));
         if (apiKey.isEmpty() || fromEmail.isEmpty()) {
             return new EmailSendResult(false, "BREVO_HTTP",
-                    "Brevo requires CRAVEKART_EMAIL_BREVO_APIKEY and verified sender CRAVEKART_EMAIL_FROM (or CRAVEKART_MAIL_SMTP_USER).");
+                    "Brevo requires CRAVEKART_EMAIL_BREVO_APIKEY and verified sender CRAVEKART_EMAIL_BREVO_FROM (or CRAVEKART_EMAIL_FROM).");
         }
 
         String json = "{"
