@@ -19,39 +19,46 @@
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }
+@keyframes ckOrbitSpinRev {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
 @keyframes ckFloatSoft {
     0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-7px); }
+    50% { transform: translateY(-6px); }
+}
+@keyframes ckPulseGlow {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.06); opacity: 1; }
 }
 .ck-editorial-login {
-    position: relative;
+    max-width: 1020px;
+    margin: 0 auto;
     display: grid;
-    grid-template-columns: 1.08fr 0.92fr;
-    gap: clamp(28px, 5vw, 64px);
+    grid-template-columns: 1fr 430px;
+    gap: clamp(24px, 4vw, 52px);
     align-items: center;
-    padding: clamp(18px, 3vw, 40px) 0 28px;
-    min-height: calc(100vh - 200px);
+    padding: clamp(12px, 2.5vw, 28px) 0 18px;
 }
 @media (max-width: 900px) {
     .ck-editorial-login {
         grid-template-columns: 1fr;
-        gap: 28px;
-        padding: 10px 0 20px;
+        gap: 24px;
+        padding: 8px 0 18px;
     }
 }
-/* Left Open Sculptural Stage (Zero outer box) */
+/* Left Balanced Animated Dish Showcase */
 .ck-showcase {
-    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 20px;
+    gap: 14px;
 }
 .ck-eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -65,9 +72,9 @@
     box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
 }
 .ck-display-title {
-    font-size: clamp(2.2rem, 4.2vw, 3.35rem);
+    font-size: clamp(2rem, 3.4vw, 2.85rem);
     font-weight: 900;
-    line-height: 1.04;
+    line-height: 1.06;
     letter-spacing: -0.04em;
     color: #1A120E;
     margin: 0;
@@ -80,18 +87,18 @@
     color: transparent;
 }
 .ck-display-sub {
-    font-size: 1rem;
-    line-height: 1.55;
+    font-size: 0.94rem;
+    line-height: 1.5;
     color: #6B5B53;
-    max-width: 440px;
+    max-width: 410px;
     margin: 0;
 }
-/* Sculptural Circular Dish Composition */
+/* Compact Balanced Orbit Stage with Multi-Dish Crossfade */
 .ck-orbit-stage {
     position: relative;
-    width: clamp(250px, 28vw, 330px);
-    height: clamp(250px, 28vw, 330px);
-    margin: 6px 0;
+    width: 268px;
+    height: 268px;
+    margin: 8px 0 4px;
     display: grid;
     place-items: center;
 }
@@ -99,115 +106,136 @@
     position: absolute;
     inset: -14px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 82, 0, 0.22) 0%, rgba(245, 158, 11, 0.08) 48%, transparent 72%);
+    background: radial-gradient(circle, rgba(255, 82, 0, 0.22) 0%, rgba(245, 158, 11, 0.09) 48%, transparent 72%);
     filter: blur(8px);
+    animation: ckPulseGlow 5s ease-in-out infinite;
 }
 .ck-orbit-ring {
     position: absolute;
     inset: 0;
     border-radius: 50%;
     border: 1.5px dashed rgba(255, 82, 0, 0.34);
-    animation: ckOrbitSpin 32s linear infinite;
+    animation: ckOrbitSpin 28s linear infinite;
+}
+.ck-orbit-ring-inner {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    animation: ckOrbitSpinRev 22s linear infinite;
 }
 .ck-plate-wrap {
     position: relative;
-    width: 82%;
-    height: 82%;
+    width: 78%;
+    height: 78%;
     border-radius: 50%;
     overflow: hidden;
-    box-shadow: 0 28px 56px rgba(26, 18, 14, 0.22), 0 0 0 8px rgba(255, 255, 255, 0.9);
+    box-shadow: 0 24px 48px rgba(26, 18, 14, 0.22), 0 0 0 7px rgba(255, 255, 255, 0.95);
+    background: #1A120E;
 }
-.ck-plate-wrap img {
+.ck-dish-slide {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.7s ease;
+    opacity: 0;
+    transform: scale(1.1);
+    transition: opacity 0.85s ease, transform 3.8s ease;
 }
-.ck-orbit-stage:hover .ck-plate-wrap img { transform: scale(1.06); }
+.ck-dish-slide.active {
+    opacity: 1;
+    transform: scale(1);
+}
 .ck-float-tag {
     position: absolute;
     z-index: 3;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
+    gap: 7px;
+    padding: 7px 13px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(12px);
-    box-shadow: 0 12px 28px rgba(26, 18, 14, 0.12);
-    font-size: 0.78rem;
+    box-shadow: 0 10px 26px rgba(26, 18, 14, 0.12);
+    font-size: 0.76rem;
     font-weight: 700;
     color: #1A120E;
     white-space: nowrap;
-    animation: ckFloatSoft 4.2s ease-in-out infinite;
+    animation: ckFloatSoft 4s ease-in-out infinite;
+    transition: opacity 0.25s ease;
 }
-.ck-float-tag--top { top: 14px; right: -22px; }
-.ck-float-tag--bot { bottom: 18px; left: -14px; animation-delay: 1.4s; }
+.ck-float-tag--top { top: 8px; right: -34px; }
+.ck-float-tag--bot { bottom: 10px; left: -18px; animation-delay: 1.3s; }
+.ck-dish-dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 2px;
+}
+.ck-dish-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #DFD3C8;
+    transition: all 0.25s ease;
+}
+.ck-dish-dot.active {
+    width: 22px;
+    background: #FF5200;
+}
 @media (max-width: 900px) {
     .ck-showcase { align-items: center; text-align: center; }
     .ck-orbit-stage { width: 220px; height: 220px; }
-    .ck-float-tag--top { right: -10px; }
+    .ck-float-tag--top { right: -14px; }
     .ck-float-tag--bot { left: -10px; }
 }
-.ck-inline-links {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    flex-wrap: wrap;
-    font-size: 0.86rem;
-    font-weight: 700;
-}
-@media (max-width: 900px) { .ck-inline-links { justify-content: center; } }
-.ck-inline-links a {
-    color: #1A120E;
-    text-decoration: none;
-    padding-bottom: 2px;
-    border-bottom: 1.5px solid rgba(255, 82, 0, 0.35);
-    transition: color 0.18s ease, border-color 0.18s ease;
-}
-.ck-inline-links a:hover {
-    color: #FF5200;
-    border-bottom-color: #FF5200;
-}
 
-/* Right Fluid Form Surface */
+/* Right Balanced Sign-In Surface (Unified Create Account / Partner / Rider right inside) */
 .ck-signin-surface {
     width: 100%;
-    max-width: 440px;
-    justify-self: end;
-    background: rgba(255, 255, 255, 0.96);
-    border-radius: 28px;
-    padding: clamp(24px, 3vw, 34px);
-    box-shadow: 0 24px 64px rgba(26, 18, 14, 0.08), 0 2px 10px rgba(26, 18, 14, 0.04);
+    max-width: 430px;
+    justify-self: center;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 26px;
+    padding: 26px 28px 22px;
+    box-shadow: 0 22px 60px rgba(26, 18, 14, 0.08), 0 2px 10px rgba(26, 18, 14, 0.04);
     border: 1px solid rgba(26, 18, 14, 0.06);
 }
-@media (max-width: 900px) { .ck-signin-surface { justify-self: center; } }
+@media (max-width: 540px) { .ck-signin-surface { padding: 22px 18px; } }
 .ck-signin-head {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 .ck-signin-head h1 {
-    font-size: 1.7rem;
+    font-size: 1.6rem;
     font-weight: 800;
     letter-spacing: -0.03em;
-    margin: 0 0 4px;
+    margin: 0 0 6px;
     color: #1A120E;
 }
-.ck-signin-head p {
+.ck-signin-links {
     margin: 0;
-    font-size: 0.86rem;
+    font-size: 0.83rem;
     color: #7C6A60;
+    line-height: 1.45;
 }
+.ck-signin-links a {
+    font-weight: 700;
+    text-decoration: none;
+}
+.ck-signin-links a.ck-link-brand { color: var(--brand); }
+.ck-signin-links a.ck-link-sub { color: #3D2E27; }
+.ck-signin-links a:hover { text-decoration: underline; }
 .ck-pill-switch {
     display: grid;
     grid-template-columns: 1fr 1fr;
     background: #F4EFEA;
     padding: 4px;
     border-radius: 999px;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 .ck-pill-switch .view-toggle-btn {
     border-radius: 999px;
-    padding: 9px 14px;
+    padding: 8px 12px;
     font-size: 0.84rem;
     font-weight: 700;
     border: none;
@@ -233,24 +261,24 @@
 }
 .ck-submit-pill {
     width: 100%;
-    padding: 13px 20px;
+    padding: 12px 18px;
     border-radius: 999px;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     font-weight: 800;
-    box-shadow: 0 12px 24px rgba(255, 82, 0, 0.24);
+    box-shadow: 0 10px 22px rgba(255, 82, 0, 0.22);
     transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 .ck-submit-pill:hover {
     transform: translateY(-1px);
-    box-shadow: 0 14px 28px rgba(255, 82, 0, 0.3);
+    box-shadow: 0 14px 26px rgba(255, 82, 0, 0.28);
 }
 .ck-hairline-or {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 18px 0 14px;
+    margin: 14px 0 12px;
     color: #9C8B82;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 600;
 }
 .ck-hairline-or::before, .ck-hairline-or::after {
@@ -265,12 +293,12 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    padding: 11px 18px;
+    padding: 10px 16px;
     border-radius: 999px;
     background: #FFFFFF;
     border: 1.5px solid #E5DBD2;
     color: #1A120E;
-    font-size: 0.89rem;
+    font-size: 0.88rem;
     font-weight: 700;
     text-decoration: none;
     transition: all 0.18s ease;
@@ -280,12 +308,12 @@
     background: #FAF7F4;
 }
 .ck-demo-strip {
-    margin-top: 18px;
-    padding-top: 14px;
+    margin-top: 14px;
+    padding-top: 12px;
     border-top: 1px solid #F2EAE3;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
 }
 .ck-demo-pills {
     display: flex;
@@ -298,7 +326,7 @@
     color: #3D2E27;
     padding: 6px 11px;
     border-radius: 999px;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.16s ease;
@@ -314,8 +342,8 @@
     border: 1.5px solid #E5DBD2;
     background: #FCF9F6;
     font-weight: 800;
-    font-size: 1.15rem;
-    height: 48px;
+    font-size: 1.12rem;
+    height: 46px;
 }
 .ck-signin-surface .otp-digit:focus {
     background: #FFFFFF;
@@ -325,50 +353,59 @@
 </style>
 
 <div class="ck-editorial-login">
-    <!-- Left Open Sculptural Editorial Showcase (No boxy containers) -->
+    <!-- Left Animated Dish Showcase -->
     <div class="ck-showcase">
         <span class="ck-eyebrow">
             <span class="ck-eyebrow-dot"></span>
-            <span><%= partnerPortal ? "Partner & Rider Network" : "Live Kitchens · 4 Cities" %></span>
+            <span><%= partnerPortal ? "Partner & Rider Network" : "43+ Live Kitchens · Real-Time GPS" %></span>
         </span>
 
         <h2 class="ck-display-title">
-            <span id="authTaglineRotator"><%= partnerPortal ? "Kitchens, Riders & Ops." : "Hot plates." %></span>
-            <span class="ck-display-accent"><%= partnerPortal ? "Synchronized live." : "Zero wait." %></span>
+            <span id="authTaglineRotator"><%= partnerPortal ? "Kitchens & Riders." : "Hot plates." %></span>
+            <span class="ck-display-accent"><%= partnerPortal ? "Synced in real time." : "Zero wait." %></span>
         </h2>
 
         <p class="ck-display-sub">
             <%= partnerPortal
-                ? "Manage live orders, stream delivery GPS over WebSockets, or verify new restaurant partners in real time."
-                : "Craving biryani, wood-fired pizza, or artisanal desserts? Order in seconds and watch your rider live on the map." %>
+                ? "Manage live orders, stream delivery GPS over WebSockets, or onboard restaurant partners seamlessly."
+                : "From Hyderabadi biryani to wood-fired pizzas — order in seconds and watch your rider live on the map." %>
         </p>
 
         <div class="ck-orbit-stage" aria-hidden="true">
             <div class="ck-orbit-glow"></div>
             <div class="ck-orbit-ring"></div>
+            <div class="ck-orbit-ring-inner"></div>
             <div class="ck-plate-wrap">
-                <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=80" alt="Signature Dish">
+                <img class="ck-dish-slide active" src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=80" alt="Hyderabadi Dum Biryani">
+                <img class="ck-dish-slide" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80" alt="Wood-Fired Pizza">
+                <img class="ck-dish-slide" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80" alt="Crispy Burger">
+                <img class="ck-dish-slide" src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=80" alt="Belgian Truffle Dessert">
             </div>
-            <div class="ck-float-tag ck-float-tag--top">
-                <span>🛵</span> <span>22 min · Live GPS</span>
+            <div class="ck-float-tag ck-float-tag--top" id="ckDishBadge">
+                <span>🍛</span> <span>Dum Biryani · 22 min</span>
             </div>
             <div class="ck-float-tag ck-float-tag--bot">
                 <span>🏷️</span> <span>Code <strong>CRAVE100</strong> · ₹100 off</span>
             </div>
         </div>
 
-        <div class="ck-inline-links">
-            <a href="<%= ctx %>/register">Create account →</a>
-            <a href="<%= ctx %>/partner-with-us">Partner your kitchen</a>
-            <a href="<%= ctx %>/ride-with-us">Ride &amp; earn</a>
+        <div class="ck-dish-dots" aria-hidden="true">
+            <span class="ck-dish-dot active"></span>
+            <span class="ck-dish-dot"></span>
+            <span class="ck-dish-dot"></span>
+            <span class="ck-dish-dot"></span>
         </div>
     </div>
 
-    <!-- Right Clean Floating Sign-In Surface -->
+    <!-- Right Balanced Sign-In Surface (All account creation links kept unified here) -->
     <div class="ck-signin-surface">
         <div class="ck-signin-head">
-            <h1><%= partnerPortal ? "Partner Sign In" : "Welcome back" %></h1>
-            <p><%= partnerPortal ? "Access Kitchen Kanban, Delivery Hub, or Admin HQ" : "Sign in with OTP, password, or Google" %></p>
+            <h1><%= partnerPortal ? "Partner & Ops Sign In" : "Welcome to CraveKart" %></h1>
+            <p class="ck-signin-links">
+                New here? <a href="<%= ctx %>/register" class="ck-link-brand">Create account</a>
+                · <a href="<%= ctx %>/partner-with-us" class="ck-link-sub">Partner with us</a>
+                · <a href="<%= ctx %>/ride-with-us" class="ck-link-sub">Ride with us</a>
+            </p>
         </div>
 
         <% if (admin2faPending) { %>
@@ -393,8 +430,8 @@
 
         <!-- Sliding Pill Switcher -->
         <div class="view-toggle-group ck-pill-switch">
-            <button type="button" id="tabBtnOtp" class="view-toggle-btn active" onclick="switchAuthTab('otp')">📱 Quick OTP</button>
-            <button type="button" id="tabBtnPw" class="view-toggle-btn" onclick="switchAuthTab('password')">🔑 Password</button>
+            <button type="button" id="tabBtnOtp" class="view-toggle-btn active" onclick="switchAuthTab('otp')">📱 Mobile / Email OTP</button>
+            <button type="button" id="tabBtnPw" class="view-toggle-btn" onclick="switchAuthTab('password')">🔑 Password Sign-In</button>
         </div>
 
         <!-- TAB 1: Real Smart OTP Flow -->
@@ -743,15 +780,30 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Rotating culinary headlines
-    var lines = ['Hot plates.', 'Live GPS radar.', 'Crafted menus.'];
-    var li = 0;
-    setInterval(function () {
-        var el = document.getElementById('authTaglineRotator');
-        if (!el) return;
-        li = (li + 1) % lines.length;
-        el.textContent = lines[li];
-    }, 3600);
+    // Synchronized multi-dish crossfade + headline & badge animation
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.ck-dish-slide'));
+    var dots = Array.prototype.slice.call(document.querySelectorAll('.ck-dish-dot'));
+    var badge = document.getElementById('ckDishBadge');
+    var rotator = document.getElementById('authTaglineRotator');
+    var partnerMode = <%= partnerPortal ? "true" : "false" %>;
+    var scenes = [
+        { line: partnerMode ? 'Kitchens & Riders.' : 'Hot plates.', icon: '🍛', label: 'Dum Biryani · 22 min' },
+        { line: partnerMode ? 'Live Order Alerts.' : 'Fresh from oven.', icon: '🍕', label: 'Wood-Fired Pizza · 18 min' },
+        { line: partnerMode ? 'Live GPS Radar.' : 'Live GPS radar.', icon: '🍔', label: 'Flame Burger · 17 min' },
+        { line: partnerMode ? 'Instant Payouts.' : 'Crafted flavours.', icon: '🍫', label: 'Truffle Cake · 15 min' }
+    ];
+    var idx = 0;
+    if (slides.length > 0) {
+        setInterval(function () {
+            slides[idx].classList.remove('active');
+            if (dots[idx]) dots[idx].classList.remove('active');
+            idx = (idx + 1) % slides.length;
+            slides[idx].classList.add('active');
+            if (dots[idx]) dots[idx].classList.add('active');
+            if (rotator) rotator.textContent = scenes[idx].line;
+            if (badge) badge.innerHTML = '<span>' + scenes[idx].icon + '</span> <span>' + scenes[idx].label + '</span>';
+        }, 3400);
+    }
 });
 </script>
 
