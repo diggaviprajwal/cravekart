@@ -93,6 +93,10 @@ public final class AppConfig {
         return "prod".equals(getAppMode());
     }
 
+    public static boolean isDemoQuickLoginEnabled() {
+        return getBoolean("demo.quickLogin", true);
+    }
+
     public static String getTrackingTokenSecret() {
         String configured = get("security.trackingTokenSecret", "");
         if (!configured.isEmpty()) {

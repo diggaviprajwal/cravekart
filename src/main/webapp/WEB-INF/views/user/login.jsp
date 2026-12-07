@@ -152,14 +152,17 @@
             <% } %>
         </div>
 
-        <% if (devMode) { %>
-        <details style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
-            <summary class="muted" style="font-size:0.76rem;font-weight:700;cursor:pointer">🛠️ Dev Mode · Quick Test Accounts (Password: demo123)</summary>
+        <% if (devMode || AppConfig.isDemoQuickLoginEnabled()) { %>
+        <details open style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+            <summary class="muted" style="font-size:0.76rem;font-weight:700;cursor:pointer">⚡ Quick Demo Login (1-Click Access · Customer, Kitchen, Rider, Admin)</summary>
             <div class="auth-demo-row" style="margin-top:8px">
                 <button type="button" class="auth-role-pill" onclick="fillDemo('customer@cravewave.com', this)">🍽️ Customer</button>
                 <button type="button" class="auth-role-pill" onclick="fillDemo('owner@cravewave.com', this)">🍳 Kitchen</button>
                 <button type="button" class="auth-role-pill" onclick="fillDemo('rider@cravewave.com', this)">🛵 Rider</button>
-                <button type="button" class="auth-role-pill" onclick="fillDemo('admin@cravewave.com', this)">🛡️ Admin</button>
+                <button type="button" class="auth-role-pill" onclick="fillDemo('admin@cravewave.com', this)">🛡️ Demo Admin</button>
+            </div>
+            <div class="muted" style="font-size:0.7rem;margin-top:6px">
+                Password for all demo accounts: <code>demo123</code> (set <code>CRAVEKART_DEMO_QUICKLOGIN=false</code> to hide later).
             </div>
         </details>
         <% } %>
@@ -204,11 +207,19 @@ function togglePasswordVis(id, btn) {
 }
 function fillDemo(email, btn) {
     switchAuthTab('password');
+    var form = document.getElementById('loginForm');
     document.getElementById('loginEmail').value = email;
     document.getElementById('loginPassword').value = 'demo123';
+    if (window.CRAVEKART_CSRF && !form.querySelector('input[name="_csrf"]')) {
+        var inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = '_csrf';
+        inp.value = window.CRAVEKART_CSRF;
+        form.appendChild(inp);
+    }
     document.querySelectorAll('.auth-role-pill').forEach(function (el) { el.classList.remove('active'); });
     if (btn) btn.classList.add('active');
-    document.getElementById('loginForm').submit();
+    form.submit();
 }
 function startResendCountdown(sec) {
     var btn = document.getElementById('resendOtpBtn');

@@ -102,7 +102,8 @@ public class LoginServlet extends HttpServlet {
                 return;
             }
 
-            if ("ADMIN".equals(user.getRole()) && AppConfig.getBoolean("security.admin2fa", true)) {
+            boolean isDemoAdmin = "admin@cravewave.com".equalsIgnoreCase(user.getEmail()) && AppConfig.isDemoQuickLoginEnabled();
+            if ("ADMIN".equals(user.getRole()) && AppConfig.getBoolean("security.admin2fa", true) && !isDemoAdmin) {
                 com.fooddelivery.service.OtpService.OtpResult res2fa =
                         com.fooddelivery.service.OtpService.sendOtp(user.getEmail(), "EMAIL", "ADMIN_2FA", req.getRemoteAddr());
                 if (!res2fa.isOk()) {
