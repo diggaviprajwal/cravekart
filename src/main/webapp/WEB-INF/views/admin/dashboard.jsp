@@ -63,13 +63,83 @@
             if (!rCnt.isApproved()) pendingKitchenCnt++;
         }
     }
+    int pendingPartnerCnt = 0;
+    if (partners != null) {
+        for (DeliveryPartner dpCnt : partners) {
+            if (!"APPROVED".equalsIgnoreCase(dpCnt.getApprovalStatus())) pendingPartnerCnt++;
+        }
+    }
 %>
+<% if (pendingKitchenCnt > 0 || pendingPartnerCnt > 0) { %>
+<div class="card card-pad" style="background:#FFF7ED;border:1px solid #FDBA74;margin-bottom:20px">
+    <strong style="display:block;margin-bottom:10px;color:#9A3412">
+        ⏳ Pending Approvals Waiting Your Action (<%= pendingKitchenCnt %> Kitchens · <%= pendingPartnerCnt %> Riders)
+    </strong>
+    <div style="display:flex;flex-direction:column;gap:8px">
+        <% if (restaurants != null) {
+            for (Restaurant pr : restaurants) {
+                if (pr.isApproved()) continue; %>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;background:#FFF;border-radius:10px;border:1px solid #FED7AA">
+            <div>
+                <span class="status-chip status-PLACED">KITCHEN</span>
+                <strong style="margin-left:6px"><%= ValidationUtil.escapeHtml(pr.getName()) %></strong>
+                <span class="muted" style="font-size:0.82rem"> · <%= ValidationUtil.escapeHtml(pr.getCuisineType()) %> · <%= ValidationUtil.escapeHtml(pr.getCity()) %></span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <form action="<%= ctx %>/admin" method="post" style="margin:0">
+                    <input type="hidden" name="action" value="toggleRestaurant">
+                    <input type="hidden" name="restaurantId" value="<%= pr.getRestaurantId() %>">
+                    <input type="hidden" name="open" value="true">
+                    <input type="hidden" name="approved" value="true">
+                    <button type="submit" class="btn btn-success btn-sm">✓ Approve Kitchen</button>
+                </form>
+                <form action="<%= ctx %>/admin" method="post" style="margin:0">
+                    <input type="hidden" name="action" value="toggleRestaurant">
+                    <input type="hidden" name="restaurantId" value="<%= pr.getRestaurantId() %>">
+                    <input type="hidden" name="open" value="false">
+                    <input type="hidden" name="approved" value="false">
+                    <button type="submit" class="btn btn-danger btn-sm">✕ Reject</button>
+                </form>
+            </div>
+        </div>
+        <%  }
+        } %>
+        <% if (partners != null) {
+            for (DeliveryPartner pp : partners) {
+                if ("APPROVED".equalsIgnoreCase(pp.getApprovalStatus())) continue; %>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;background:#FFF;border-radius:10px;border:1px solid #FED7AA">
+            <div>
+                <span class="status-chip status-CONFIRMED">RIDER</span>
+                <strong style="margin-left:6px"><%= ValidationUtil.escapeHtml(pp.getFullName() != null ? pp.getFullName() : ("Partner #" + pp.getPartnerId())) %></strong>
+                <span class="muted" style="font-size:0.82rem"> · <%= ValidationUtil.escapeHtml(pp.getVehicleType()) %> (<%= ValidationUtil.escapeHtml(pp.getVehicleNumber()) %>) · <%= ValidationUtil.escapeHtml(pp.getCurrentCity()) %></span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <form action="<%= ctx %>/admin" method="post" style="margin:0">
+                    <input type="hidden" name="action" value="approvePartner">
+                    <input type="hidden" name="partnerId" value="<%= pp.getPartnerId() %>">
+                    <input type="hidden" name="decision" value="APPROVED">
+                    <button type="submit" class="btn btn-success btn-sm">✓ Approve Rider</button>
+                </form>
+                <form action="<%= ctx %>/admin" method="post" style="margin:0">
+                    <input type="hidden" name="action" value="approvePartner">
+                    <input type="hidden" name="partnerId" value="<%= pp.getPartnerId() %>">
+                    <input type="hidden" name="decision" value="REJECTED">
+                    <button type="submit" class="btn btn-danger btn-sm">✕ Reject</button>
+                </form>
+            </div>
+        </div>
+        <%  }
+        } %>
+    </div>
+</div>
+<% } %>
+
 <div class="admin-tabs">
     <button type="button" class="admin-tab-btn active" onclick="switchAdminTab('orders', this)">Live Orders &amp; Dispatch</button>
     <button type="button" class="admin-tab-btn" onclick="switchAdminTab('catalog', this)">Add Kitchen &amp; Menu</button>
     <button type="button" class="admin-tab-btn" onclick="switchAdminTab('kitchens', this)">Manage Kitchens (<%= restaurants != null ? restaurants.size() : 0 %>)<%= pendingKitchenCnt > 0 ? (" · ⏳ " + pendingKitchenCnt + " Pending") : "" %></button>
     <button type="button" class="admin-tab-btn" onclick="switchAdminTab('coupons', this)">Coupons (<%= coupons != null ? coupons.size() : 0 %>)</button>
-    <button type="button" class="admin-tab-btn" onclick="switchAdminTab('users', this)">Users (<%= users != null ? users.size() : 0 %>)</button>
+    <button type="button" class="admin-tab-btn" onclick="switchAdminTab('users', this)">Users &amp; Riders (<%= users != null ? users.size() : 0 %>)<%= pendingPartnerCnt > 0 ? (" · ⏳ " + pendingPartnerCnt) : "" %></button>
 </div>
 
 <!-- Tab 1: Live Orders -->
@@ -376,8 +446,57 @@
     </div>
 </div>
 
-<!-- Tab 5: Users Directory -->
+<!-- Tab 5: Users & Riders Directory -->
 <div id="tab-users" class="card card-pad" style="display:none;margin-bottom:28px">
+    <h3 style="margin-bottom:12px">🛵 Delivery Partner KYC Approvals (<%= partners != null ? partners.size() : 0 %>)</h3>
+    <div class="table-wrap" style="margin-bottom:24px">
+        <table class="cw-table">
+            <thead><tr><th>Partner</th><th>Vehicle &amp; Plate</th><th>License / City</th><th>KYC Status</th><th>Action</th></tr></thead>
+            <tbody>
+                <% if (partners != null) {
+                    for (DeliveryPartner dp : partners) {
+                        boolean dpApproved = "APPROVED".equalsIgnoreCase(dp.getApprovalStatus());
+                        boolean dpRejected = "REJECTED".equalsIgnoreCase(dp.getApprovalStatus());
+                %>
+                <tr>
+                    <td>
+                        <strong><%= ValidationUtil.escapeHtml(dp.getFullName() != null ? dp.getFullName() : ("Partner #" + dp.getPartnerId())) %></strong>
+                        <div class="muted" style="font-size:0.78rem"><%= ValidationUtil.escapeHtml(dp.getPhone() != null ? dp.getPhone() : "") %></div>
+                    </td>
+                    <td><%= ValidationUtil.escapeHtml(dp.getVehicleType()) %> · <%= ValidationUtil.escapeHtml(dp.getVehicleNumber()) %></td>
+                    <td><%= ValidationUtil.escapeHtml(dp.getLicenseNumber()) %> · <%= ValidationUtil.escapeHtml(dp.getCurrentCity()) %></td>
+                    <td>
+                        <span class="status-chip <%= dpApproved ? "status-DELIVERED" : (dpRejected ? "status-CANCELLED" : "status-PLACED") %>">
+                            <%= dpApproved ? "✅ APPROVED" : (dpRejected ? "✕ REJECTED" : "⏳ " + ValidationUtil.escapeHtml(dp.getApprovalStatus() != null ? dp.getApprovalStatus() : "PENDING")) %>
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            <% if (!dpApproved) { %>
+                                <form action="<%= ctx %>/admin" method="post" style="margin:0">
+                                    <input type="hidden" name="action" value="approvePartner">
+                                    <input type="hidden" name="partnerId" value="<%= dp.getPartnerId() %>">
+                                    <input type="hidden" name="decision" value="APPROVED">
+                                    <button type="submit" class="btn btn-success btn-sm">✓ Approve Rider</button>
+                                </form>
+                            <% } %>
+                            <% if (!dpRejected) { %>
+                                <form action="<%= ctx %>/admin" method="post" style="margin:0">
+                                    <input type="hidden" name="action" value="approvePartner">
+                                    <input type="hidden" name="partnerId" value="<%= dp.getPartnerId() %>">
+                                    <input type="hidden" name="decision" value="REJECTED">
+                                    <button type="submit" class="btn btn-danger btn-sm">✕ Reject</button>
+                                </form>
+                            <% } %>
+                        </div>
+                    </td>
+                </tr>
+                <%  }
+                } %>
+            </tbody>
+        </table>
+    </div>
+
     <h3 style="margin-bottom:14px">Registered Accounts</h3>
     <div class="table-wrap">
         <table class="cw-table">

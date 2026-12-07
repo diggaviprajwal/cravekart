@@ -291,13 +291,32 @@ public class AdminServlet extends HttpServlet {
                 int partnerId = ValidationUtil.parseInt(req.getParameter("partnerId"), -1);
                 String decision = "REJECTED".equalsIgnoreCase(req.getParameter("decision")) ? "REJECTED" : "APPROVED";
                 if (partnerId > 0) {
-                    try (Connection c = DBConnection.getConnection();
-                         PreparedStatement ps = c.prepareStatement(
-                                 "UPDATE delivery_partners SET approval_status = ?, availability_status = CASE WHEN ? = 'APPROVED' THEN 'AVAILABLE' ELSE 'OFFLINE' END WHERE partner_id = ?")) {
-                        ps.setString(1, decision);
-                        ps.setString(2, decision);
-                        ps.setInt(3, partnerId);
-                        ps.executeUpdate();
+                    try (Connection c = DBConnection.getConnection()) {
+                        try (PreparedStatement ps = c.prepareStatement(
+                                "UPDATE delivery_partners SET approval_status = ?, availability_status = CASE WHEN ? = 'APPROVED' THEN 'AVAILABLE' ELSE 'OFFLINE' END WHERE partner_id = ?")) {
+                            ps.setString(1, decision);
+                            ps.setString(2, decision);
+                            ps.setInt(3, partnerId);
+                            ps.executeUpdate();
+                        }
+                        try (PreparedStatement psU = c.prepareStatement("SELECT user_id FROM delivery_partners WHERE partner_id = ?")) {
+                            psU.setInt(1, partnerId);
+                            try (ResultSet rsU = psU.executeQuery()) {
+                                if (rsU.next()) {
+                                    int uid = rsU.getInt(1);
+                                    try (PreparedStatement psN = c.prepareStatement(
+                                            "INSERT INTO notifications (user_id, title, message, link_url) VALUES (?, ?, ?, ?)")) {
+                                        psN.setInt(1, uid);
+                                        psN.setString(2, "APPROVED".equals(decision) ? "Rider KYC Approved! 🎉" : "Rider KYC Update");
+                                        psN.setString(3, "APPROVED".equals(decision)
+                                                ? "Your delivery partner KYC is approved! Open Delivery Hub to receive orders."
+                                                : "Your delivery partner application status is now: " + decision);
+                                        psN.setString(4, "/delivery");
+                                        psN.executeUpdate();
+                                    }
+                                }
+                            }
+                        } catch (SQLException ignored) {}
                     }
                     recordAudit(admin.getUserId(), "PARTNER_" + decision, "DELIVERY_PARTNER",
                             String.valueOf(partnerId), "decision=" + decision, req.getRemoteAddr());
