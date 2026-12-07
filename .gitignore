@@ -1,0 +1,10 @@
+build/
+dist/
+target/
+*.war
+*.log
+.env
+src/main/resources/cravekart.properties
+src/main/resources/config.properties
+node_modules/
+.classpath.bak

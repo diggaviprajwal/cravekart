@@ -1,0 +1,17 @@
+{
+  "name": "cravekart-rider-capacitor",
+  "version": "1.0.0",
+  "description": "CraveKart Delivery Partner Android/iOS Capacitor wrapper for background GPS streaming",
+  "scripts": {
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/background-geolocation": "^1.2.12",
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

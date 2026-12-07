@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: cravekart
+    runtime: docker
+    plan: free
+    healthCheckPath: /FoodDeliveryApp/restaurants
+    envVars:
+      - key: CRAVEKART_APP_MODE
+        value: prod
+      - key: CRAVEKART_SECURITY_COOKIESECURE
+        value: "true"
+      - key: CRAVEKART_SECURITY_ADMIN2FA
+        value: "true"
+      - key: CRAVEKART_SECURITY_TRACKINGTOKENSECRET
+        generateValue: true
+      - key: CRAVEKART_DB_URL
+        sync: false
+      - key: CRAVEKART_DB_USERNAME
+        sync: false
+      - key: CRAVEKART_DB_PASSWORD
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CRAVEKART_EMAIL_PROVIDER
+        value: SMTP
+      - key: CRAVEKART_EMAIL_SMTP_HOST
+        value: smtp.gmail.com
+      - key: CRAVEKART_EMAIL_SMTP_PORT
+        value: "587"
+      - key: CRAVEKART_EMAIL_SMTP_STARTTLS
+        value: "true"
+      - key: CRAVEKART_MAIL_SMTP_USER
+        sync: false
+      - key: CRAVEKART_MAIL_SMTP_PASSWORD
+        sync: false
+      - key: CRAVEKART_SMS_PROVIDER
+        value: TWILIO-VERIFY
+      - key: CRAVEKART_SMS_TWILIO_ACCOUNTSID
+        sync: false
+      - key: CRAVEKART_SMS_TWILIO_AUTHTOKEN
+        sync: false
+      - key: CRAVEKART_SMS_TWILIO_VERIFYSERVICESID
+        sync: false
+      - key: CRAVEKART_OAUTH_GOOGLE_CLIENTID
+        sync: false
+      - key: CRAVEKART_OAUTH_GOOGLE_CLIENTSECRET
+        sync: false
+      - key: CRAVEKART_OAUTH_GOOGLE_REDIRECTURI
+        sync: false

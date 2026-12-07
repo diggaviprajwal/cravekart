@@ -1,0 +1,18 @@
+{
+  "name": "CraveKart — Real-Time Food Delivery",
+  "short_name": "CraveKart",
+  "description": "Fast hyperlocal food delivery with live GPS tracking and curated menus.",
+  "start_url": "./restaurants",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FF5200",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./images/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

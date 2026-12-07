@@ -1,0 +1,12 @@
+{
+  "appId": "com.fooddelivery.cravekart.rider",
+  "appName": "CraveKart Rider",
+  "webDir": "www",
+  "server": {
+    "url": "https://your-domain.com/FoodDeliveryApp/delivery",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

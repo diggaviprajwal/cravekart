@@ -1,0 +1,19 @@
+FROM maven:3.9.9-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN mvn -B -DskipTests package
+
+FROM tomcat:10.1.34-jdk17-temurin
+RUN rm -rf /usr/local/tomcat/webapps/*
+COPY --from=build /app/target/FoodDeliveryApp.war /usr/local/tomcat/webapps/FoodDeliveryApp.war
+RUN mkdir -p /usr/local/tomcat/webapps/ROOT \
+    && printf '<%% response.sendRedirect("/FoodDeliveryApp/restaurants"); %%>' > /usr/local/tomcat/webapps/ROOT/index.jsp
+
+# Configure Render dynamic PORT and HTTPS proxy forwarding header support
+CMD ["sh", "-c", "PORT_VAL=${PORT:-8080}; \
+  sed -i \"s/port=\\\"8080\\\"/port=\\\"${PORT_VAL}\\\"/g\" /usr/local/tomcat/conf/server.xml; \
+  if ! grep -q 'RemoteIpValve' /usr/local/tomcat/conf/server.xml; then \
+    sed -i 's/<\\/Engine>/<Valve className=\"org.apache.catalina.valves.RemoteIpValve\" protocolHeader=\"X-Forwarded-Proto\" \\/><\\/Engine>/' /usr/local/tomcat/conf/server.xml; \
+  fi; \
+  catalina.sh run"]
