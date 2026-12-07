@@ -161,7 +161,7 @@
                     <% if (com.fooddelivery.util.AppConfig.isDevMode()) { %>
                     <button type="button" class="btn btn-outline btn-sm" onclick="pushRiderHop('<%= ctx %>', <%= da.getOrderId() %>)">🛵 Dev Hop</button>
                     <% } %>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="startPartnerPwaGps(<%= da.getOrderId() %>, this)">📡 Stream Phone GPS</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-gps-order-id="<%= da.getOrderId() %>" onclick="togglePartnerPwaGps(<%= da.getOrderId() %>, this)">📡 Stream Phone GPS</button>
                 </div>
                 <% } %>
             </div>
@@ -182,20 +182,60 @@
 </div>
 <script>
 var partnerWs = null;
+var partnerHeartbeatTimer = null;
 var partnerWatchId = null;
 var partnerWakeLock = null;
 var partnerBatteryPct = -1;
+var activeGpsOrderId = null;
+var activeGpsBtn = null;
 var gpsQueue = JSON.parse(localStorage.getItem('ckPartnerGpsQueue') || '[]');
+var isPartnerAvailable = <%= (partner != null && "AVAILABLE".equalsIgnoreCase(String.valueOf(partner.getAvailabilityStatus()))) ? "true" : "false" %>;
+
+function sendGpsPayloadHttp(payload) {
+    var body = new URLSearchParams();
+    body.set('action', 'updateLocation');
+    body.set('ajax', '1');
+    body.set('orderId', String(payload.orderId || 0));
+    body.set('lat', String(payload.lat));
+    body.set('lng', String(payload.lng));
+    body.set('accuracy', String(payload.accuracy || 0));
+    body.set('speed', String(payload.speed || 0));
+    body.set('heading', String(payload.heading != null ? payload.heading : -1));
+    body.set('battery', String(payload.battery != null ? payload.battery : -1));
+    body.set('ts', String(payload.ts || Date.now()));
+    return fetch('<%= ctx %>/delivery', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-Token': window.CRAVEKART_CSRF || ''
+        },
+        body: body.toString(),
+        credentials: 'same-origin'
+    }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+    });
+}
+
+function queueGpsPing(payload) {
+    gpsQueue.push(payload);
+    if (gpsQueue.length > 50) gpsQueue.shift();
+    localStorage.setItem('ckPartnerGpsQueue', JSON.stringify(gpsQueue));
+}
 
 function connectPartnerTelemetryWs() {
+    if (partnerWs && (partnerWs.readyState === 0 || partnerWs.readyState === 1)) return;
     var proto = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
     var url = proto + window.location.host + '<%= ctx %>/ws/partner';
     partnerWs = new WebSocket(url);
     partnerWs.onopen = function () {
         flushQueuedGpsPings();
-        setInterval(function () {
-            if (partnerWs && partnerWs.readyState === 1) partnerWs.send('{"type":"HEARTBEAT"}');
-        }, 15000);
+        if (!partnerHeartbeatTimer) {
+            partnerHeartbeatTimer = setInterval(function () {
+                if (partnerWs && partnerWs.readyState === 1) partnerWs.send('{"type":"HEARTBEAT"}');
+            }, 15000);
+        }
     };
     partnerWs.onclose = function () {
         setTimeout(connectPartnerTelemetryWs, 4000);
@@ -203,11 +243,18 @@ function connectPartnerTelemetryWs() {
 }
 
 function flushQueuedGpsPings() {
-    if (!partnerWs || partnerWs.readyState !== 1 || !gpsQueue.length) return;
-    while (gpsQueue.length) {
-        partnerWs.send(JSON.stringify(gpsQueue.shift()));
+    if (!gpsQueue.length) return;
+    if (partnerWs && partnerWs.readyState === 1) {
+        while (gpsQueue.length) {
+            partnerWs.send(JSON.stringify(gpsQueue.shift()));
+        }
+        localStorage.setItem('ckPartnerGpsQueue', '[]');
+    } else if (navigator.onLine !== false) {
+        var latest = gpsQueue[gpsQueue.length - 1];
+        gpsQueue = [];
+        localStorage.setItem('ckPartnerGpsQueue', '[]');
+        sendGpsPayloadHttp(latest).catch(function () { queueGpsPing(latest); });
     }
-    localStorage.setItem('ckPartnerGpsQueue', '[]');
 }
 
 async function acquirePartnerWakeLock() {
@@ -225,6 +272,34 @@ async function acquirePartnerWakeLock() {
     }
 }
 
+function formatGpsTelemetryText(channel, payload, acc) {
+    var speedKmh = payload.speed > 0.2 ? ' · ' + (payload.speed * 3.6).toFixed(1) + ' km/h' : ' · Stationary';
+    return '📡 Live GPS (' + channel + ') · ' + Number(payload.lat).toFixed(5) + ', ' + Number(payload.lng).toFixed(5) + ' (±' + acc + 'm' + speedKmh + ')';
+}
+
+function stopPartnerPwaGps() {
+    if (partnerWatchId != null) {
+        navigator.geolocation.clearWatch(partnerWatchId);
+        partnerWatchId = null;
+    }
+    if (activeGpsBtn) {
+        activeGpsBtn.textContent = '📡 Stream Phone GPS';
+        activeGpsBtn.className = 'btn btn-primary btn-sm';
+    }
+    activeGpsOrderId = null;
+    activeGpsBtn = null;
+    var statusEl = document.getElementById('partnerGpsStatus');
+    if (statusEl) statusEl.textContent = '⏸️ Phone GPS streaming paused. Tap Stream Phone GPS to resume.';
+}
+
+function togglePartnerPwaGps(orderId, btn) {
+    if (partnerWatchId != null && Number(activeGpsOrderId || 0) === Number(orderId || 0)) {
+        stopPartnerPwaGps();
+        return;
+    }
+    startPartnerPwaGps(orderId, btn);
+}
+
 function startPartnerPwaGps(orderId, btn) {
     if (!navigator.geolocation) {
         showToast('Geolocation not supported on this device.', 'error');
@@ -236,40 +311,58 @@ function startPartnerPwaGps(orderId, btn) {
         navigator.getBattery().then(function (b) { partnerBatteryPct = Math.round(b.level * 100); }).catch(function () {});
     }
     if (partnerWatchId != null) navigator.geolocation.clearWatch(partnerWatchId);
+    if (activeGpsBtn && activeGpsBtn !== btn) {
+        activeGpsBtn.textContent = '📡 Stream Phone GPS';
+        activeGpsBtn.className = 'btn btn-primary btn-sm';
+    }
+    activeGpsOrderId = orderId || 0;
+    activeGpsBtn = btn || null;
     var statusEl = document.getElementById('partnerGpsStatus');
+    if (statusEl) statusEl.textContent = '🛰️ Acquiring your phone GPS fix... Allow Location access if prompted.';
     var lastSent = 0;
 
     partnerWatchId = navigator.geolocation.watchPosition(function (pos) {
         var now = Date.now();
-        if (now - lastSent < 2500) return;
+        if (now - lastSent < 2000) return;
         lastSent = now;
         var acc = Math.round(pos.coords.accuracy || 0);
-        if (acc > 150) {
-            if (statusEl) statusEl.textContent = '⚠️ Low GPS accuracy (±' + acc + 'm) — move to open sky before streaming.';
+        if (acc > 500) {
+            if (statusEl) statusEl.textContent = '⚠️ Weak GPS accuracy (±' + acc + 'm) — move near a window or outdoors.';
             return;
         }
+        var rawHdg = pos.coords.heading;
+        var hdg = (rawHdg != null && !isNaN(rawHdg) && rawHdg >= 0) ? rawHdg : -1;
+        var rawSpd = pos.coords.speed;
+        var spd = (rawSpd != null && !isNaN(rawSpd) && rawSpd >= 0) ? rawSpd : 0;
         var payload = {
             type: 'PING',
             orderId: orderId || 0,
             lat: pos.coords.latitude,
             lng: pos.coords.longitude,
             accuracy: acc,
-            speed: pos.coords.speed || 0,
-            heading: pos.coords.heading || 0,
+            speed: spd,
+            heading: hdg,
             battery: partnerBatteryPct,
             ts: now
         };
         if (partnerWs && partnerWs.readyState === 1 && navigator.onLine !== false) {
             flushQueuedGpsPings();
             partnerWs.send(JSON.stringify(payload));
-            if (statusEl) statusEl.textContent = '📡 Live GPS streaming (±' + acc + 'm) · Keep this screen open while delivering.';
+            if (statusEl) statusEl.textContent = formatGpsTelemetryText('WSS', payload, acc);
+        } else if (navigator.onLine !== false) {
+            sendGpsPayloadHttp(payload).then(function (resp) {
+                if (statusEl && resp && resp.ok !== false) {
+                    statusEl.textContent = formatGpsTelemetryText('HTTP', payload, acc);
+                }
+            }).catch(function () {
+                queueGpsPing(payload);
+                if (statusEl) statusEl.textContent = '📴 Connection interrupted — queued ' + gpsQueue.length + ' GPS points.';
+            });
         } else {
-            gpsQueue.push(payload);
-            if (gpsQueue.length > 50) gpsQueue.shift();
-            localStorage.setItem('ckPartnerGpsQueue', JSON.stringify(gpsQueue));
+            queueGpsPing(payload);
             if (statusEl) statusEl.textContent = '📴 Offline — queued ' + gpsQueue.length + ' GPS points for auto-flush.';
         }
-        if (btn) { btn.textContent = '📡 GPS Streaming ✓'; btn.className = 'btn btn-success btn-sm'; }
+        if (btn) { btn.textContent = '📡 Live GPS On ✓'; btn.className = 'btn btn-success btn-sm'; }
     }, function (err) {
         if (statusEl) {
             statusEl.textContent = err.code === 1
@@ -277,13 +370,28 @@ function startPartnerPwaGps(orderId, btn) {
                 : '❌ GPS signal unavailable. Turn on device Location / GPS.';
         }
         showToast('Please enable device GPS permission.', 'error');
-    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
 }
 
 document.addEventListener('DOMContentLoaded', function () {
     connectDispatchFeed('<%= ctx %>');
     connectPartnerTelemetryWs();
     window.addEventListener('online', flushQueuedGpsPings);
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && (activeGpsOrderId != null || isPartnerAvailable)) {
+            acquirePartnerWakeLock();
+            connectPartnerTelemetryWs();
+        }
+    });
+
+    var primaryGpsBtn = document.querySelector('[data-gps-order-id]');
+    if (primaryGpsBtn) {
+        var activeOrderId = Number(primaryGpsBtn.getAttribute('data-gps-order-id') || 0);
+        if (activeOrderId > 0) startPartnerPwaGps(activeOrderId, primaryGpsBtn);
+    } else if (isPartnerAvailable) {
+        startPartnerPwaGps(0, null);
+    }
+
     setInterval(function () {
         document.querySelectorAll('.js-offer-timer').forEach(function (el) {
             var s = Math.max(0, Number(el.getAttribute('data-sec')) - 1);

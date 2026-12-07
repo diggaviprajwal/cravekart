@@ -121,7 +121,34 @@ public class DeliveryServlet extends HttpServlet {
                 }
             } else if ("updateLocation".equals(action) && partner != null) {
                 int orderId = ValidationUtil.parseInt(req.getParameter("orderId"), -1);
-                Order order = orderDAO.getOrderById(orderId);
+                if (orderId <= 0 && !"hop".equals(req.getParameter("mode"))) {
+                    double lat = parseDoubleOrDefault(req.getParameter("lat"), Double.NaN);
+                    double lng = parseDoubleOrDefault(req.getParameter("lng"), Double.NaN);
+                    double acc = parseDoubleOrDefault(req.getParameter("accuracy"), 20.0);
+                    double spd = parseDoubleOrDefault(req.getParameter("speed"), 0.0);
+                    double hdg = parseDoubleOrDefault(req.getParameter("heading"), -1.0);
+                    int bat = ValidationUtil.parseInt(req.getParameter("battery"), -1);
+                    if (!Double.isNaN(lat) && !Double.isNaN(lng) && acc <= 500.0) {
+                        deliveryDAO.updatePartnerLocation(partner.getPartnerId(), lat, lng);
+                        com.fooddelivery.service.TrackingAuthService.persistPartnerLocation(null, partner.getPartnerId(), lat, lng, acc, spd, hdg, bat);
+                        for (DeliveryAssignment activeDa : deliveryDAO.getAssignmentsByPartnerId(partner.getPartnerId())) {
+                            if (!"DELIVERED".equals(activeDa.getDeliveryStatus()) && !"CANCELLED".equals(activeDa.getDeliveryStatus())) {
+                                int aOid = activeDa.getOrderId();
+                                if (com.fooddelivery.service.TrackingAuthService.isValidGpsPing(aOid, lat, lng, acc)) {
+                                    LocationUtil.updateRiderLocation(aOid, lat, lng, hdg);
+                                    OrderTrackingSocket.processAndBroadcastRiderPing(aOid, partner.getPartnerId(), lat, lng,
+                                            LocationUtil.getRiderBearing(aOid), acc, spd, bat);
+                                }
+                            }
+                        }
+                    }
+                    if (isAjax) {
+                        resp.setContentType("application/json;charset=UTF-8");
+                        resp.getWriter().write("{\"ok\":true,\"lat\":" + lat + ",\"lng\":" + lng + "}");
+                        return;
+                    }
+                }
+                Order order = orderId > 0 ? orderDAO.getOrderById(orderId) : null;
                 if (order != null) {
                     Restaurant rest = restaurantDAO.getRestaurantById(order.getRestaurantId());
                     double[] restCoords = MapService.resolveRestaurantLatLng(rest);
@@ -131,16 +158,31 @@ public class DeliveryServlet extends HttpServlet {
 
                     double lat;
                     double lng;
+                    double acc = parseDoubleOrDefault(req.getParameter("accuracy"), 20.0);
+                    double spd = parseDoubleOrDefault(req.getParameter("speed"), 0.0);
+                    double hdg = parseDoubleOrDefault(req.getParameter("heading"), -1.0);
+                    int bat = ValidationUtil.parseInt(req.getParameter("battery"), -1);
                     if ("hop".equals(req.getParameter("mode"))) {
                         double[] current = LocationUtil.getRiderLocation(orderId, order.getRestaurantId(), order.getOrderStatus(), custLat, custLng);
                         lat = current[0] + (custLat - current[0]) * 0.35;
                         lng = current[1] + (custLng - current[1]) * 0.35;
+                        LocationUtil.updateRiderLocation(orderId, lat, lng);
                     } else {
                         lat = parseDoubleOrDefault(req.getParameter("lat"), custLat);
                         lng = parseDoubleOrDefault(req.getParameter("lng"), custLng);
+                        if (!com.fooddelivery.service.TrackingAuthService.isValidGpsPing(orderId, lat, lng, acc)) {
+                            if (isAjax) {
+                                resp.setContentType("application/json;charset=UTF-8");
+                                resp.getWriter().write("{\"ok\":false,\"error\":\"Filtered GPS accuracy/jump\"}");
+                                return;
+                            }
+                            resp.sendRedirect(req.getContextPath() + "/delivery");
+                            return;
+                        }
+                        LocationUtil.updateRiderLocation(orderId, lat, lng, hdg);
                     }
-                    LocationUtil.updateRiderLocation(orderId, lat, lng);
                     deliveryDAO.updatePartnerLocation(partner.getPartnerId(), lat, lng);
+                    com.fooddelivery.service.TrackingAuthService.persistPartnerLocation(orderId, partner.getPartnerId(), lat, lng, acc, spd, LocationUtil.getRiderBearing(orderId), bat);
 
                     double distToCust = MapService.calculateDistanceKm(lat, lng, custLat, custLng);
                     double distToRest = MapService.calculateDistanceKm(lat, lng, restCoords[0], restCoords[1]);
@@ -155,11 +197,12 @@ public class DeliveryServlet extends HttpServlet {
                         OrderTrackingSocket.broadcastStatus(orderId, "NEARBY", order.getPaymentStatus(), "Rider is <300m away!");
                     }
 
-                    OrderTrackingSocket.broadcastLocation(orderId, lat, lng, LocationUtil.getRiderBearing(orderId), distToCust, eta,
+                    double brg = LocationUtil.getRiderBearing(orderId);
+                    OrderTrackingSocket.broadcastLocation(orderId, lat, lng, brg, distToCust, eta,
                             "Rider GPS updated (" + distToCust + " km away)");
                     if (isAjax) {
                         resp.setContentType("application/json;charset=UTF-8");
-                        resp.getWriter().write("{\"ok\":true,\"lat\":" + lat + ",\"lng\":" + lng + ",\"distanceKm\":" + distToCust + ",\"etaMins\":" + eta + "}");
+                        resp.getWriter().write("{\"ok\":true,\"lat\":" + lat + ",\"lng\":" + lng + ",\"bearing\":" + brg + ",\"distanceKm\":" + distToCust + ",\"etaMins\":" + eta + "}");
                         return;
                     }
                     session.setAttribute("flashSuccess", "Live GPS pushed to customer map (" + distToCust + " km away).");

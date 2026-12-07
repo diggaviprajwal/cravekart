@@ -119,9 +119,18 @@ public final class LocationUtil {
         LIVE_RIDER_COORDS.put(orderId, new double[]{lat, lng});
     }
 
+    public static boolean hasLiveLocation(int orderId) {
+        return LIVE_RIDER_COORDS.containsKey(orderId);
+    }
+
     public static void updateRiderLocation(int orderId, double lat, double lng, double bearing) {
+        double[] prev = LIVE_RIDER_COORDS.get(orderId);
+        if (bearing >= 0.0 && bearing <= 360.0) {
+            LIVE_RIDER_BEARING.put(orderId, bearing);
+        } else if (prev != null && (Math.abs(prev[0] - lat) > 1e-6 || Math.abs(prev[1] - lng) > 1e-6)) {
+            LIVE_RIDER_BEARING.put(orderId, calculateBearingDegrees(prev[0], prev[1], lat, lng));
+        }
         LIVE_RIDER_COORDS.put(orderId, new double[]{lat, lng});
-        LIVE_RIDER_BEARING.put(orderId, bearing);
     }
 
     public static double getRiderBearing(int orderId) {

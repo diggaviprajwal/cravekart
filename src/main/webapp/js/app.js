@@ -565,6 +565,7 @@
         var map = null;
         var riderMarker = null;
         var routeLine = null;
+        var actualTrailLine = null;
         var currentRider = initGeo ? { lat: initGeo.riderLat, lng: initGeo.riderLng } : null;
         var remainingSeconds = (initGeo && initGeo.etaMins) ? Number(initGeo.etaMins) * 60 : 900;
         var animFrameId = null;
@@ -589,6 +590,7 @@
             L.marker([initGeo.restLat, initGeo.restLng], { icon: restIcon }).addTo(map).bindPopup('Restaurant Kitchen');
             L.marker([initGeo.custLat, initGeo.custLng], { icon: custIcon }).addTo(map).bindPopup('Customer Doorstep');
             riderMarker = L.marker([initGeo.riderLat, initGeo.riderLng], { icon: riderIcon, zIndexOffset: 500 }).addTo(map).bindPopup('Delivery Partner (Live)');
+            actualTrailLine = L.polyline([[initGeo.riderLat, initGeo.riderLng]], { color: '#16A34A', weight: 3.5, dashArray: '6 6', opacity: 0.85 }).addTo(map);
             routeLine = L.polyline([
                 [initGeo.restLat, initGeo.restLng],
                 [initGeo.riderLat, initGeo.riderLng],
@@ -645,8 +647,26 @@
         function updateMapRider(lat, lng, distKm, etaMins, bearing) {
             markLiveSignalFresh();
             var rLat = Number(lat), rLng = Number(lng);
+            if (!Number.isFinite(rLat) || !Number.isFinite(rLng)) return;
             if (riderMarker && initGeo) {
                 animateRiderSmoothly(rLat, rLng, bearing);
+            }
+            if (actualTrailLine) {
+                var trail = actualTrailLine.getLatLngs();
+                var lastPt = trail.length ? trail[trail.length - 1] : null;
+                if (!lastPt || Math.abs(lastPt.lat - rLat) > 0.00003 || Math.abs(lastPt.lng - rLng) > 0.00003) {
+                    actualTrailLine.addLatLng([rLat, rLng]);
+                    if (trail.length > 200) {
+                        trail.shift();
+                        actualTrailLine.setLatLngs(trail);
+                    }
+                }
+            }
+            if (map && typeof map.getBounds === 'function') {
+                var bounds = map.getBounds();
+                if (bounds && !bounds.pad(-0.1).contains([rLat, rLng])) {
+                    map.panTo([rLat, rLng], { animate: true });
+                }
             }
             if (map && routeLine && initGeo && window.MapService && (Date.now() - lastRerouteAt > 10000)) {
                 lastRerouteAt = Date.now();

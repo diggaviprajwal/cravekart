@@ -101,6 +101,9 @@ public class OrderTrackingServlet extends HttpServlet {
                 custLat += 0.012;
                 custLng += 0.014;
             }
+            if (!LocationUtil.hasLiveLocation(orderId)) {
+                hydrateLatestGpsFromDb(orderId);
+            }
             double[] riderCoords = LocationUtil.getRiderLocation(orderId, order.getRestaurantId(), order.getOrderStatus(), custLat, custLng);
             double bearing = LocationUtil.getRiderBearing(orderId);
             double distanceKm = MapService.calculateDistanceKm(riderCoords[0], riderCoords[1], custLat, custLng);
@@ -265,6 +268,23 @@ public class OrderTrackingServlet extends HttpServlet {
         } catch (Exception e) {
             resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             resp.getWriter().write("{\"ok\":false,\"error\":" + JsonUtil.quote(e.getMessage()) + "}");
+        }
+    }
+
+    private void hydrateLatestGpsFromDb(int orderId) {
+        String sql = "SELECT lat, lng, heading_deg FROM delivery_locations WHERE order_id = ? ORDER BY loc_id DESC LIMIT 1";
+        try (java.sql.Connection conn = com.fooddelivery.util.DBConnection.getConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    double lat = rs.getDouble("lat");
+                    double lng = rs.getDouble("lng");
+                    double hdg = rs.getObject("heading_deg") != null ? rs.getDouble("heading_deg") : -1.0;
+                    LocationUtil.updateRiderLocation(orderId, lat, lng, hdg);
+                }
+            }
+        } catch (SQLException ignored) {
         }
     }
 }

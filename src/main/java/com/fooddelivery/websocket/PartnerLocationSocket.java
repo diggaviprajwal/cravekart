@@ -79,7 +79,7 @@ public class PartnerLocationSocket {
         double lng = Double.parseDouble(mLng.group(1));
         double acc = parseMatcherDouble(ACC_P.matcher(msg), 15.0);
         double spd = parseMatcherDouble(SPD_P.matcher(msg), 0.0);
-        double hdg = parseMatcherDouble(HDG_P.matcher(msg), 0.0);
+        double hdg = parseMatcherDouble(HDG_P.matcher(msg), -1.0);
         int bat = (int) parseMatcherDouble(BAT_P.matcher(msg), -1.0);
 
         Matcher mOrd = ORDER_ID_P.matcher(msg);

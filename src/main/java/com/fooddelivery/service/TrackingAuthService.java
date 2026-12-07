@@ -80,16 +80,17 @@ public final class TrackingAuthService {
                 || (Math.abs(lat) < 0.0001 && Math.abs(lng) < 0.0001)) {
             return false;
         }
-        if (accuracyM > 150.0) {
+        if (accuracyM > 500.0) {
             return false;
         }
         long now = System.currentTimeMillis();
         double[] prev = LAST_PING_COORDS.get(orderId);
         long[] prevMeta = LAST_PING_META.get(orderId);
         if (prev != null && prevMeta != null) {
-            double dtHours = Math.max(1.0, (now - prevMeta[0]) / 1000.0) / 3600.0;
+            long elapsedSec = (now - prevMeta[0]) / 1000L;
+            double dtHours = Math.max(1.0, elapsedSec) / 3600.0;
             double distKm = MapService.calculateDistanceKm(prev[0], prev[1], lat, lng);
-            if (dtHours < (60.0 / 3600.0) && (distKm / dtHours) > 150.0) {
+            if (elapsedSec < 120 && dtHours < (60.0 / 3600.0) && (distKm / dtHours) > 150.0) {
                 return false; // reject impossible velocity teleport (> 150 km/h)
             }
         }
