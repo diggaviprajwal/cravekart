@@ -56,10 +56,18 @@
     <div id="adminOpsMap" style="height:290px;width:100%;z-index:1"></div>
 </div>
 
+<%
+    int pendingKitchenCnt = 0;
+    if (restaurants != null) {
+        for (Restaurant rCnt : restaurants) {
+            if (!rCnt.isApproved()) pendingKitchenCnt++;
+        }
+    }
+%>
 <div class="admin-tabs">
     <button type="button" class="admin-tab-btn active" onclick="switchAdminTab('orders', this)">Live Orders &amp; Dispatch</button>
     <button type="button" class="admin-tab-btn" onclick="switchAdminTab('catalog', this)">Add Kitchen &amp; Menu</button>
-    <button type="button" class="admin-tab-btn" onclick="switchAdminTab('kitchens', this)">Manage Kitchens (<%= restaurants != null ? restaurants.size() : 0 %>)</button>
+    <button type="button" class="admin-tab-btn" onclick="switchAdminTab('kitchens', this)">Manage Kitchens (<%= restaurants != null ? restaurants.size() : 0 %>)<%= pendingKitchenCnt > 0 ? (" · ⏳ " + pendingKitchenCnt + " Pending") : "" %></button>
     <button type="button" class="admin-tab-btn" onclick="switchAdminTab('coupons', this)">Coupons (<%= coupons != null ? coupons.size() : 0 %>)</button>
     <button type="button" class="admin-tab-btn" onclick="switchAdminTab('users', this)">Users (<%= users != null ? users.size() : 0 %>)</button>
 </div>
@@ -207,10 +215,50 @@
 
 <!-- Tab 3: Manage Kitchens -->
 <div id="tab-kitchens" class="card card-pad" style="display:none;margin-bottom:28px">
-    <h3 style="margin-bottom:14px">All Partner Kitchens</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <h3 style="margin:0">All Partner Kitchens (<%= restaurants != null ? restaurants.size() : 0 %>)</h3>
+        <% if (pendingKitchenCnt > 0) { %>
+            <span class="status-chip status-PLACED">⏳ <%= pendingKitchenCnt %> Pending Kitchen Approval</span>
+        <% } %>
+    </div>
+
+    <% if (pendingKitchenCnt > 0 && restaurants != null) { %>
+    <div style="padding:14px;border-radius:14px;background:#FFF7ED;border:1px solid #FDBA74;margin-bottom:16px">
+        <strong style="display:block;margin-bottom:10px;color:#9A3412">⏳ New Kitchen Applications Waiting Approval (<%= pendingKitchenCnt %>)</strong>
+        <div style="display:flex;flex-direction:column;gap:8px">
+            <% for (Restaurant pr : restaurants) {
+                if (pr.isApproved()) continue; %>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 12px;background:#FFF;border-radius:10px;border:1px solid #FED7AA">
+                <div>
+                    <strong><%= ValidationUtil.escapeHtml(pr.getName()) %></strong>
+                    <span class="muted" style="font-size:0.82rem"> · <%= ValidationUtil.escapeHtml(pr.getCuisineType()) %> · <%= ValidationUtil.escapeHtml(pr.getCity()) %></span>
+                    <div class="muted" style="font-size:0.78rem"><%= ValidationUtil.escapeHtml(pr.getAddress()) %><%= pr.getFssaiNo() != null && !pr.getFssaiNo().isBlank() ? (" · FSSAI: " + ValidationUtil.escapeHtml(pr.getFssaiNo())) : "" %></div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <form action="<%= ctx %>/admin" method="post" style="margin:0">
+                        <input type="hidden" name="action" value="toggleRestaurant">
+                        <input type="hidden" name="restaurantId" value="<%= pr.getRestaurantId() %>">
+                        <input type="hidden" name="open" value="true">
+                        <input type="hidden" name="approved" value="true">
+                        <button type="submit" class="btn btn-success btn-sm">✓ Approve &amp; Go Live</button>
+                    </form>
+                    <form action="<%= ctx %>/admin" method="post" style="margin:0">
+                        <input type="hidden" name="action" value="toggleRestaurant">
+                        <input type="hidden" name="restaurantId" value="<%= pr.getRestaurantId() %>">
+                        <input type="hidden" name="open" value="false">
+                        <input type="hidden" name="approved" value="false">
+                        <button type="submit" class="btn btn-danger btn-sm">✕ Reject / Suspend</button>
+                    </form>
+                </div>
+            </div>
+            <% } %>
+        </div>
+    </div>
+    <% } %>
+
     <div class="table-wrap">
         <table class="cw-table">
-            <thead><tr><th>Name</th><th>Cuisine</th><th>Location &amp; Radius</th><th>City</th><th>Rating</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Name</th><th>Cuisine</th><th>Location &amp; Radius</th><th>City</th><th>Rating</th><th>Approval &amp; Status</th><th>Action</th></tr></thead>
             <tbody>
                 <% if (restaurants != null) {
                     for (Restaurant r : restaurants) {
@@ -233,15 +281,33 @@
                     </td>
                     <td><%= ValidationUtil.escapeHtml(r.getCity()) %></td>
                     <td><%= r.getRating() %> ★</td>
-                    <td><span class="status-chip <%= r.isOpen() ? "status-DELIVERED" : "status-CANCELLED" %>"><%= r.isOpen() ? "OPEN" : "CLOSED" %></span></td>
                     <td>
-                        <form action="<%= ctx %>/admin" method="post">
-                            <input type="hidden" name="action" value="toggleRestaurant">
-                            <input type="hidden" name="restaurantId" value="<%= r.getRestaurantId() %>">
-                            <input type="hidden" name="open" value="<%= !r.isOpen() %>">
-                            <input type="hidden" name="approved" value="true">
-                            <button type="submit" class="btn btn-outline btn-sm"><%= r.isOpen() ? "Close Kitchen" : "Open Kitchen" %></button>
-                        </form>
+                        <% if (!r.isApproved()) { %>
+                            <span class="status-chip status-PLACED">⏳ <%= ValidationUtil.escapeHtml(r.getStatus() != null ? r.getStatus() : "PENDING") %></span>
+                        <% } else { %>
+                            <span class="status-chip <%= r.isOpen() ? "status-DELIVERED" : "status-CANCELLED" %>">✅ APPROVED · <%= r.isOpen() ? "OPEN" : "CLOSED" %></span>
+                        <% } %>
+                    </td>
+                    <td>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            <% if (!r.isApproved()) { %>
+                                <form action="<%= ctx %>/admin" method="post" style="margin:0">
+                                    <input type="hidden" name="action" value="toggleRestaurant">
+                                    <input type="hidden" name="restaurantId" value="<%= r.getRestaurantId() %>">
+                                    <input type="hidden" name="open" value="true">
+                                    <input type="hidden" name="approved" value="true">
+                                    <button type="submit" class="btn btn-success btn-sm">✓ Approve &amp; Open</button>
+                                </form>
+                            <% } else { %>
+                                <form action="<%= ctx %>/admin" method="post" style="margin:0">
+                                    <input type="hidden" name="action" value="toggleRestaurant">
+                                    <input type="hidden" name="restaurantId" value="<%= r.getRestaurantId() %>">
+                                    <input type="hidden" name="open" value="<%= !r.isOpen() %>">
+                                    <input type="hidden" name="approved" value="true">
+                                    <button type="submit" class="btn btn-outline btn-sm"><%= r.isOpen() ? "Close Kitchen" : "Open Kitchen" %></button>
+                                </form>
+                            <% } %>
+                        </div>
                     </td>
                 </tr>
                 <%  }

@@ -62,7 +62,7 @@ public class RestaurantDashboardServlet extends HttpServlet {
                     owned.add(r);
                 }
             }
-            if (owned.isEmpty() && !allRestaurants.isEmpty()) {
+            if (owned.isEmpty() && "ADMIN".equals(user.getRole()) && !allRestaurants.isEmpty()) {
                 owned.add(allRestaurants.get(0));
             }
 
@@ -192,8 +192,17 @@ public class RestaurantDashboardServlet extends HttpServlet {
                 }
             } else if ("toggleKitchenOpen".equals(action) && restId > 0) {
                 boolean open = "true".equals(req.getParameter("open"));
-                restaurantDAO.updateRestaurantStatus(restId, open, true);
-                session.setAttribute("flashSuccess", "Kitchen switched " + (open ? "OPEN" : "CLOSED") + ".");
+                Restaurant r = restaurantDAO.getRestaurantById(restId);
+                boolean isAdmin = "ADMIN".equals(user.getRole());
+                boolean owns = r != null && (isAdmin || (r.getOwnerId() != null && r.getOwnerId() == user.getUserId()));
+                if (!owns) {
+                    session.setAttribute("flashError", "You can only update your own kitchen.");
+                } else if (!isAdmin && !r.isApproved()) {
+                    session.setAttribute("flashError", "Your kitchen is still awaiting Admin approval before going live.");
+                } else {
+                    restaurantDAO.updateRestaurantStatus(restId, open, isAdmin ? true : r.isApproved());
+                    session.setAttribute("flashSuccess", "Kitchen switched " + (open ? "OPEN" : "CLOSED") + ".");
+                }
             }
         } catch (SQLException e) {
             session.setAttribute("flashError", "Kitchen action failed: " + e.getMessage());

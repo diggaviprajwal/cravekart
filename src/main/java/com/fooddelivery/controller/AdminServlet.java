@@ -254,17 +254,38 @@ public class AdminServlet extends HttpServlet {
                     recordAudit(admin.getUserId(), approved ? "APPROVE_RESTAURANT" : "SUSPEND_RESTAURANT",
                             "RESTAURANT", String.valueOf(restaurantId), "open=" + open + ",approved=" + approved, req.getRemoteAddr());
                     Restaurant updatedR = restaurantDAO.getRestaurantById(restaurantId);
-                    if (updatedR != null && updatedR.getEmail() != null && !updatedR.getEmail().isBlank()) {
-                        com.fooddelivery.service.EmailProvider.getConfigured().sendEmail(
-                                updatedR.getEmail(),
-                                "CraveKart Kitchen Status: " + (approved ? "APPROVED" : "SUSPENDED"),
-                                com.fooddelivery.service.EmailProvider.buildBrandedHtml(
-                                        "Kitchen Verification Update", "OPERATIONS",
-                                        "<p>Your kitchen <strong>" + ValidationUtil.escapeHtml(updatedR.getName())
-                                        + "</strong> status is now: <strong>" + (approved ? "APPROVED" : "SUSPENDED") + "</strong>.</p>", null, null),
-                                "Kitchen " + updatedR.getName() + " is now " + (approved ? "APPROVED" : "SUSPENDED"));
+                    if (updatedR != null) {
+                        if (updatedR.getOwnerId() != null) {
+                            try (Connection c = DBConnection.getConnection();
+                                 PreparedStatement psN = c.prepareStatement(
+                                         "INSERT INTO notifications (user_id, title, message, link_url) VALUES (?, ?, ?, ?)")) {
+                                psN.setInt(1, updatedR.getOwnerId());
+                                psN.setString(2, approved ? "Kitchen Approved! 🎉" : "Kitchen Status Updated");
+                                psN.setString(3, approved
+                                        ? (updatedR.getName() + " is now APPROVED & listed in All Restaurants! Open your Kitchen Dashboard to add dishes and accept orders.")
+                                        : (updatedR.getName() + " was paused/suspended by Admin."));
+                                psN.setString(4, "/restaurant-dashboard?restaurantId=" + restaurantId);
+                                psN.executeUpdate();
+                            } catch (SQLException ignored) {}
+                        }
+                        if (updatedR.getEmail() != null && !updatedR.getEmail().isBlank()) {
+                            final Restaurant targetR = updatedR;
+                            Thread mailThread = new Thread(() -> com.fooddelivery.service.EmailProvider.getConfigured().sendEmail(
+                                    targetR.getEmail(),
+                                    "CraveKart Kitchen Status: " + (approved ? "APPROVED" : "SUSPENDED"),
+                                    com.fooddelivery.service.EmailProvider.buildBrandedHtml(
+                                            "Kitchen Verification Update", "OPERATIONS",
+                                            "<p>Your kitchen <strong>" + ValidationUtil.escapeHtml(targetR.getName())
+                                            + "</strong> status is now: <strong>" + (approved ? "APPROVED & LIVE" : "SUSPENDED") + "</strong>.</p>", null, null),
+                                    "Kitchen " + targetR.getName() + " is now " + (approved ? "APPROVED" : "SUSPENDED")),
+                                    "cravekart-approve-mail");
+                            mailThread.setDaemon(true);
+                            mailThread.start();
+                        }
                     }
-                    session.setAttribute("flashSuccess", "Restaurant status updated.");
+                    session.setAttribute("flashSuccess", approved
+                            ? ("Kitchen '" + (updatedR != null ? updatedR.getName() : "#" + restaurantId) + "' approved & now live in All Restaurants!")
+                            : "Restaurant suspended / closed.");
                 }
             } else if ("approvePartner".equals(action)) {
                 int partnerId = ValidationUtil.parseInt(req.getParameter("partnerId"), -1);

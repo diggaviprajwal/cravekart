@@ -1,9 +1,12 @@
 package com.fooddelivery.controller;
 
 import com.fooddelivery.dao.MenuDAO;
+import com.fooddelivery.dao.RestaurantDAO;
 import com.fooddelivery.dao.impl.MenuDAOImpl;
+import com.fooddelivery.dao.impl.RestaurantDAOImpl;
 import com.fooddelivery.model.MenuCategory;
 import com.fooddelivery.model.MenuItem;
+import com.fooddelivery.model.Restaurant;
 import com.fooddelivery.model.User;
 import com.fooddelivery.util.ValidationUtil;
 import jakarta.servlet.ServletException;
@@ -21,6 +24,7 @@ import java.sql.SQLException;
 public class MenuServlet extends HttpServlet {
 
     private final MenuDAO menuDAO = new MenuDAOImpl();
+    private final RestaurantDAO restaurantDAO = new RestaurantDAOImpl();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -43,8 +47,19 @@ public class MenuServlet extends HttpServlet {
 
         String action = req.getParameter("action");
         int restaurantId = ValidationUtil.parseInt(req.getParameter("restaurantId"), -1);
+        String redirectTo = req.getParameter("redirectTo");
+        boolean isOwnerOnly = !"ADMIN".equals(user.getRole());
 
         try {
+            if (isOwnerOnly && restaurantId > 0) {
+                Restaurant rest = restaurantDAO.getRestaurantById(restaurantId);
+                if (rest == null || rest.getOwnerId() == null || rest.getOwnerId() != user.getUserId()) {
+                    session.setAttribute("flashError", "You can only manage menu items for your own restaurant.");
+                    resp.sendRedirect(req.getContextPath() + "/restaurant-dashboard");
+                    return;
+                }
+            }
+
             if ("addCategory".equals(action) && restaurantId > 0) {
                 MenuCategory cat = new MenuCategory();
                 cat.setRestaurantId(restaurantId);
@@ -64,7 +79,7 @@ public class MenuServlet extends HttpServlet {
                 item.setAvailable(true);
                 item.setImageUrl(ValidationUtil.trimOrNull(req.getParameter("imageUrl")));
                 menuDAO.addMenuItem(item);
-                session.setAttribute("flashSuccess", "Dish added to menu.");
+                session.setAttribute("flashSuccess", "Dish '" + item.getName() + "' added to your menu!");
             } else if ("toggle".equals(action)) {
                 int itemId = ValidationUtil.parseInt(req.getParameter("itemId"), -1);
                 boolean available = "true".equals(req.getParameter("available"));
@@ -77,6 +92,11 @@ public class MenuServlet extends HttpServlet {
             session.setAttribute("flashError", "Menu error: " + e.getMessage());
         }
 
-        resp.sendRedirect(req.getContextPath() + "/admin");
+        if (isOwnerOnly || "kitchen".equalsIgnoreCase(redirectTo)) {
+            String q = restaurantId > 0 ? ("?restaurantId=" + restaurantId) : "";
+            resp.sendRedirect(req.getContextPath() + "/restaurant-dashboard" + q);
+        } else {
+            resp.sendRedirect(req.getContextPath() + "/admin");
+        }
     }
 }

@@ -19,19 +19,26 @@
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0 20px">
     <div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <h1 style="font-size:1.8rem">🍳 Kitchen Live Kanban</h1>
+            <h1 style="font-size:1.8rem">🍳 <%= activeRest != null ? ValidationUtil.escapeHtml(activeRest.getName()) : "Kitchen Live Kanban" %></h1>
             <% if (activeRest != null) { %>
-                <span class="status-chip <%= activeRest.isOpen() ? "status-DELIVERED" : "status-CANCELLED" %>">
-                    <%= activeRest.isOpen() ? "ACCEPTING ORDERS" : "PAUSED / CLOSED" %>
-                </span>
+                <% if (!activeRest.isApproved()) { %>
+                    <span class="status-chip status-PLACED">⏳ <%= ValidationUtil.escapeHtml(activeRest.getStatus() != null ? activeRest.getStatus() : "PENDING") %> ADMIN APPROVAL</span>
+                <% } else { %>
+                    <span class="status-chip <%= activeRest.isOpen() ? "status-DELIVERED" : "status-CANCELLED" %>">
+                        ✅ APPROVED · <%= activeRest.isOpen() ? "ACCEPTING ORDERS" : "PAUSED / CLOSED" %>
+                    </span>
+                <% } %>
             <% } %>
         </div>
-        <div class="muted">Real-time ticket board with live WebSocket chime alerts, prep timer &amp; stock control</div>
+        <div class="muted">Real-time ticket board with live WebSocket chime alerts, prep timer &amp; menu management</div>
     </div>
 
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <span class="live-badge"><span class="live-dot"></span><span id="dispatch-ws-label">Connecting Live Kitchen...</span></span>
         <button type="button" class="btn btn-outline btn-sm" onclick="testKitchenChime()">🔔 Test Sound</button>
+        <% if (activeRest != null && activeRest.isApproved()) { %>
+            <a href="<%= ctx %>/restaurant?id=<%= rid %>" class="btn btn-outline btn-sm">🏪 View in All Restaurants</a>
+        <% } %>
         <% if (ownedRestaurants != null && ownedRestaurants.size() > 1) { %>
         <form action="<%= ctx %>/restaurant-dashboard" method="get" style="margin:0">
             <select name="restaurantId" class="select" onchange="this.form.submit()" style="padding:7px 12px">
@@ -41,7 +48,7 @@
             </select>
         </form>
         <% } %>
-        <% if (activeRest != null) { %>
+        <% if (activeRest != null && activeRest.isApproved()) { %>
         <form action="<%= ctx %>/restaurant-dashboard" method="post" style="margin:0">
             <input type="hidden" name="action" value="toggleKitchenOpen">
             <input type="hidden" name="restaurantId" value="<%= rid %>">
@@ -51,6 +58,18 @@
         <% } %>
     </div>
 </div>
+
+<% if (activeRest != null && !activeRest.isApproved()) { %>
+<div class="card card-pad" style="background:#FFF7ED;border:1px solid #FDBA74;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div>
+        <strong style="color:#9A3412">⏳ Waiting for Admin Approval</strong>
+        <div class="muted" style="font-size:0.86rem;margin-top:2px">
+            Your restaurant <strong><%= ValidationUtil.escapeHtml(activeRest.getName()) %></strong> is in Admin's <em>Manage Kitchens</em> queue. Once Admin clicks <strong>Approve &amp; Go Live</strong>, it appears automatically in <strong>All Restaurants</strong>!
+        </div>
+    </div>
+    <a href="<%= ctx %>/approval-status" class="btn btn-primary btn-sm">🔄 Check Approval Status</a>
+</div>
+<% } %>
 
 <div class="saas-shell">
 <aside class="saas-sidebar" aria-label="Kitchen Portal Navigation">
@@ -160,9 +179,29 @@
 </div>
 
 <div class="grid-2" style="align-items:start;margin-bottom:28px">
-    <!-- Menu Item Stock Toggles -->
-    <div class="card card-pad">
-        <h3 style="margin-bottom:14px">Menu Stock Control (<%= menuItems != null ? menuItems.size() : 0 %> items)</h3>
+    <!-- Menu Item Stock Toggles & Add Dish -->
+    <div class="card card-pad" id="stockSection">
+        <h3 style="margin-bottom:12px">Menu &amp; Stock Control (<%= menuItems != null ? menuItems.size() : 0 %> items)</h3>
+        <% if (activeRest != null) { %>
+        <details <%= (menuItems == null || menuItems.isEmpty()) ? "open" : "" %> style="margin-bottom:14px;padding:10px 12px;border-radius:12px;background:var(--canvas);border:1px solid var(--border)">
+            <summary style="font-weight:700;font-size:0.86rem;cursor:pointer;color:var(--brand)">+ Add New Dish to Menu</summary>
+            <form action="<%= ctx %>/menu" method="post" style="margin-top:10px">
+                <input type="hidden" name="action" value="addItem">
+                <input type="hidden" name="restaurantId" value="<%= rid %>">
+                <input type="hidden" name="redirectTo" value="kitchen">
+                <div class="grid-2" style="gap:8px;margin-bottom:8px">
+                    <input type="text" name="name" class="input" placeholder="Dish Name (e.g. Paneer Tikka)" required>
+                    <input type="number" step="0.01" name="price" class="input" value="199.00" placeholder="Price (₹)" required>
+                </div>
+                <input type="text" name="description" class="input" placeholder="Short dish description" style="margin-bottom:8px" required>
+                <div class="grid-2" style="gap:8px;align-items:center">
+                    <input type="text" name="imageUrl" class="input" value="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80" placeholder="Photo URL">
+                    <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;font-weight:700"><input type="checkbox" name="isVeg" checked> Vegetarian</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" style="margin-top:10px">Add Dish →</button>
+            </form>
+        </details>
+        <% } %>
         <div style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto">
             <% if (menuItems != null) {
                 for (MenuItem mi : menuItems) { %>

@@ -42,6 +42,21 @@ public class PartnerOnboardingServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String path = req.getServletPath();
         if ("/approval-status".equals(path)) {
+            User logged = (User) req.getSession().getAttribute("loggedUser");
+            if (logged != null) {
+                try {
+                    if ("RESTAURANT_OWNER".equals(logged.getRole())) {
+                        for (Restaurant r : restaurantDAO.getAllRestaurants()) {
+                            if (r.getOwnerId() != null && r.getOwnerId() == logged.getUserId()) {
+                                req.setAttribute("myRestaurant", r);
+                                break;
+                            }
+                        }
+                    } else if ("DELIVERY_PARTNER".equals(logged.getRole())) {
+                        req.setAttribute("myPartner", deliveryDAO.getPartnerByUserId(logged.getUserId()));
+                    }
+                } catch (SQLException ignored) {}
+            }
             req.getRequestDispatcher("/WEB-INF/views/user/approval-status.jsp").forward(req, resp);
             return;
         }
