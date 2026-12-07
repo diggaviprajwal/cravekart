@@ -54,11 +54,22 @@ public class GoogleOAuthServlet extends HttpServlet {
             return;
         }
 
+        String reqHost = req.getServerName() != null ? req.getServerName() : "";
+        String dynamicRedirect = req.getScheme() + "://" + reqHost
+                + ((req.getServerPort() == 80 || req.getServerPort() == 443) ? "" : ":" + req.getServerPort())
+                + req.getContextPath() + "/auth/google/callback";
         String redirectUri = AppConfig.get("oauth.google.redirectUri", "");
         if (redirectUri.isEmpty()) {
-            redirectUri = req.getScheme() + "://" + req.getServerName()
-                    + ((req.getServerPort() == 80 || req.getServerPort() == 443) ? "" : ":" + req.getServerPort())
-                    + req.getContextPath() + "/auth/google/callback";
+            redirectUri = dynamicRedirect;
+        } else {
+            try {
+                String cfgHost = URI.create(redirectUri).getHost();
+                if (cfgHost != null && !reqHost.isEmpty() && !cfgHost.equalsIgnoreCase(reqHost)) {
+                    redirectUri = dynamicRedirect;
+                }
+            } catch (Exception ignored) {
+                redirectUri = dynamicRedirect;
+            }
         }
 
         String sp = req.getServletPath();
@@ -216,8 +227,10 @@ public class GoogleOAuthServlet extends HttpServlet {
     }
 
     private String extractJsonField(String json, String field) {
-        Pattern p = Pattern.compile("\"" + Pattern.quote(field) + "\"\\s*:\\s*\"([^\"]*)\"");
+        if (json == null) return null;
+        Pattern p = Pattern.compile("\"" + Pattern.quote(field) + "\"\\s*:\\s*(?:\"([^\"]*)\"|([0-9]+|true|false))");
         Matcher m = p.matcher(json);
-        return m.find() ? m.group(1) : null;
+        if (!m.find()) return null;
+        return m.group(1) != null ? m.group(1) : m.group(2);
     }
 }
