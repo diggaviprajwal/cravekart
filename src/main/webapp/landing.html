@@ -318,9 +318,78 @@ dialog .row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom
 dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3bc;background:#fff;padding:0 20px;margin-bottom:12px}
 .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.chiprow button{background:var(--peach);padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700}
 
+/* 3D cinema video showcase */
+#cinema{margin-top:96px;background:radial-gradient(circle at 18% 20%,rgba(255,107,15,.22),transparent 48%),radial-gradient(circle at 86% 80%,rgba(255,184,31,.16),transparent 45%),linear-gradient(160deg,#1a0c05 0%,#2d1206 52%,#110703 100%);color:#fff7ec;padding:84px 0;border-radius:44px;position:relative;overflow:hidden;box-shadow:0 40px 80px -30px rgba(42,16,5,.55)}
+.cinema-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.cinema-head .kicker{color:var(--go)}.cinema-head h2 em{color:var(--go)}
+.reel-tabs{display:flex;gap:10px;flex-wrap:wrap}
+.reel-tab{padding:11px 18px;border-radius:99px;background:rgba(255,255,255,.08);color:#fed7aa;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.14);transition:all .28s var(--ease);display:inline-flex;align-items:center;gap:8px}
+.reel-tab:hover{background:rgba(255,255,255,.16);color:#fff;transform:translateY(-2px)}
+.reel-tab[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 12px 26px -10px rgba(255,95,10,.8)}
+.cinema-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:24px;align-items:stretch;perspective:1600px}
+.cinema-stage{position:relative;border-radius:28px;overflow:hidden;background:#090402;box-shadow:0 36px 70px -24px rgba(0,0,0,.85);border:1px solid rgba(255,184,31,.24);transform-style:preserve-3d;will-change:transform;aspect-ratio:16/9}
+.cinema-stage video{width:100%;height:100%;object-fit:cover;display:block}
+.cinema-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:4;pointer-events:none}
+.c-pill{background:rgba(16,8,4,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:12px;font-weight:700;padding:7px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.16);display:inline-flex;align-items:center;gap:7px;pointer-events:auto}
+.c-pill .cdot{width:7px;height:7px;border-radius:50%;background:#ff6b0f;box-shadow:0 0 10px #ff6b0f;animation:pulseDot 1.4s infinite}
+.c-scene-btn{background:rgba(255,107,15,.92);color:#fff;font-size:12px;font-weight:800;padding:7px 14px;border-radius:99px;box-shadow:0 10px 22px -8px rgba(255,95,10,.85);pointer-events:auto;transition:transform .25s var(--ease);text-decoration:none}
+.c-scene-btn:hover{transform:translateY(-2px) scale(1.03)}
+.cinema-hud{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(18,9,5,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px;z-index:4}
+.c-icon{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;font-size:14px;flex:none;transition:background .2s}
+.c-icon:hover{background:var(--or)}
+.c-prog{flex:1;height:6px;background:rgba(255,255,255,.18);border-radius:99px;cursor:pointer;position:relative;overflow:hidden}
+.c-prog i{display:block;height:100%;width:0%;background:var(--grad);border-radius:99px;pointer-events:none}
+.c-time{font-size:11.5px;font-weight:700;color:#fed7aa;min-width:68px;text-align:right}
+.cinema-side{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;backdrop-filter:blur(10px)}
+.cinema-chaps{display:flex;flex-direction:column;gap:8px}
+.chap-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 13px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#f3d9c4;font-size:13px;font-weight:600;transition:.25s var(--ease)}
+.chap-btn:hover{background:rgba(255,255,255,.12);color:#fff;transform:translateX(3px)}
+.chap-btn[aria-current=true]{background:rgba(255,107,15,.22);border-color:rgba(255,184,31,.5);color:#fff}
+.chap-btn small{color:var(--go);font-weight:800;font-size:11.5px}
+
+/* live city cravings marquee inside restaurants */
+.crave-ticker{overflow:hidden;border-radius:16px;background:#fff;border:1px solid rgba(255,107,15,.14);box-shadow:var(--sh);margin-bottom:18px;padding:10px 0}
+.crave-ticker-track{display:flex;gap:32px;width:max-content;animation:tickMove 28s linear infinite;padding-left:20px}
+.crave-ticker:hover .crave-ticker-track{animation-play-state:paused}
+.crave-ticker-item{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.crave-ticker-item b{color:var(--or2)}
+@keyframes tickMove{to{transform:translateX(-50%)}}
+
+/* AI craving oracle builder */
+#oracle{padding:96px 0 40px}
+.oracle-box{display:grid;grid-template-columns:1fr .95fr;gap:28px;background:linear-gradient(135deg,#fff,#fff1e0);border-radius:34px;padding:clamp(22px,3.5vw,38px);box-shadow:var(--sh2);border:1px solid rgba(255,107,15,.16);align-items:center;perspective:1400px}
+.oracle-step{margin-bottom:16px}
+.oracle-step label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--or2);margin-bottom:8px}
+.oracle-pills{display:flex;gap:8px;flex-wrap:wrap}
+.oracle-pills button{padding:9px 14px;border-radius:99px;background:#fff;border:1.5px solid #edd4bd;font-size:13px;font-weight:700;transition:.22s var(--ease)}
+.oracle-pills button:hover{border-color:var(--or);transform:translateY(-2px)}
+.oracle-pills button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 8px 18px -8px rgba(42,29,23,.6)}
+.oracle-result{background:linear-gradient(155deg,#2a1005,#180903);color:#fff7ec;border-radius:26px;padding:24px;box-shadow:0 28px 50px -22px rgba(42,16,5,.7);transform-style:preserve-3d;will-change:transform;border:1px solid rgba(255,184,31,.24)}
+.oracle-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.oracle-mini{background:rgba(255,255,255,.08);border-radius:16px;padding:10px;text-align:center;border:1px solid rgba(255,255,255,.1);transition:transform .28s var(--ease)}
+.oracle-mini:hover{transform:translateY(-4px) translateZ(12px)}
+.oracle-mini img{width:64px;height:64px;object-fit:contain;margin:0 auto 6px}
+.oracle-mini b{display:block;font-size:12.5px;line-height:1.2}
+.oracle-mini span{font-size:11px;color:var(--go);font-weight:700}
+
+/* scratch-to-reveal golden pass vault */
+.vault-card{margin-top:24px;background:linear-gradient(125deg,#ffefc9 0%,#ffd27a 48%,#ffb347 100%);border-radius:28px;padding:24px clamp(20px,3vw,32px);color:#2a1d17;display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:center;box-shadow:var(--sh2);border:1px solid rgba(255,255,255,.65);position:relative;overflow:hidden}
+.scratch-pad{position:relative;height:132px;border-radius:20px;background:#241108;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,184,31,.45);user-select:none}
+.scratch-secret{text-align:center;padding:12px}
+.scratch-secret code{display:inline-block;margin-top:6px;background:var(--grad);color:#fff;font-family:inherit;font-weight:800;font-size:20px;letter-spacing:.12em;padding:6px 16px;border-radius:12px}
+.scratch-pad canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none;transition:opacity .45s ease}
+.scratch-pad.revealed canvas{opacity:0;pointer-events:none}
+
+/* floating 3D section chapter dock */
+#chapterRail{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:45;display:flex;flex-direction:column;gap:8px;padding:10px 8px;border-radius:99px;background:rgba(255,247,236,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 30px -12px rgba(42,29,23,.25);border:1px solid rgba(255,107,15,.15)}
+#chapterRail button{width:10px;height:10px;border-radius:99px;background:#d6b89e;position:relative;transition:all .25s var(--ease)}
+#chapterRail button.on{height:24px;background:var(--grad);box-shadow:0 0 12px rgba(255,107,15,.6)}
+#chapterRail button::after{content:attr(data-label);position:absolute;right:20px;top:50%;transform:translateY(-50%) translateX(6px);background:var(--ink);color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}
+#chapterRail button:hover::after{opacity:1;transform:translateY(-50%) translateX(0)}
+
 /* extra depth */
 .rail{perspective:1300px}.card{transform-style:preserve-3d}.card:hover{transform:none;translate:0 -8px}.card{transition:translate .35s var(--ease),box-shadow .35s}
-.lazy-susan{transform-style:preserve-3d;transform:rotateX(52deg)!important;box-shadow:inset 0 0 0 12px #fff,0 18px 0 #f3b878,0 26px 0 #d98f4c,0 80px 60px -20px #8a3a0b88!important}
+.lazy-susan{transform-style:preserve-3d;transform:rotateX(52deg);box-shadow:inset 0 0 0 12px #fff,0 18px 0 #f3b878,0 26px 0 #d98f4c,0 80px 60px -20px #8a3a0b88!important}
 .tstage{perspective:1300px}.dish{transform-style:preserve-3d}.dish img{transform:translateZ(14px)}.dish.on img{transform:translateY(-14%) translateZ(110px) rotateX(-52deg) scale(1.55)!important;filter:none}
 .sc{background:none;box-shadow:none;padding:0;perspective:1200px;cursor:pointer;color:var(--ink)}
 .flip3d{display:grid;transform-style:preserve-3d;transition:transform .8s var(--ease);height:100%}
@@ -342,6 +411,7 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 
 /* responsive */
 @media(max-width:1240px){
+ #chapterRail{display:none}
  #links{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;align-items:stretch;background:var(--ivory);border-radius:26px;padding:12px;box-shadow:var(--sh2);max-height:calc(100svh - 100px);overflow:auto}
  #nav.open #links{display:flex}#links>a,#links>button,.dd>button{padding:12px 16px;font-size:16px;text-align:left;width:100%}
  .burger{display:flex}.menu#catMenu{position:static;width:100%;display:none;box-shadow:none;transform:none}#catMenu.open{display:grid}
@@ -352,13 +422,13 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  .dock{flex-direction:column;gap:10px}.dock .actions{flex-wrap:nowrap;gap:8px}.dock .actions .btn{padding:0 16px;font-size:13px;min-height:46px}.r0 .bg{height:64%}
  #cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.minis{grid-template-columns:1fr 1fr}
  .rgrid,.live-rest-grid,.featgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
- #south,.tgrid,.theatre-shell{grid-template-columns:minmax(0,1fr)}.dgrid{grid-template-columns:1fr 1fr}.dc.big{grid-column:span 2;grid-row:auto}
+ #south,.tgrid,.theatre-shell,.cinema-grid,.oracle-box,.vault-card{grid-template-columns:minmax(0,1fr)}.dgrid{grid-template-columns:1fr 1fr}.dc.big{grid-column:span 2;grid-row:auto}
  .fgrid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:580px){
  .rgrid,.live-rest-grid,.featgrid,.minis{grid-template-columns:1fr}
  .res{height:245px;min-height:245px}
- .t-meta{grid-template-columns:1fr}
+ .t-meta,.oracle-trio{grid-template-columns:1fr}
 }
 @media(max-width:360px){.brand b{display:none}}
 .mob-auth{display:none}
@@ -384,6 +454,16 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 </head>
 <body>
 <div id="scrollBar" aria-hidden="true"></div>
+<aside id="chapterRail" aria-label="Page sections">
+ <button type="button" class="on" data-jump="hero" data-label="Hero"></button>
+ <button type="button" data-jump="moods" data-label="Moods"></button>
+ <button type="button" data-jump="cinema" data-label="Brand Films"></button>
+ <button type="button" data-jump="restaurants" data-label="Kitchens"></button>
+ <button type="button" data-jump="oracle" data-label="Feast Oracle"></button>
+ <button type="button" data-jump="table" data-label="3D Table"></button>
+ <button type="button" data-jump="app" data-label="App &amp; Live Map"></button>
+ <button type="button" data-jump="book" data-label="Story Book"></button>
+</aside>
 <a class="skip" href="#main">Skip to content</a>
 <div id="loader" aria-hidden="true"><div class="lmark"><svg><use href="#logo"/></svg></div><b>Crave<i>Kart</i></b><span></span></div>
 
@@ -444,7 +524,7 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
    <button class="btn sm">Search</button>
    <div id="results" class="menu" aria-live="polite"></div>
   </form>
-  <div class="actions"><a class="btn dark mag" href="restaurants" data-live-href="/restaurants">Order Now <svg class="ic"><use href="#i-arrow"/></svg></a><a class="btn white mag" href="#restaurants">Explore Preview</a><button class="btn white mag" id="lidBtn" type="button" hidden>Close the lid</button></div>
+  <div class="actions"><a class="btn dark mag" href="restaurants" data-live-href="/restaurants">Order Now <svg class="ic"><use href="#i-arrow"/></svg></a><a class="btn white mag" href="#cinema">▶ Watch Film</a><a class="btn white mag" href="#restaurants">Kitchens</a><button class="btn white mag" id="lidBtn" type="button" hidden>Close the lid</button></div>
   <div class="hero-pulse"><i></i><span>Live Kitchens Firing · Exact Doorstep GPS Pinning · Real-Time Rider Tracking · Express &lt;25m</span></div>
   <p id="micMsg" class="hint" role="status"></p>
  </div>
@@ -454,6 +534,48 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 <section id="moods" aria-labelledby="moodH">
  <div class="moodbar"><h2 id="moodH">What’s your food mood right now?</h2><div class="moods" id="moodList" role="group"></div></div>
  <div class="moodout wrap"><p id="moodLine" aria-live="polite"></p><div id="moodCards" class="minis"></div></div>
+</section>
+
+<section id="cinema" aria-labelledby="cinemaH">
+ <div class="wrap">
+  <div class="cinema-head">
+   <div>
+    <p class="kicker">CraveKart brand films · 3D cinema</p>
+    <h2 id="cinemaH" class="rv">From sizzling wok<br><em>to your doorstep.</em></h2>
+   </div>
+   <div class="reel-tabs" id="reelTabs" role="group" aria-label="Select brand film">
+    <button type="button" class="reel-tab" data-film="0" aria-pressed="true">🔥 Film 01 · Kitchen Flame to App</button>
+    <button type="button" class="reel-tab" data-film="1" aria-pressed="false">🛵 Film 02 · Tap to Table in 22m</button>
+   </div>
+  </div>
+  <div class="cinema-grid">
+   <div class="cinema-stage" id="cinemaStage">
+    <div class="cinema-top">
+     <span class="c-pill"><i class="cdot"></i><span id="cinemaFilmTag">NOW STREAMING · FILM 01</span></span>
+     <a class="c-scene-btn" id="cinemaOrderCue" href="restaurants" data-live-href="/restaurants">Order Scene Dish →</a>
+    </div>
+    <video id="cinemaVid" playsinline muted loop preload="metadata"></video>
+    <div class="cinema-hud">
+     <button type="button" class="c-icon" id="cPlayBtn" aria-label="Play or pause video">❚❚</button>
+     <button type="button" class="c-icon" id="cMuteBtn" aria-label="Toggle sound">🔇</button>
+     <div class="c-prog" id="cProg" title="Seek video"><i id="cProgFill"></i></div>
+     <span class="c-time" id="cTime">0:00 / 0:00</span>
+    </div>
+   </div>
+   <aside class="cinema-side">
+    <div>
+     <p class="kicker" style="color:var(--go);margin-bottom:6px">Synced Story Chapters</p>
+     <h3 id="cinemaSideTitle" style="font-size:21px;margin-bottom:6px">Wok Fire &amp; Trending Plates</h3>
+     <p id="cinemaSideDesc" style="font-size:13px;color:#f3d9c4;line-height:1.45">Tap any beat below to scrub straight to that frame — or order what is on screen right now.</p>
+    </div>
+    <div class="cinema-chaps" id="cinemaChaps"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px">
+     <button type="button" class="btn sm" id="cinemaSwitchNext">Switch to Film 02 ↻</button>
+     <a class="btn sm line" href="restaurants" data-live-href="/restaurants">Live Kitchens →</a>
+    </div>
+   </aside>
+  </div>
+ </div>
 </section>
 
 <section id="promos" class="wrap" aria-label="Featured collections" aria-roledescription="carousel">
@@ -489,7 +611,19 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 </section>
 
 <section id="restaurants" class="wrap" aria-labelledby="resH">
- <div class="shead" style="margin-bottom:20px"><div><p class="kicker">Featured restaurants</p><h2 id="resH" class="rv">The city’s favourite tables</h2></div><a class="btn ghost" href="restaurants" data-live-href="/restaurants">Browse live kitchens <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+ <div class="shead" style="margin-bottom:18px"><div><p class="kicker">Featured restaurants</p><h2 id="resH" class="rv">The city’s favourite tables</h2></div><a class="btn ghost" href="restaurants" data-live-href="/restaurants">Browse live kitchens <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+ <div class="crave-ticker" aria-hidden="true">
+  <div class="crave-ticker-track">
+   <span class="crave-ticker-item">🔥 <b>Meghana Biryani</b> · 42 orders in last hour · 22m avg ETA</span>
+   <span class="crave-ticker-item">🧇 <b>Polar Bear</b> · Warm Belgian Waffles trending #1 near Koramangala</span>
+   <span class="crave-ticker-item">🥞 <b>Vishnu Park Hotel</b> · Fresh filter coffee &amp; ghee roast hot off tawa</span>
+   <span class="crave-ticker-item">🍔 <b>Truffle Craft Kitchen</b> · Flame-grilled brioche combos · Express &lt;22m</span>
+   <span class="crave-ticker-item">🔥 <b>Meghana Biryani</b> · 42 orders in last hour · 22m avg ETA</span>
+   <span class="crave-ticker-item">🧇 <b>Polar Bear</b> · Warm Belgian Waffles trending #1 near Koramangala</span>
+   <span class="crave-ticker-item">🥞 <b>Vishnu Park Hotel</b> · Fresh filter coffee &amp; ghee roast hot off tawa</span>
+   <span class="crave-ticker-item">🍔 <b>Truffle Craft Kitchen</b> · Flame-grilled brioche combos · Express &lt;22m</span>
+  </div>
+ </div>
  <div class="res-controls">
   <div class="res-tabs" id="resFilterBar" role="group" aria-label="Filter featured restaurants">
    <button type="button" data-rescat="" aria-pressed="true">✨ All Kitchens</button>
@@ -557,6 +691,56 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
   </div></div>
 </section>
 
+<section id="oracle" class="wrap" aria-labelledby="oracleH">
+ <div class="shead" style="margin-bottom:22px">
+  <div><p class="kicker">Smart 3D feast builder</p><h2 id="oracleH" class="rv">The Craving Oracle.<br><em>Built around your mood.</em></h2></div>
+  <span class="hint">Pick spice, occasion &amp; budget — unlock your trio in 1 click.</span>
+ </div>
+ <div class="oracle-box">
+  <div>
+   <div class="oracle-step">
+    <label>1 · Spice Intensity</label>
+    <div class="oracle-pills" id="oHeat">
+     <button type="button" data-val="mild" aria-pressed="false">🌿 Mild &amp; Comfort</button>
+     <button type="button" data-val="med" aria-pressed="true">🌶 Balanced Kick</button>
+     <button type="button" data-val="hot" aria-pressed="false">🔥 Ghost Chilli</button>
+    </div>
+   </div>
+   <div class="oracle-step">
+    <label>2 · Vibe Right Now</label>
+    <div class="oracle-pills" id="oVibe">
+     <button type="button" data-val="solo" aria-pressed="true">🎬 Movie Night</button>
+     <button type="button" data-val="rush" aria-pressed="false">⚡ 15m Quick</button>
+     <button type="button" data-val="party" aria-pressed="false">🎉 Squad Feast</button>
+    </div>
+   </div>
+   <div class="oracle-step" style="margin-bottom:0">
+    <label>3 · Pocket Range</label>
+    <div class="oracle-pills" id="oBudget">
+     <button type="button" data-val="saver" aria-pressed="false">🪙 Value Trio</button>
+     <button type="button" data-val="sweet" aria-pressed="true">✨ Sweet Spot</button>
+     <button type="button" data-val="royal" aria-pressed="false">👑 Royal Indulgence</button>
+    </div>
+   </div>
+  </div>
+  <div class="oracle-result" id="oracleCard">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <span class="kicker" style="color:var(--go);margin:0" id="oracleBadge">CURATED TRIO · 20M ETA</span>
+    <strong style="font-size:13px;color:#4ade80" id="oracleVip">VIP Save ₹92</strong>
+   </div>
+   <h3 id="oracleTitle" style="font-size:22px;margin-top:6px">Smoky Biryani + Crisper + Choco Treat</h3>
+   <div class="oracle-trio" id="oracleTrio"></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px">
+    <div><span style="font-size:12px;color:#fed7aa">Combo Subtotal:</span> <strong id="oracleTotal" style="font-size:19px;color:#fff">₹0</strong></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button type="button" class="btn sm white" id="oracleSaveTrio">+ Save Whole Trio</button>
+     <a class="btn sm" id="oracleOrderBtn" href="restaurants" data-live-href="/restaurants">Order Trio →</a>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section id="reel" aria-labelledby="reelH">
  <div class="pin"><h2 id="reelH">Endlessly. Incredibly. <em>Deliciously.</em></h2><div id="trkview"><div id="trk"></div></div><div class="bar"><i id="pb"></i></div></div>
 </section>
@@ -614,6 +798,25 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
     <div class="t-kpi">Distance Left<b id="theatreDist">2.1 km</b></div>
     <div class="t-kpi">Exact Pin<b id="theatreCoords">GPS Locked ✓</b></div>
    </div>
+  </div>
+ </div>
+ <div class="vault-card" id="vault">
+  <div>
+   <p class="kicker" style="color:#7c2d12;margin-bottom:6px">Scratch &amp; Unlock Mystery VIP</p>
+   <h3 style="font-size:clamp(22px,2.8vw,32px);margin-bottom:6px">Crack your Golden CravePass.</h3>
+   <p style="font-size:14px;color:#5c240a;margin-bottom:14px">Scratch the brushed gold foil on the right with your cursor or finger to uncover an instant VIP delivery perk.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <button type="button" class="btn sm dark" id="revealVaultBtn">✨ Scratch Instant</button>
+    <button type="button" class="btn sm white" id="copyVaultBtn" hidden>Copy Code: CRAVEVIP20</button>
+   </div>
+  </div>
+  <div class="scratch-pad" id="scratchPad">
+   <div class="scratch-secret">
+    <small style="color:#fed7aa;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Unlocked CraveOne Reward</small>
+    <div><code>CRAVEVIP20</code></div>
+    <p style="font-size:12px;color:#f3d9c4;margin-top:6px">₹0 Delivery Fee + Extra 10% Off First 3 Orders</p>
+   </div>
+   <canvas id="scratchCanvas" aria-label="Scratch off golden foil to reveal promo code"></canvas>
   </div>
  </div>
 </section>
@@ -4792,10 +4995,12 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
  if(!reduce){
   if(near(hero)){sy=clamp(y/hero.offsetHeight);heroLayers();spice&&spice.scroll(sy)}
   if(near(rail))cover();
+  if(near($("#cinema"))){const cr=$("#cinema").getBoundingClientRect(),c=clamp((cr.top+cr.height/2)/innerHeight-.5,-.6,.6);if($("#cinemaStage"))$("#cinemaStage").style.transform=`perspective(1500px) rotateX(${c*-5.5}deg) rotateY(${px*5}deg) scale(${1-Math.abs(c)*.035})`}
   if(near($("#promos"))){const pr=$("#promos").getBoundingClientRect(),c=((pr.top+pr.height/2)/innerHeight-.5);$(".promoview",$("#promos")).style.transform=`perspective(1400px) rotateX(${c*-6}deg) scale(${1-Math.abs(c)*.03})`}
   if(near($("#restaurants"))){const rr=$("#rgrid").getBoundingClientRect(),c=clamp((rr.top+rr.height/2)/innerHeight-.5,-.6,.6);$("#rgrid").style.transform=`perspective(1500px) rotateX(${c*-5.5}deg)`}
   if(near($("#cats"))){$$("#cats .cat").forEach((el,i)=>{const cr=$("#cats").getBoundingClientRect(),p=clamp((innerHeight-cr.top)/(innerHeight+cr.height));el.style.transform=`translate3d(0,${Math.sin(p*Math.PI*2+i*.5)*6}px,0)`})}
-  if(!drag&&!raf&&near($("#table"))){const tr=$("#table").getBoundingClientRect(),p=clamp((innerHeight-tr.top)/(innerHeight+tr.height));tb.style.transform=`rotateX(${14+(p-.5)*14}deg) rotateY(${(p-.5)*10}deg)`}
+  if(near($("#oracle"))&&$("#oracleCard")){const or=$("#oracle").getBoundingClientRect(),c=clamp((or.top+or.height/2)/innerHeight-.5,-.6,.6);$("#oracleCard").style.transform=`perspective(1300px) rotateX(${c*-6}deg) rotateY(${px*6}deg)`}
+  if(!drag&&!raf&&near($("#table"))){const tr=$("#table").getBoundingClientRect(),p=clamp((innerHeight-tr.top)/(innerHeight+tr.height));tb.style.transform=`rotateX(${52+(p-.5)*8}deg) rotateY(${(p-.5)*9}deg) rotate(${(p-.5)*14}deg)`}
   if(near($("#liveTheatre"))){const lr=$("#liveTheatre").getBoundingClientRect(),c=((lr.top+lr.height/2)/innerHeight-.5);$("#liveTheatre").style.transform=`perspective(1500px) rotateX(${c*-5}deg) rotateY(${px*4}deg)`}
   if(near($("#end"))){const r=$("#end").getBoundingClientRect(),k=clamp((innerHeight-r.top)/innerHeight);$("#endH").style.transform=`perspective(900px) rotateX(${(1-k)*42+py*-6}deg) rotateY(${px*8}deg)`}
   if(near(sig)){const p=prog(sig);$("#sigImg").style.transform=`perspective(1100px) rotateX(${46*(1-clamp(p*1.7))}deg) rotate(${p*190}deg) scale(${.82+Math.sin(p*Math.PI)*.22})`;$$("#steps li").forEach((li,i)=>li.classList.toggle("on",i===Math.min(2,Math.floor(p*3))))}
@@ -4808,6 +5013,9 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
   leaves.forEach((l,i)=>{const t=clamp(p*4.4-i);l.style.transform=`translateZ(${t>.5?i:leaves.length-i}px) rotateY(${-180*t}deg)`;l.style.zIndex=t>.5?i+1:10-i})}
  const spy=["moods","categories","restaurants","app"];let act="";spy.forEach(id=>{const r=document.getElementById(id).getBoundingClientRect();if(r.top<innerHeight*.45&&r.bottom>innerHeight*.3)act=id});
  $$("[data-spy]").forEach(a=>a.classList.toggle("active",a.dataset.spy===act));
+ const chapIds=["hero","moods","cinema","restaurants","oracle","table","app","book"];let activeJump="hero";
+ chapIds.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=innerHeight*.45)activeJump=id});
+ $$("#chapterRail button").forEach(b=>b.classList.toggle("on",b.dataset.jump===activeJump));
 }
 const request=()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}};
 addEventListener("scroll",request,{passive:true});
@@ -4841,8 +5049,124 @@ function bind3dTilt(sel){
 if(fine&&!reduce){
  hero.addEventListener("pointermove",e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;spice&&spice.pointer(px,py);heroLayers()});
  $$(".mag").forEach(b=>{b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.18}px ${(e.clientY-r.top-r.height/2)*.3}px`});b.addEventListener("pointerleave",()=>b.style.translate="")});
- bind3dTilt(".res,.cat span,.dc,.mini,.feat-card");
+ bind3dTilt(".res,.cat span,.dc,.mini,.feat-card,.oracle-result");
 }
+
+/* ---------- side chapter rail ---------- */
+if($("#chapterRail"))$("#chapterRail").onclick=e=>{const b=e.target.closest("[data-jump]");if(b)go(b.dataset.jump)};
+
+/* ---------- dual-reel 3D cinema showcase ---------- */
+const CINEMA_FILMS=[
+ {src:appUrl("/videos/crave-cinema-1.mp4"),tag:"NOW STREAMING · FILM 01",title:"Wok Fire & Trending Plates",desc:"From fiery skillet tossing to Paneer Biryani, crispy Masala Dosa, Belgian waffles and mobile ordering.",nextLabel:"Switch to Film 02 ↻",chapters:[{t:0,label:"01 · Sizzling Wok Flame",q:"Noodles",cta:"Order Wok Noodles →"},{t:1.0,label:"02 · Paneer & Crisp Dosa",q:"Masala Dosa",cta:"Order Dosa & Paneer →"},{t:2.0,label:"03 · Warm Belgian Waffles",q:"Belgian Waffles",cta:"Order Waffles →"},{t:3.1,label:"04 · CraveKart Mobile App",q:"Chicken Biryani",cta:"Browse Full Menu →"}]},
+ {src:appUrl("/videos/crave-cinema-2.mp4"),tag:"NOW STREAMING · FILM 02",title:"One Tap to Your Doorstep",desc:"Discover top trending dishes on your phone, fire up gourmet burgers, and watch EV riders arrive hot.",nextLabel:"Switch to Film 01 ↻",chapters:[{t:0,label:"01 · Instant Food Discovery",q:"Biryani",cta:"Explore Near You →"},{t:1.0,label:"02 · Chocolate Waffle Pour",q:"Belgian Waffles",cta:"Order Desserts →"},{t:2.0,label:"03 · Flame Smash Burger",q:"Burger",cta:"Order Burgers →"},{t:3.8,label:"04 · Express Rider Handover",q:"Chicken Biryani",cta:"Order Hot & Fast →"}]}
+];
+const cvid=$("#cinemaVid");
+let filmIdx=0,lastChapIdx=-1;
+const fmtSec=s=>{const n=Math.max(0,Math.floor(s||0));return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};
+function loadFilm(idx,autoplay){
+ filmIdx=(idx+CINEMA_FILMS.length)%CINEMA_FILMS.length;lastChapIdx=-1;
+ const f=CINEMA_FILMS[filmIdx];
+ $$("#reelTabs button").forEach((b,i)=>b.setAttribute("aria-pressed",i===filmIdx));
+ if($("#cinemaFilmTag"))$("#cinemaFilmTag").textContent=f.tag;
+ if($("#cinemaSideTitle"))$("#cinemaSideTitle").textContent=f.title;
+ if($("#cinemaSideDesc"))$("#cinemaSideDesc").textContent=f.desc;
+ if($("#cinemaSwitchNext"))$("#cinemaSwitchNext").textContent=f.nextLabel;
+ if($("#cinemaChaps"))$("#cinemaChaps").innerHTML=f.chapters.map((c,i)=>`<button type="button" class="chap-btn" data-cchap="${i}" aria-current="${i===0}"><span>${c.label}</span><small>${fmtSec(c.t)}</small></button>`).join("");
+ if(cvid){cvid.src=f.src;cvid.load();if(autoplay)cvid.play().catch(()=>{})}
+}
+if(cvid){
+ loadFilm(0,false);
+ new IntersectionObserver(en=>{if(en[0].isIntersecting&&cvid.paused&&!reduce)cvid.play().catch(()=>{});else if(!en[0].isIntersecting&&!cvid.paused)cvid.pause()},{threshold:.25}).observe($("#cinema"));
+ cvid.addEventListener("timeupdate",()=>{
+  const dur=cvid.duration||1,curT=cvid.currentTime||0;
+  if($("#cProgFill"))$("#cProgFill").style.width=(curT/dur*100)+"%";
+  if($("#cTime"))$("#cTime").textContent=fmtSec(curT)+" / "+fmtSec(dur);
+  if($("#cPlayBtn"))$("#cPlayBtn").textContent=cvid.paused?"▶":"❚❚";
+  const chaps=CINEMA_FILMS[filmIdx].chapters;let ci=0;
+  for(let i=0;i<chaps.length;i++)if(curT>=chaps[i].t)ci=i;
+  if(ci!==lastChapIdx){lastChapIdx=ci;$$("#cinemaChaps .chap-btn").forEach((b,j)=>b.setAttribute("aria-current",j===ci));
+   const cue=$("#cinemaOrderCue");if(cue){cue.textContent=chaps[ci].cta;cue.href=appUrl("/restaurants?q="+encodeURIComponent(chaps[ci].q))}}
+ });
+ $("#cPlayBtn").onclick=()=>{if(cvid.paused){cvid.play().catch(()=>{});$("#cPlayBtn").textContent="❚❚"}else{cvid.pause();$("#cPlayBtn").textContent="▶"}};
+ $("#cMuteBtn").onclick=()=>{cvid.muted=!cvid.muted;$("#cMuteBtn").textContent=cvid.muted?"🔇":"🔊"};
+ $("#cProg").onclick=e=>{if(!cvid.duration)return;const r=$("#cProg").getBoundingClientRect();cvid.currentTime=clamp((e.clientX-r.left)/r.width)*cvid.duration};
+ $("#reelTabs").onclick=e=>{const b=e.target.closest("[data-film]");if(b)loadFilm(+b.dataset.film,true)};
+ $("#cinemaSwitchNext").onclick=()=>loadFilm(filmIdx+1,true);
+ $("#cinemaChaps").onclick=e=>{const b=e.target.closest("[data-cchap]");if(!b)return;const ch=CINEMA_FILMS[filmIdx].chapters[+b.dataset.cchap];if(ch){cvid.currentTime=ch.t;cvid.play().catch(()=>{})}};
+}
+
+/* ---------- AI craving oracle builder ---------- */
+const oState={heat:"med",vibe:"solo",budget:"sweet"};
+let currentOracleDishes=[];
+function renderOracle(){
+ const mains={
+  hot:{saver:"Veg Biryani",sweet:"Chicken Biryani",royal:"Hyderabadi Handi Feast"},
+  med:{saver:"Masala Dosa",sweet:"Butter Chicken",royal:"Chicken Biryani"},
+  mild:{saver:"Idli & Dosa",sweet:"Pasta",royal:"Pizza"}
+ };
+ const sides={solo:"Momos",rush:"Burger",party:"Paneer Tikka"};
+ const treats={saver:"Cold Beverage",sweet:"Belgian Waffles",royal:"Chocolate Dessert"};
+ const pickNames=[
+  mains[oState.heat][oState.budget],
+  oState.vibe==="rush"&&oState.heat==="mild"?"Mint Raita Bowl":sides[oState.vibe],
+  treats[oState.budget]
+ ];
+ currentOracleDishes=pickNames.map(n=>dish(n)).filter(Boolean);
+ const total=currentOracleDishes.reduce((s,d)=>s+(d.price||149),0);
+ const vipSave=Math.round(total*0.1)+39;
+ if($("#oracleBadge"))$("#oracleBadge").textContent=(oState.vibe==="rush"?"⚡ 16M EXPRESS TRIO":oState.vibe==="party"?"🎉 PARTY CURATION":"🎬 SOLO FILM TRIO")+" · LIVE KITCHEN";
+ if($("#oracleVip"))$("#oracleVip").textContent="VIP Save ₹"+vipSave;
+ if($("#oracleTitle"))$("#oracleTitle").textContent=currentOracleDishes.map(d=>d.n).join(" + ");
+ if($("#oracleTotal"))$("#oracleTotal").textContent="₹"+total;
+ if($("#oracleTrio"))$("#oracleTrio").innerHTML=currentOracleDishes.map(d=>`<div class="oracle-mini">${img(d.img,d.n)}<b>${esc(d.n)}</b><span>₹${d.price||149} · ★ ${d.rating||4.7}</span></div>`).join("");
+ if($("#oracleOrderBtn")&&currentOracleDishes[0])$("#oracleOrderBtn").href=appUrl("/restaurants?q="+encodeURIComponent(currentOracleDishes[0].n));
+}
+[["#oHeat","heat"],["#oVibe","vibe"],["#oBudget","budget"]].forEach(([sel,key])=>{
+ const el=$(sel);if(!el)return;
+ el.onclick=e=>{const b=e.target.closest("[data-val]");if(!b)return;oState[key]=b.dataset.val;$$("button",el).forEach(x=>x.setAttribute("aria-pressed",x===b));renderOracle()};
+});
+if($("#oracleSaveTrio"))$("#oracleSaveTrio").onclick=()=>{
+ let added=0;currentOracleDishes.forEach(d=>{if(!list.includes(d.n)){list.push(d.n);added++}});
+ store.set("ck_list",list);paintList();
+ toast(added?"Added "+added+" Oracle dishes to your Craving List!":"Whole trio is already in your Craving List ✓");
+};
+renderOracle();
+
+/* ---------- scratch-to-reveal golden pass ---------- */
+(function initScratchVault(){
+ const pad=$("#scratchPad"),cv=$("#scratchCanvas"),btn=$("#revealVaultBtn"),cpy=$("#copyVaultBtn");
+ if(!pad||!cv)return;
+ const ctx=cv.getContext("2d");let drawing=false,strokes=0,done=false;
+ function paintFoil(){
+  const w=pad.clientWidth||320,h=pad.clientHeight||132;
+  cv.width=w;cv.height=h;
+  const g=ctx.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,"#f7c948");g.addColorStop(.5,"#e59a1a");g.addColorStop(1,"#b96907");
+  ctx.globalCompositeOperation="source-over";ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle="rgba(255,255,255,.16)";for(let x=-h;x<w;x+=24)ctx.fillRect(x,0,8,h);
+  ctx.fillStyle="#2a1005";ctx.font="800 15px Jakarta,sans-serif";ctx.textAlign="center";ctx.fillText("🪙 SCRATCH GOLD FOIL TO REVEAL VIP",w/2,h/2+5);
+ }
+ function unlockVault(){
+  if(done)return;done=true;pad.classList.add("revealed");
+  if(cpy)cpy.hidden=false;if(btn)btn.textContent="✓ Pass Unlocked";
+  toast("👑 Unlocked CRAVEVIP20! ₹0 Delivery + 10% Extra Off");
+ }
+ function scratchAt(cx,cy){
+  if(done)return;const r=cv.getBoundingClientRect(),x=(cx-r.left)*(cv.width/r.width),y=(cy-r.top)*(cv.height/r.height);
+  ctx.globalCompositeOperation="destination-out";ctx.beginPath();ctx.arc(x,y,24,0,Math.PI*2);ctx.fill();
+  if(++strokes%10===0){
+   const d=ctx.getImageData(0,0,cv.width,cv.height).data;let clear=0;
+   for(let i=3;i<d.length;i+=32)if(d[i]<64)clear++;
+   if(clear/(d.length/32)>.38)unlockVault();
+  }
+ }
+ cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);scratchAt(e.clientX,e.clientY)};
+ cv.onpointermove=e=>{if(drawing)scratchAt(e.clientX,e.clientY)};
+ cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+ if(btn)btn.onclick=unlockVault;
+ if(cpy)cpy.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText("CRAVEVIP20").catch(()=>{});toast("Copied CRAVEVIP20 to clipboard!")};
+ paintFoil();
+})();
 
 /* ---------- GSAP reveals + intro ---------- */
 setMood(0);paintDishes();size();
@@ -4858,6 +5182,7 @@ if(window.gsap&&window.ScrollTrigger&&!reduce){gsap.registerPlugin(ScrollTrigger
  const once=el=>({trigger:el,start:"top 86%",once:true});
  $$(".rv").forEach(el=>gsap.from(el,{y:44,opacity:0,duration:.9,ease:"power3.out",scrollTrigger:once(el),clearProps:"all"}));
  [["#cats",".cat"],["#rgrid",".res"],[".sgrid",".sc"],[".dgrid",".dc"],[".featgrid",".feat-card"]].forEach(([p,c])=>gsap.from($$(c,$(p)),{y:80,opacity:0,rotationX:-38,transformPerspective:900,duration:1,stagger:.09,ease:"power3.out",scrollTrigger:once(p),clearProps:"opacity,transform"}));
+ ["#cinemaStage",".oracle-box","#vault"].forEach(s=>{if($(s))gsap.from($(s),{y:70,opacity:0,rotationX:-18,transformPerspective:1100,duration:.95,ease:"power3.out",scrollTrigger:once(s),clearProps:"opacity,transform"})});
  $$(".reveal").forEach(el=>gsap.from(el,{clipPath:"inset(100% 0 0 0 round 22px)",duration:1.1,ease:"power4.out",scrollTrigger:once(el),clearProps:"all"}));
  gsap.from(".southart img",{rotate:-35,scale:.7,ease:"none",scrollTrigger:{trigger:"#south",start:"top bottom",end:"center center",scrub:true}});
  addEventListener("load",()=>ScrollTrigger.refresh());
