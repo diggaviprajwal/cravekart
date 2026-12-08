@@ -37,6 +37,8 @@ section{scroll-margin-top:84px}
 .round:hover{background:var(--or);color:#fff;transform:translateY(-2px)}
 .iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none;transition:background .2s,color .2s}.iconbtn:hover{background:var(--peach);color:var(--or2)}
 
+/* top scroll progress bar */
+#scrollBar{position:fixed;top:0;left:0;right:0;height:3.5px;z-index:200;background:var(--grad);transform-origin:left;transform:scaleX(0);pointer-events:none;box-shadow:0 0 12px rgba(255,107,15,.65)}
 /* loader */
 #loader{position:fixed;inset:0;z-index:150;background:var(--cream);display:grid;place-content:center;justify-items:center;gap:12px;transition:opacity .5s,visibility .5s;animation:bail 0s 4s forwards}
 @keyframes bail{to{opacity:0;visibility:hidden}}
@@ -156,27 +158,38 @@ h1{font-size:clamp(40px,min(6.4vw,9.4svh),100px);text-wrap:nowrap;letter-spacing
 .add{width:40px;height:40px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;flex:none;transition:transform .3s var(--ease)}.add:hover{transform:scale(1.12)}.add[aria-pressed=true]{background:var(--ink)}
 .empty{flex:1;background:#fff;border-radius:var(--r);padding:44px 24px;text-align:center;box-shadow:var(--sh)}.empty h3{font-size:22px;margin-bottom:8px}.empty p{color:var(--grey);max-width:46ch;margin:0 auto 18px}
 
-/* restaurants — compact, balanced, aligned 4-card bento + live DB strip */
-.rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;perspective:1400px;align-items:stretch}
-.res{position:relative;border-radius:24px;overflow:hidden;min-height:278px;height:278px;color:#fff;transform-style:preserve-3d;box-shadow:var(--sh);isolation:isolate;text-align:left;transition:box-shadow .35s var(--ease),transform .35s var(--ease)}
+/* restaurants — showcase 3D bento grid + cuisine filters + live DB strip */
+.res-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.res-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.res-tabs button{padding:9px 16px;border-radius:99px;background:#fff;box-shadow:var(--sh);font-size:13px;font-weight:700;transition:transform .22s var(--ease),background .22s,color .22s}
+.res-tabs button:hover{transform:translateY(-2px);background:var(--peach);color:var(--or2)}
+.res-tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;perspective:1500px;align-items:stretch;transform-style:preserve-3d;will-change:transform}
+.res{position:relative;border-radius:24px;overflow:hidden;min-height:262px;height:262px;color:#fff;transform-style:preserve-3d;box-shadow:var(--sh);isolation:isolate;text-align:left;transition:box-shadow .35s var(--ease),transform .35s var(--ease)}
 .res:hover{box-shadow:var(--sh2)}
 .res .bg{max-width:none;position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;z-index:-2;transition:scale .7s var(--ease),translate .25s ease-out}
 .res:hover .bg{scale:1.08}
-.res::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,10,5,.08) 0%,rgba(28,12,4,.55) 48%,rgba(24,9,2,.94) 100%)}
-.res .glow{position:absolute;inset:0;background:radial-gradient(circle 220px at var(--mx,50%) var(--my,50%),#ffd89a66,transparent 72%);opacity:0;transition:opacity .3s;pointer-events:none}.res:hover .glow{opacity:1}
-.res .rtop{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:6px;transform:translateZ(26px);pointer-events:none}
-.rpill{background:rgba(255,255,255,.94);color:var(--ink);font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.res::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(18,8,3,.12) 0%,rgba(28,12,4,.58) 46%,rgba(20,7,2,.96) 100%)}
+.res .glow{position:absolute;inset:0;background:radial-gradient(circle 220px at var(--mx,50%) var(--my,50%),#ffd89a70,transparent 72%);opacity:0;transition:opacity .3s;pointer-events:none}.res:hover .glow{opacity:1}
+.res .rtop{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:6px;transform:translateZ(30px);pointer-events:none}
+.rpill{background:rgba(255,255,255,.94);color:var(--ink);font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;box-shadow:0 6px 14px rgba(0,0,0,.18);display:inline-flex;align-items:center;gap:5px}
 .rpill.star{background:#16a34a;color:#fff}
-.res .tx{position:absolute;left:18px;right:18px;bottom:16px;transform:translateZ(30px)}
+.rpill .rdot{width:6px;height:6px;border-radius:50%;background:#16a34a;animation:pulseDot 1.6s infinite}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+.res .tx{position:absolute;left:18px;right:18px;bottom:16px;transform:translateZ(34px)}
 .res h3{font-size:clamp(18px,1.5vw,21px);line-height:1.15;margin-bottom:4px}
 .res p{opacity:.9;font-size:12.5px;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.res .rfoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.res .rcost{font-size:11.5px;font-weight:700;color:#fed7aa}
 .res .go{display:inline-flex;gap:6px;align-items:center;background:#fff;color:var(--ink);border-radius:99px;padding:7px 14px;font-weight:800;font-size:12px;transition:transform .25s var(--ease)}
 .res:hover .go{transform:translateX(3px)}
 .res.r0{background:radial-gradient(circle at 50% 34%,#ffb21f 0,#e8580a 54%,#4f1c04 100%)}
 .res.r0 .bg{inset:10% 10% auto;width:80%;height:56%;object-fit:contain;filter:drop-shadow(0 18px 14px rgba(0,0,0,.45))}
-.res.r1 .bg,.res.r2 .bg,.res.r3 .bg{object-fit:cover}
-.res.r2,.res.r3{background:#241108}
-.live-rest-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 14px;flex-wrap:wrap}
+.res.r1 .bg,.res.r2 .bg,.res.r3 .bg,.res.r4 .bg,.res.r5 .bg{object-fit:cover}
+.res.r4{background:radial-gradient(circle at 50% 34%,#ff9b3d 0,#8a3006 70%,#2a1005 100%)}
+.res.r4 .bg{inset:10% 10% auto;width:80%;height:56%;object-fit:contain;filter:drop-shadow(0 18px 14px rgba(0,0,0,.45))}
+.res.r2,.res.r3,.res.r5{background:#241108}
+.live-rest-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 14px;flex-wrap:wrap}
 .live-rest-head strong{font-size:15px;display:flex;align-items:center;gap:8px}
 .live-rest-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;perspective:1200px}
 .live-rcard{display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--sh);transform-style:preserve-3d;transition:transform .35s var(--ease),box-shadow .35s;border:1px solid rgba(255,107,15,.12)}
@@ -189,6 +202,20 @@ h1{font-size:clamp(40px,min(6.4vw,9.4svh),100px);text-wrap:nowrap;letter-spacing
 .live-rcard .lsub{font-size:12px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live-rcard .lfoot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;font-size:12px;font-weight:700;color:var(--or2)}
 .live-dot-sm{width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.2);display:inline-block}
+/* interactive live order theatre preview */
+.theatre-shell{margin-top:26px;background:linear-gradient(135deg,#241108,#120905);color:#fff7ec;border-radius:30px;padding:28px clamp(20px,3vw,34px);box-shadow:var(--sh2);display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:center;transform-style:preserve-3d;will-change:transform;border:1px solid rgba(255,184,31,.22)}
+.theatre-stages{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.theatre-stages button{padding:8px 13px;border-radius:99px;background:rgba(255,255,255,.1);color:#fed7aa;font-size:12.5px;font-weight:700;border:1px solid rgba(255,255,255,.12);transition:.25s var(--ease)}
+.theatre-stages button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent;transform:translateY(-2px)}
+.theatre-map{background:radial-gradient(circle at 75% 25%,rgba(255,107,15,.22),transparent 58%),#1b0e08;border-radius:22px;padding:18px;border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden}
+.t-arc-wrap{position:relative;height:126px;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.t-pin{width:46px;height:46px;border-radius:16px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:22px;z-index:2;border:1px solid rgba(255,255,255,.18)}
+.t-track{position:absolute;left:56px;right:56px;top:50%;height:6px;margin-top:-3px;background:rgba(255,255,255,.15);border-radius:99px;overflow:visible}
+.t-fill{height:100%;background:var(--grad);border-radius:99px;transition:width .7s var(--ease);width:38%}
+.t-rider{position:absolute;top:50%;transform:translate(-50%,-58%);font-size:28px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6));transition:left .7s var(--ease);left:38%}
+.t-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.t-kpi{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;font-size:12px}
+.t-kpi b{display:block;font-size:14px;color:var(--go);margin-top:2px}
 
 .mini img.photo,.menu img.photo,.alist img.photo,dialog .row img.photo{object-fit:cover!important}
 .fc .im img.photo{object-fit:cover;border-radius:16px}
@@ -325,12 +352,13 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  .dock{flex-direction:column;gap:10px}.dock .actions{flex-wrap:nowrap;gap:8px}.dock .actions .btn{padding:0 16px;font-size:13px;min-height:46px}.r0 .bg{height:64%}
  #cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.minis{grid-template-columns:1fr 1fr}
  .rgrid,.live-rest-grid,.featgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
- #south,.tgrid{grid-template-columns:minmax(0,1fr)}.dgrid{grid-template-columns:1fr 1fr}.dc.big{grid-column:span 2;grid-row:auto}
+ #south,.tgrid,.theatre-shell{grid-template-columns:minmax(0,1fr)}.dgrid{grid-template-columns:1fr 1fr}.dc.big{grid-column:span 2;grid-row:auto}
  .fgrid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:580px){
  .rgrid,.live-rest-grid,.featgrid,.minis{grid-template-columns:1fr}
  .res{height:245px;min-height:245px}
+ .t-meta{grid-template-columns:1fr}
 }
 @media(max-width:360px){.brand b{display:none}}
 .mob-auth{display:none}
@@ -355,6 +383,7 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 </style>
 </head>
 <body>
+<div id="scrollBar" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <div id="loader" aria-hidden="true"><div class="lmark"><svg><use href="#logo"/></svg></div><b>Crave<i>Kart</i></b><span></span></div>
 
@@ -460,11 +489,22 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 </section>
 
 <section id="restaurants" class="wrap" aria-labelledby="resH">
- <div class="shead"><div><p class="kicker">Featured restaurants</p><h2 id="resH" class="rv">The city’s favourite tables</h2></div><a class="btn ghost" href="restaurants" data-live-href="/restaurants">Browse live kitchens <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+ <div class="shead" style="margin-bottom:20px"><div><p class="kicker">Featured restaurants</p><h2 id="resH" class="rv">The city’s favourite tables</h2></div><a class="btn ghost" href="restaurants" data-live-href="/restaurants">Browse live kitchens <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+ <div class="res-controls">
+  <div class="res-tabs" id="resFilterBar" role="group" aria-label="Filter featured restaurants">
+   <button type="button" data-rescat="" aria-pressed="true">✨ All Kitchens</button>
+   <button type="button" data-rescat="Biryani" aria-pressed="false">🍛 Biryani</button>
+   <button type="button" data-rescat="Indian Meals" aria-pressed="false">🥘 Indian Meals</button>
+   <button type="button" data-rescat="South Indian" aria-pressed="false">🥞 South Indian</button>
+   <button type="button" data-rescat="Burgers" aria-pressed="false">🍔 Burgers</button>
+   <button type="button" data-rescat="Desserts" aria-pressed="false">🍨 Desserts</button>
+  </div>
+  <button type="button" class="btn sm ghost" id="syncLiveGpsBtn" onclick="syncLandingGpsDistances()">📡 Sort Live by My GPS</button>
+ </div>
  <div class="rgrid" id="rgrid"></div>
  <div id="liveRestSection" hidden>
   <div class="live-rest-head">
-   <strong><span class="live-dot-sm"></span> Live Open Kitchens Near You</strong>
+   <strong><span class="live-dot-sm"></span> Live Open Kitchens Near You <span id="liveRestGpsTag" class="hint" style="font-weight:600"></span></strong>
    <a class="hint" href="restaurants" data-live-href="/restaurants" style="font-weight:800;color:var(--or2)">See all live restaurants →</a>
   </div>
   <div class="live-rest-grid" id="liveRestGrid"></div>
@@ -539,6 +579,42 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
   <article class="feat-card"><div class="ficon">🛵</div><h3>Live Rider Telemetry</h3><p>Watch your delivery partner move smoothly in real time with street routing and bearing updates.</p></article>
   <article class="feat-card"><div class="ficon">⚡</div><h3>30s Auto-Dispatch</h3><p>Smart nearest-rider cascade ensures hot orders leave kitchens fast without waiting.</p></article>
   <article class="feat-card"><div class="ficon">👑</div><h3>CraveOne ₹0 Fee VIP</h3><p>Zero delivery fee plus 10% extra VIP savings and instant UPI, Card, NetBanking, or COD.</p></article>
+ </div>
+ <div class="theatre-shell" id="liveTheatre">
+  <div>
+   <p class="kicker" style="color:var(--go)">Interactive Telemetry Preview</p>
+   <h3 style="font-size:clamp(24px,3vw,36px);margin-bottom:8px">Watch every step from <em>wok to gate.</em></h3>
+   <p id="theatreDesc" style="color:#f3d9c4;font-size:14.5px">Real-time WebSocket tracking pairs customer doorstep coordinates with the rider’s live mobile GPS.</p>
+   <div class="theatre-stages" id="theatreStages">
+    <button type="button" data-stage="0" aria-pressed="true">1. Kitchen Firing</button>
+    <button type="button" data-stage="1" aria-pressed="false">2. Picked Up</button>
+    <button type="button" data-stage="2" aria-pressed="false">3. On the Way</button>
+    <button type="button" data-stage="3" aria-pressed="false">4. At Doorstep</button>
+   </div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn sm" href="restaurants" data-live-href="/restaurants">Place a Live Order →</a>
+    <a class="btn sm line" href="login" data-live-href="/login">Rider / Kitchen Login</a>
+   </div>
+  </div>
+  <div class="theatre-map">
+   <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#fed7aa;font-weight:700">
+    <span id="theatreStatusPill">🟢 LIVE TELEMETRY · WSS</span>
+    <span id="theatreEtaBadge">⏱ ~16 mins left</span>
+   </div>
+   <div class="t-arc-wrap">
+    <div class="t-pin" title="Kitchen">🍳</div>
+    <div class="t-track">
+     <div class="t-fill" id="theatreFill"></div>
+     <div class="t-rider" id="theatreRider">🛵</div>
+    </div>
+    <div class="t-pin" title="Exact Customer Pin">🏠</div>
+   </div>
+   <div class="t-meta">
+    <div class="t-kpi">Rider Speed<b id="theatreSpeed">28 km/h</b></div>
+    <div class="t-kpi">Distance Left<b id="theatreDist">2.1 km</b></div>
+    <div class="t-kpi">Exact Pin<b id="theatreCoords">GPS Locked ✓</b></div>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -4333,10 +4409,12 @@ window.DATA={
   ["🎉","Group Party","Big plates made for sharing.",["Pizza","Chicken Biryani","Paneer Tikka","Chocolate Dessert"]]
  ],
  restaurants:[
-  {n:"Meghana Biryani",full:"Meghana Biryani / Meghana Foods",d:"Slow-dum basmati & boneless royal spice",img:"pot",c:"Biryani",rating:"4.8",eta:"22–26m",tag:"SIGNATURE"},
-  {n:"Nandana Palace",d:"Authentic Andhra carrier meals & fiery roasts",img:"meals",c:"Indian Meals",rating:"4.6",eta:"24–28m",tag:"POPULAR"},
-  {n:"Vishnu Park Hotel",d:"Pure Veg crispy tiffins, dosas & filter coffee",img:"idli",c:"South Indian",rating:"4.7",eta:"18–22m",tag:"PURE VEG"},
-  {n:"Polar Bear",d:"Signature sundaes, waffles & late-night scoops",img:"sundae-wide",c:"Desserts",rating:"4.7",eta:"16–20m",tag:"DESSERTS"}
+  {n:"Meghana Biryani",full:"Meghana Biryani / Meghana Foods",d:"Slow-dum basmati & boneless royal spice",img:"pot",c:"Biryani",rating:"4.8",eta:"22–26m",cost:"₹350 for two",tag:"SIGNATURE"},
+  {n:"Nandana Palace",d:"Authentic Andhra carrier meals & fiery roasts",img:"meals",c:"Indian Meals",rating:"4.6",eta:"24–28m",cost:"₹400 for two",tag:"POPULAR"},
+  {n:"Vishnu Park Hotel",d:"Pure Veg crispy tiffins, dosas & filter coffee",img:"idli",c:"South Indian",rating:"4.7",eta:"18–22m",cost:"₹220 for two",tag:"PURE VEG"},
+  {n:"Polar Bear",d:"Signature sundaes, waffles & late-night scoops",img:"sundae-wide",c:"Desserts",rating:"4.7",eta:"16–20m",cost:"₹280 for two",tag:"DESSERTS"},
+  {n:"Truffle Craft Kitchen",d:"Flame-grilled brioche burgers & artisan fries",img:"burger",c:"Burgers",rating:"4.7",eta:"20–24m",cost:"₹320 for two",tag:"EXPRESS"},
+  {n:"Momoz & Wok Express",d:"Bamboo-steamed dumplings & smoky chilli noodles",img:"paneer-tikka",c:"Street Food",rating:"4.6",eta:"18–21m",cost:"₹240 for two",tag:"LATE NIGHT"}
  ],
  promos:[
   ["Biryani nights","Open the lid on something slow-cooked.","Biryani","biryani","linear-gradient(105deg,#e44c00,#ff9a1a)","#fff"],
@@ -4399,7 +4477,15 @@ let list=store.get("ck_list",[]).filter(dish);
 function paintList(){const b=$("#badge");b.textContent=list.length;b.hidden=!list.length;
  $$(".add").forEach(a=>{const on=list.includes(a.dataset.add);a.setAttribute("aria-pressed",on);a.setAttribute("aria-label",(on?"Remove ":"Add ")+a.dataset.add+(on?" from":" to")+" craving list");a.innerHTML=`<svg class="ic"><use href="#i-${on?"check":"plus"}"/></svg>`})}
 function toggle(n){const i=list.indexOf(n);i<0?list.push(n):list.splice(i,1);store.set("ck_list",list);paintList();toast(i<0?n+" added to your craving list":n+" removed")}
-function showList(){modal("My craving list",list.length?list.map(n=>`<div class="row">${img(dish(n).img)}<span>${n}</span><button data-remove="${n}">Remove</button></div>`).join("")+`<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${esc(appUrl("/restaurants?q="+encodeURIComponent(list[0])))}">Order on CraveKart →</a><button class="btn ghost" data-close>Keep browsing</button></div>`:`<p>Nothing here yet. Tap + on any dish to save it.</p><button class="btn" data-goto="dishes">Browse dishes</button>`)}
+function showList(){
+ const subtotal=list.reduce((s,n)=>s+((dish(n)||{}).price||0),0);
+ const vipSave=Math.round(subtotal*0.1)+39;
+ modal("My craving list",list.length
+  ?list.map(n=>{const d=dish(n);return`<div class="row">${img(d.img)}<span>${n}${d.price?` <small style="display:inline;color:var(--grey);font-weight:600">· ₹${d.price}</small>`:""}</span><button data-remove="${n}">Remove</button></div>`}).join("")
+   +`<div style="margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--cream);font-size:13px;display:flex;justify-content:space-between;align-items:center"><span>Est. Total: <strong>₹${subtotal}</strong></span><strong style="color:#15803d">👑 Save ₹${vipSave} with CraveOne</strong></div>`
+   +`<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${esc(appUrl("/restaurants?q="+encodeURIComponent(list[0])))}">Order on CraveKart →</a><button class="btn ghost" data-close>Keep browsing</button></div>`
+  :`<p>Nothing here yet. Tap + on any dish to save it.</p><button class="btn" data-goto="dishes">Browse dishes</button>`);
+}
 $("#listBtn").onclick=showList;
 
 /* ---------- location ---------- */
@@ -4464,21 +4550,86 @@ setInterval(()=>{if(!paused&&!hold&&!document.hidden)slide(pi+1)},5000);slide(0)
 $("#cats").innerHTML=D.categories.map(c=>`<button class="cat" data-filter="${c[0]}"><span>${img(c[1],"",c[2]?"crop":"")}</span>${c[0]}</button>`).join("");
 
 /* ---------- restaurants ---------- */
-$("#rgrid").innerHTML=D.restaurants.map((r,i)=>`<button class="res r${i}" data-res="${i}"><img class="bg" src="${window.IMG[r.img]}" alt="" loading="lazy"><span class="glow"></span><span class="rtop"><span class="rpill">${r.tag||r.c} · ${r.eta||"25m"}</span><span class="rpill star">★ ${r.rating||"4.7"}</span></span><span class="tx" style="display:block"><h3>${r.n}</h3><p>${r.d}</p><span class="go">Order Now <svg class="ic"><use href="#i-arrow"/></svg></span></span></button>`).join("");
-function showRes(i){const r=D.restaurants[i];modal(r.full||r.n,`<img src="${window.IMG[r.img]}" alt="" style="width:100%;height:190px;object-fit:cover;border-radius:18px;margin-bottom:14px"><p>${r.d}.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${esc(appUrl("/restaurants?q="+encodeURIComponent(r.c)))}">Order ${esc(r.c)} Live →</a><button class="btn ghost" data-filterclose="${r.c}">Preview ${r.c}</button></div>`)}
-fetch(appUrl("/api/map?action=nearby")).then(r=>r.json()).then(d=>{
- if(!d||!d.ok||!Array.isArray(d.restaurants)||!d.restaurants.length)return;
- const top=d.restaurants.filter(x=>x.open!==false).slice(0,4);
- if(!top.length)return;
+let activeResCat="";
+function renderFeaturedRestaurants(){
+ const list=D.restaurants.map((r,idx)=>({...r,idx})).filter(r=>!activeResCat||r.c===activeResCat);
+ $("#rgrid").innerHTML=list.map(r=>`<button class="res r${r.idx}" data-res="${r.idx}"><img class="bg" src="${window.IMG[r.img]}" alt="" loading="lazy"><span class="glow"></span><span class="rtop"><span class="rpill"><i class="rdot"></i>${r.tag||r.c} · ${r.eta||"25m"}</span><span class="rpill star">★ ${r.rating||"4.7"}</span></span><span class="tx" style="display:block"><h3>${r.n}</h3><p>${r.d}</p><span class="rfoot"><span class="rcost">${r.cost||"₹300 for two"}</span><span class="go">Order <svg class="ic"><use href="#i-arrow"/></svg></span></span></span></button>`).join("");
+ bind3dTilt("#rgrid .res");
+ if(window.gsap&&!reduce)gsap.from("#rgrid .res",{y:30,opacity:0,rotationX:-18,transformPerspective:900,duration:.55,stagger:.06,ease:"power3.out",clearProps:"all"});
+}
+renderFeaturedRestaurants();
+$("#resFilterBar").onclick=e=>{
+ const b=e.target.closest("[data-rescat]");if(!b)return;
+ activeResCat=b.dataset.rescat||"";
+ $$("#resFilterBar button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ renderFeaturedRestaurants();
+};
+function showRes(i){const r=D.restaurants[i];modal(r.full||r.n,`<img src="${window.IMG[r.img]}" alt="" style="width:100%;height:190px;object-fit:cover;border-radius:18px;margin-bottom:14px"><p>${r.d} · <strong>${r.rating} ★</strong> · ${r.eta} · ${r.cost||""}.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${esc(appUrl("/restaurants?q="+encodeURIComponent(r.c)))}">Order ${esc(r.c)} Live →</a><button class="btn ghost" data-filterclose="${r.c}">Preview ${r.c}</button></div>`)}
+
+let liveRestaurantsCache=[];
+function renderLiveRestaurants(userLat,userLng){
+ if(!liveRestaurantsCache.length)return;
+ const haversine=(a1,o1,a2,o2)=>{const R=6371,dL=(a2-a1)*Math.PI/180,dO=(o2-o1)*Math.PI/180,x=Math.sin(dL/2)**2+Math.cos(a1*Math.PI/180)*Math.cos(a2*Math.PI/180)*Math.sin(dO/2)**2;return Math.round(R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*10)/10};
+ const list=liveRestaurantsCache.filter(x=>x.open!==false).map(r=>{
+  if(userLat!=null&&r.lat!=null){
+   const km=haversine(userLat,userLng,r.lat,r.lng);
+   return{...r,distanceKm:km,etaMins:Math.max(12,Math.round(km*3.5)+12)};
+  }
+  return r;
+ }).sort((a,b)=>a.distanceKm-b.distanceKm).slice(0,4);
  const grid=$("#liveRestGrid"),sec=$("#liveRestSection");
- if(!grid||!sec)return;
- grid.innerHTML=top.map(r=>{
+ if(!grid||!sec||!list.length)return;
+ grid.innerHTML=list.map(r=>{
   const imgUrl=r.imageUrl&&r.imageUrl.trim()?(r.imageUrl.startsWith("http")||r.imageUrl.startsWith("/")?r.imageUrl:appUrl("/"+r.imageUrl)):window.IMG["meals"];
   return`<a class="live-rcard" href="${esc(appUrl("/restaurant?id="+r.id))}"><div class="lim"><img src="${esc(imgUrl)}" alt="${esc(r.name)}" loading="lazy" onerror="this.src=window.IMG['meals']"><span class="rpill star" style="position:absolute;top:10px;right:10px">★ ${esc(r.rating)}</span></div><div class="lbody"><div class="ltitle">${esc(r.name)}</div><div class="lsub">${esc(r.cuisine||"Multi-cuisine")} · ${esc(r.city||"")}</div><div class="lfoot"><span>⏱ ${esc(r.etaMins)} mins · ${esc(r.distanceKm)} km</span><span>Menu →</span></div></div></a>`;
  }).join("");
  sec.hidden=false;
  bind3dTilt("#liveRestGrid .live-rcard");
+}
+window.syncLandingGpsDistances=()=>{
+ const btn=$("#syncLiveGpsBtn"),tag=$("#liveRestGpsTag");
+ if(!navigator.geolocation){toast("Location GPS not supported here");return}
+ if(btn)btn.textContent="🛰️ Locating GPS...";
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const lat=pos.coords.latitude,lng=pos.coords.longitude;
+  if(btn)btn.textContent="📍 Sorted by Live GPS ✓";
+  if(tag)tag.textContent="· Sorted from your exact phone GPS ("+lat.toFixed(4)+", "+lng.toFixed(4)+")";
+  renderLiveRestaurants(lat,lng);
+  toast("Sorted kitchens from your exact live GPS!");
+ },()=>{if(btn)btn.textContent="📡 Sort Live by My GPS";toast("Enable location permission to sort by live GPS")},{enableHighAccuracy:true,timeout:10000});
+};
+fetch(appUrl("/api/map?action=nearby")).then(r=>r.json()).then(d=>{
+ if(!d||!d.ok||!Array.isArray(d.restaurants)||!d.restaurants.length)return;
+ liveRestaurantsCache=d.restaurants;
+ renderLiveRestaurants(null,null);
 }).catch(()=>{});
+
+/* ---------- interactive live order theatre preview ---------- */
+const THEATRE_STEPS=[
+ {pct:18,eta:"⏱ ~22 mins left",spd:"0 km/h",dist:"3.8 km",pill:"🍳 KITCHEN FIRING · WSS",desc:"Order confirmed! The kitchen is sealing your hot meal while auto-dispatch assigns the nearest rider."},
+ {pct:44,eta:"⏱ ~14 mins left",spd:"24 km/h",dist:"2.6 km",pill:"🛵 PICKED UP · LIVE GPS",desc:"Rider picked up your order! Live mobile GPS telemetry starts streaming speed and bearing every 2 seconds."},
+ {pct:76,eta:"⏱ ~5 mins left",spd:"31 km/h",dist:"0.9 km",pill:"📡 EN ROUTE · LIVE MAP",desc:"Watch the rider icon glide smoothly along your street toward the exact doorstep pin you selected at checkout."},
+ {pct:98,eta:"🎉 Arrived!",spd:"Nearby",dist:"< 50 m",pill:"🏠 AT YOUR GATE · OTP",desc:"Rider is right outside your exact GPS pin! Share your 4-digit Delivery OTP and enjoy fresh hot food."}
+];
+let theatreStage=0,theatreTimer=null;
+function setTheatreStage(i,fromUser){
+ theatreStage=i%THEATRE_STEPS.length;
+ const s=THEATRE_STEPS[theatreStage];
+ $$("#theatreStages button").forEach((b,j)=>b.setAttribute("aria-pressed",j===theatreStage));
+ if($("#theatreFill"))$("#theatreFill").style.width=s.pct+"%";
+ if($("#theatreRider"))$("#theatreRider").style.left=s.pct+"%";
+ if($("#theatreEtaBadge"))$("#theatreEtaBadge").textContent=s.eta;
+ if($("#theatreSpeed"))$("#theatreSpeed").textContent=s.spd;
+ if($("#theatreDist"))$("#theatreDist").textContent=s.dist;
+ if($("#theatreStatusPill"))$("#theatreStatusPill").textContent=s.pill;
+ if($("#theatreDesc"))$("#theatreDesc").textContent=s.desc;
+ if(fromUser&&theatreTimer){clearInterval(theatreTimer);theatreTimer=null}
+}
+if($("#theatreStages")){
+ $("#theatreStages").onclick=e=>{const b=e.target.closest("[data-stage]");if(b)setTheatreStage(+b.dataset.stage,true)};
+ setTheatreStage(0,false);
+ theatreTimer=setInterval(()=>{if(!document.hidden&&near($("#liveTheatre")))setTheatreStage(theatreStage+1,false)},3200);
+}
 
 /* ---------- search + voice ---------- */
 const q=$("#q"),res=$("#results");
@@ -4635,10 +4786,17 @@ const toggleLid=()=>setLid(lidK<.5);
 lidBtn.onclick=toggleLid;potwrap.onclick=toggleLid;
 
 function frame(){ticking=false;const y=scrollY,flat=document.documentElement.classList.contains("flat");
+ const maxScroll=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+ if($("#scrollBar"))$("#scrollBar").style.transform=`scaleX(${clamp(y/maxScroll)})`;
  nav.classList.toggle("solid",y>30);$("#top").classList.toggle("show",y>innerHeight*1.5);
  if(!reduce){
   if(near(hero)){sy=clamp(y/hero.offsetHeight);heroLayers();spice&&spice.scroll(sy)}
   if(near(rail))cover();
+  if(near($("#promos"))){const pr=$("#promos").getBoundingClientRect(),c=((pr.top+pr.height/2)/innerHeight-.5);$(".promoview",$("#promos")).style.transform=`perspective(1400px) rotateX(${c*-6}deg) scale(${1-Math.abs(c)*.03})`}
+  if(near($("#restaurants"))){const rr=$("#rgrid").getBoundingClientRect(),c=clamp((rr.top+rr.height/2)/innerHeight-.5,-.6,.6);$("#rgrid").style.transform=`perspective(1500px) rotateX(${c*-5.5}deg)`}
+  if(near($("#cats"))){$$("#cats .cat").forEach((el,i)=>{const cr=$("#cats").getBoundingClientRect(),p=clamp((innerHeight-cr.top)/(innerHeight+cr.height));el.style.transform=`translate3d(0,${Math.sin(p*Math.PI*2+i*.5)*6}px,0)`})}
+  if(!drag&&!raf&&near($("#table"))){const tr=$("#table").getBoundingClientRect(),p=clamp((innerHeight-tr.top)/(innerHeight+tr.height));tb.style.transform=`rotateX(${14+(p-.5)*14}deg) rotateY(${(p-.5)*10}deg)`}
+  if(near($("#liveTheatre"))){const lr=$("#liveTheatre").getBoundingClientRect(),c=((lr.top+lr.height/2)/innerHeight-.5);$("#liveTheatre").style.transform=`perspective(1500px) rotateX(${c*-5}deg) rotateY(${px*4}deg)`}
   if(near($("#end"))){const r=$("#end").getBoundingClientRect(),k=clamp((innerHeight-r.top)/innerHeight);$("#endH").style.transform=`perspective(900px) rotateX(${(1-k)*42+py*-6}deg) rotateY(${px*8}deg)`}
   if(near(sig)){const p=prog(sig);$("#sigImg").style.transform=`perspective(1100px) rotateX(${46*(1-clamp(p*1.7))}deg) rotate(${p*190}deg) scale(${.82+Math.sin(p*Math.PI)*.22})`;$$("#steps li").forEach((li,i)=>li.classList.toggle("on",i===Math.min(2,Math.floor(p*3))))}
   if(near(app)){if(innerWidth>700){const p=prog(app);phone.style.transform=`rotateY(${-28+p*52}deg) rotateX(${9-p*9}deg) rotateZ(${-3+p*6}deg)`;showScr(Math.min(shots.length-1,Math.floor(p*shots.length)))}
