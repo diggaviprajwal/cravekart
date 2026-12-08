@@ -20,7 +20,7 @@ public class DeliveryDAOImpl implements DeliveryDAO {
     private static final String ASSIGNMENT_SELECT_SQL =
             "SELECT da.*, u.full_name AS partner_name, u.phone AS partner_phone, dp.rating AS partner_rating, dp.vehicle_type, dp.vehicle_number, "
             + "r.name AS restaurant_name, r.address AS restaurant_address, r.latitude AS rest_lat, r.longitude AS rest_lng, "
-            + "cu.full_name AS customer_name, a.lat AS cust_lat, a.lng AS cust_lng, "
+            + "cu.full_name AS customer_name, COALESCE(o.delivery_lat, a.lat) AS cust_lat, COALESCE(o.delivery_lng, a.lng) AS cust_lng, "
             + "CONCAT(a.street_address, ', ', a.city, ' - ', a.postal_code) AS delivery_address, o.grand_total, o.delivery_otp "
             + "FROM delivery_assignments da "
             + "JOIN delivery_partners dp ON da.partner_id = dp.partner_id "
@@ -170,7 +170,7 @@ public class DeliveryDAOImpl implements DeliveryDAO {
     public List<DeliveryAssignment> getAssignmentsByPartnerId(int partnerId) throws SQLException {
         String sql = "SELECT da.*, u.full_name AS partner_name, u.phone AS partner_phone, dp.rating AS partner_rating, dp.vehicle_type, dp.vehicle_number, "
                 + "r.name AS restaurant_name, r.address AS restaurant_address, r.latitude AS rest_lat, r.longitude AS rest_lng, "
-                + "cu.full_name AS customer_name, a.lat AS cust_lat, a.lng AS cust_lng, "
+                + "cu.full_name AS customer_name, COALESCE(o.delivery_lat, a.lat) AS cust_lat, COALESCE(o.delivery_lng, a.lng) AS cust_lng, "
                 + "CONCAT(a.street_address, ', ', a.city, ' - ', a.postal_code) AS delivery_address, o.grand_total, o.delivery_otp "
                 + "FROM delivery_assignments da "
                 + "JOIN delivery_partners dp ON da.partner_id = dp.partner_id "

@@ -73,7 +73,13 @@
                 </div>
                 <div style="font-size:0.88rem;margin-bottom:12px">
                     <div><strong>Pickup:</strong> <%= ValidationUtil.escapeHtml(String.valueOf(off.get("restaurantName"))) %> (<%= ValidationUtil.escapeHtml(String.valueOf(off.get("restaurantAddress"))) %>)</div>
-                    <div><strong>Drop:</strong> <%= ValidationUtil.escapeHtml(String.valueOf(off.get("deliveryAddress"))) %></div>
+                    <div style="margin-top:4px"><strong>Drop:</strong> <%= ValidationUtil.escapeHtml(String.valueOf(off.get("deliveryAddress"))) %></div>
+                    <% if (off.get("custLat") != null && off.get("custLng") != null) { %>
+                    <div style="margin-top:4px;font-size:0.78rem;color:var(--brand);font-weight:700">
+                        📍 Exact Customer Pin: <%= String.format(java.util.Locale.US, "%.5f, %.5f", ((Number) off.get("custLat")).doubleValue(), ((Number) off.get("custLng")).doubleValue()) %>
+                        · <a href="https://www.google.com/maps/search/?api=1&query=<%= off.get("custLat") %>,<%= off.get("custLng") %>" target="_blank" rel="noopener" style="text-decoration:underline">Preview Pin ↗</a>
+                    </div>
+                    <% } %>
                 </div>
                 <div style="display:flex;gap:10px">
                     <form action="<%= ctx %>/delivery" method="post" style="margin:0">
@@ -98,10 +104,43 @@
             <h3>No deliveries assigned yet</h3>
             <p class="muted">Stay <strong>AVAILABLE</strong> to receive incoming 30-second auto-dispatch offers.</p>
         </div>
-    <% } else { %>
+    <% } else {
+        DeliveryAssignment primaryActive = null;
+        for (DeliveryAssignment cand : assignments) {
+            if (!"DELIVERED".equals(cand.getDeliveryStatus()) && !"CANCELLED".equals(cand.getDeliveryStatus())) {
+                primaryActive = cand;
+                break;
+            }
+        }
+    %>
+        <% if (primaryActive != null && primaryActive.getCustLat() != null && primaryActive.getCustLng() != null) {
+            String primaryGmapsUrl = "https://www.google.com/maps/dir/?api=1&destination=" + primaryActive.getCustLat() + "," + primaryActive.getCustLng() + "&travelmode=driving";
+        %>
+        <div class="card" style="margin-bottom:20px;overflow:hidden">
+            <div style="padding:12px 18px;background:#0F172A;color:#FFF;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                <div>
+                    <strong id="riderNavTitle" style="font-size:0.98rem">🧭 Live Customer Navigation · Order #<%= primaryActive.getOrderId() %></strong>
+                    <div id="riderNavSubtitle" style="font-size:0.78rem;color:rgba(255,255,255,0.78)">
+                        Drop-off: <%= ValidationUtil.escapeHtml(primaryActive.getCustomerName()) %> (<%= String.format(java.util.Locale.US, "%.5f, %.5f", primaryActive.getCustLat(), primaryActive.getCustLng()) %>)
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <span id="riderNavRouteStats" style="background:var(--brand);color:#FFF;padding:4px 11px;border-radius:999px;font-weight:800;font-size:0.78rem">Locating your GPS...</span>
+                    <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#FFF" onclick="focusRiderNavOrder()">🎯 Fit Route</button>
+                    <a id="riderPrimaryGmapsBtn" href="<%= primaryGmapsUrl %>" target="_blank" rel="noopener" class="btn btn-sm" style="background:#22C55E;color:#052E16;font-weight:800">🧭 Open Google Maps ↗</a>
+                </div>
+            </div>
+            <div id="riderLiveNavMap" style="height:310px;width:100%;z-index:1"></div>
+        </div>
+        <% } %>
         <div class="grid-2">
             <% for (DeliveryAssignment da : assignments) {
-                String navUrl = (da.getRestLat() != null && da.getCustLat() != null)
+                boolean hasCustCoords = da.getCustLat() != null && da.getCustLng() != null;
+                boolean isDoneOrder = "DELIVERED".equals(da.getDeliveryStatus()) || "CANCELLED".equals(da.getDeliveryStatus());
+                String gmapsUrl = hasCustCoords
+                        ? ("https://www.google.com/maps/dir/?api=1&destination=" + da.getCustLat() + "," + da.getCustLng() + "&travelmode=driving")
+                        : ("https://www.google.com/maps/search/?api=1&query=" + java.net.URLEncoder.encode(da.getDeliveryAddress(), "UTF-8"));
+                String navUrl = (da.getRestLat() != null && hasCustCoords)
                         ? ("https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=" + da.getRestLat() + "," + da.getRestLng() + ";" + da.getCustLat() + "," + da.getCustLng())
                         : ("https://www.openstreetmap.org/search?query=" + java.net.URLEncoder.encode(da.getDeliveryAddress(), "UTF-8"));
             %>
@@ -113,9 +152,33 @@
                 <div style="background:var(--canvas);padding:12px;border-radius:12px;border:1px solid var(--border);margin-bottom:14px;font-size:0.88rem">
                     <div><strong>Pickup:</strong> <%= ValidationUtil.escapeHtml(da.getRestaurantName()) %> (<%= ValidationUtil.escapeHtml(da.getRestaurantAddress()) %>)</div>
                     <div style="margin-top:6px"><strong>Drop-off:</strong> <%= ValidationUtil.escapeHtml(da.getCustomerName()) %> — <%= ValidationUtil.escapeHtml(da.getDeliveryAddress()) %></div>
-                    <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap">
-                        <a href="<%= navUrl %>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">🧭 Turn-by-Turn Navigation ↗</a>
-                        <a href="<%= ctx %>/track?orderId=<%= da.getOrderId() %>" class="btn btn-outline btn-sm">🗺 Live Map</a>
+                    <% if (hasCustCoords) { %>
+                    <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:0.78rem">
+                        <span style="color:var(--brand);font-weight:700">📍 Customer Pin: <%= String.format(java.util.Locale.US, "%.5f, %.5f", da.getCustLat(), da.getCustLng()) %></span>
+                        <% if (!isDoneOrder) { %>
+                        <span class="js-rider-drop-dist muted"
+                              data-order-id="<%= da.getOrderId() %>"
+                              data-status="<%= ValidationUtil.escapeHtml(da.getDeliveryStatus()) %>"
+                              data-rest-lat="<%= da.getRestLat() != null ? da.getRestLat() : "" %>"
+                              data-rest-lng="<%= da.getRestLng() != null ? da.getRestLng() : "" %>"
+                              data-cust-lat="<%= da.getCustLat() %>"
+                              data-cust-lng="<%= da.getCustLng() %>">Calculating distance...</span>
+                        <% } %>
+                    </div>
+                    <% } %>
+                    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+                        <a href="<%= gmapsUrl %>" target="_blank" rel="noopener" class="btn btn-primary btn-sm">🧭 Google Maps to Customer ↗</a>
+                        <a href="<%= navUrl %>" target="_blank" rel="noopener" class="btn btn-outline btn-sm js-osm-nav-link"
+                           data-cust-lat="<%= hasCustCoords ? da.getCustLat() : "" %>"
+                           data-cust-lng="<%= hasCustCoords ? da.getCustLng() : "" %>"
+                           data-rest-lat="<%= da.getRestLat() != null ? da.getRestLat() : "" %>"
+                           data-rest-lng="<%= da.getRestLng() != null ? da.getRestLng() : "" %>"
+                           data-status="<%= ValidationUtil.escapeHtml(da.getDeliveryStatus()) %>">🗺 OSM Route ↗</a>
+                        <% if (!isDoneOrder && hasCustCoords) { %>
+                        <button type="button" class="btn btn-outline btn-sm"
+                                onclick="selectRiderNavTarget(<%= da.getOrderId() %>, '<%= ValidationUtil.escapeHtml(da.getCustomerName()).replace("'", "\\'") %>', '<%= ValidationUtil.escapeHtml(da.getDeliveryAddress()).replace("'", "\\'") %>', '<%= ValidationUtil.escapeHtml(da.getDeliveryStatus()) %>', <%= da.getRestLat() != null ? da.getRestLat() : da.getCustLat() %>, <%= da.getRestLng() != null ? da.getRestLng() : da.getCustLng() %>, <%= da.getCustLat() %>, <%= da.getCustLng() %>)">📍 Focus Hub Map</button>
+                        <% } %>
+                        <a href="<%= ctx %>/track?orderId=<%= da.getOrderId() %>" class="btn btn-outline btn-sm">Customer View</a>
                     </div>
                 </div>
 
@@ -190,6 +253,37 @@ var activeGpsOrderId = null;
 var activeGpsBtn = null;
 var gpsQueue = JSON.parse(localStorage.getItem('ckPartnerGpsQueue') || '[]');
 var isPartnerAvailable = <%= (partner != null && "AVAILABLE".equalsIgnoreCase(String.valueOf(partner.getAvailabilityStatus()))) ? "true" : "false" %>;
+var riderNavMap = null;
+var riderNavSelfMarker = null;
+var riderNavRestMarker = null;
+var riderNavCustMarker = null;
+var riderNavRouteLine = null;
+var riderNavPreviewLine = null;
+var lastRiderNavRouteAt = 0;
+var lastRiderPos = (<%= (partner != null && partner.getCurrentLat() != null && partner.getCurrentLng() != null)
+        ? ("{ lat: " + partner.getCurrentLat() + ", lng: " + partner.getCurrentLng() + " }")
+        : "null" %>);
+<%
+    DeliveryAssignment jsPrimary = null;
+    if (assignments != null) {
+        for (DeliveryAssignment cand : assignments) {
+            if (!"DELIVERED".equals(cand.getDeliveryStatus()) && !"CANCELLED".equals(cand.getDeliveryStatus())) {
+                jsPrimary = cand;
+                break;
+            }
+        }
+    }
+%>
+var riderNavTarget = <% if (jsPrimary != null && jsPrimary.getCustLat() != null && jsPrimary.getCustLng() != null) { %>{
+    orderId: <%= jsPrimary.getOrderId() %>,
+    customerName: "<%= ValidationUtil.escapeHtml(jsPrimary.getCustomerName()).replace("\"", "\\\"") %>",
+    deliveryAddress: "<%= ValidationUtil.escapeHtml(jsPrimary.getDeliveryAddress()).replace("\"", "\\\"") %>",
+    status: "<%= ValidationUtil.escapeHtml(jsPrimary.getDeliveryStatus()) %>",
+    restLat: <%= jsPrimary.getRestLat() != null ? jsPrimary.getRestLat() : jsPrimary.getCustLat() %>,
+    restLng: <%= jsPrimary.getRestLng() != null ? jsPrimary.getRestLng() : jsPrimary.getCustLng() %>,
+    custLat: <%= jsPrimary.getCustLat() %>,
+    custLng: <%= jsPrimary.getCustLng() %>
+}<% } else { %>null<% } %>;
 
 function sendGpsPayloadHttp(payload) {
     var body = new URLSearchParams();
@@ -362,6 +456,7 @@ function startPartnerPwaGps(orderId, btn) {
             queueGpsPing(payload);
             if (statusEl) statusEl.textContent = '📴 Offline — queued ' + gpsQueue.length + ' GPS points for auto-flush.';
         }
+        updateRiderNavigationMap(payload.lat, payload.lng, false);
         if (btn) { btn.textContent = '📡 Live GPS On ✓'; btn.className = 'btn btn-success btn-sm'; }
     }, function (err) {
         if (statusEl) {
@@ -373,7 +468,144 @@ function startPartnerPwaGps(orderId, btn) {
     }, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
 }
 
+function initRiderNavigationMap() {
+    var el = document.getElementById('riderLiveNavMap');
+    if (!el || !window.MapService || !window.L || !riderNavTarget) return;
+    var startLat = lastRiderPos ? lastRiderPos.lat : riderNavTarget.restLat;
+    var startLng = lastRiderPos ? lastRiderPos.lng : riderNavTarget.restLng;
+    riderNavMap = window.MapService.createMap('riderLiveNavMap', riderNavTarget.custLat, riderNavTarget.custLng, 14);
+    if (!riderNavMap) return;
+
+    riderNavRestMarker = L.marker([riderNavTarget.restLat, riderNavTarget.restLng], {
+        icon: L.divIcon({ html: '<div style="font-size:24px">🍳</div>', className: '', iconSize: [26, 26] })
+    }).addTo(riderNavMap).bindPopup('Pickup Kitchen');
+
+    riderNavCustMarker = L.marker([riderNavTarget.custLat, riderNavTarget.custLng], {
+        icon: L.divIcon({ html: '<div style="font-size:26px;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.4))">🏠</div>', className: '', iconSize: [28, 28] })
+    }).addTo(riderNavMap).bindPopup('<strong>' + riderNavTarget.customerName + '</strong><br>' + riderNavTarget.deliveryAddress);
+
+    riderNavSelfMarker = L.marker([startLat, startLng], {
+        icon: L.divIcon({ html: '<div style="font-size:26px;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.4))">🛵</div>', className: '', iconSize: [28, 28] }),
+        zIndexOffset: 600
+    }).addTo(riderNavMap).bindPopup('Your Live Location (Rider)');
+
+    riderNavPreviewLine = L.polyline([[riderNavTarget.restLat, riderNavTarget.restLng], [riderNavTarget.custLat, riderNavTarget.custLng]], {
+        color: '#94A3B8', weight: 3, dashArray: '6 6', opacity: 0.75
+    }).addTo(riderNavMap);
+
+    riderNavRouteLine = L.polyline([[startLat, startLng], [riderNavTarget.custLat, riderNavTarget.custLng]], {
+        color: '#16A34A', weight: 5, opacity: 0.9
+    }).addTo(riderNavMap);
+
+    focusRiderNavOrder();
+    updateRiderNavigationMap(startLat, startLng, true);
+}
+
+function focusRiderNavOrder() {
+    if (!riderNavMap || !riderNavTarget || !window.L) return;
+    var pts = [
+        [riderNavTarget.custLat, riderNavTarget.custLng],
+        [riderNavTarget.restLat, riderNavTarget.restLng]
+    ];
+    if (lastRiderPos) pts.push([lastRiderPos.lat, lastRiderPos.lng]);
+    riderNavMap.fitBounds(L.latLngBounds(pts), { padding: [36, 36] });
+}
+
+function selectRiderNavTarget(orderId, customerName, deliveryAddress, status, restLat, restLng, custLat, custLng) {
+    riderNavTarget = {
+        orderId: orderId,
+        customerName: customerName,
+        deliveryAddress: deliveryAddress,
+        status: status,
+        restLat: Number(restLat),
+        restLng: Number(restLng),
+        custLat: Number(custLat),
+        custLng: Number(custLng)
+    };
+    var titleEl = document.getElementById('riderNavTitle');
+    var subEl = document.getElementById('riderNavSubtitle');
+    var gBtn = document.getElementById('riderPrimaryGmapsBtn');
+    if (titleEl) titleEl.textContent = '🧭 Live Customer Navigation · Order #' + orderId;
+    if (subEl) subEl.textContent = 'Drop-off: ' + customerName + ' (' + Number(custLat).toFixed(5) + ', ' + Number(custLng).toFixed(5) + ')';
+    if (gBtn) gBtn.href = 'https://www.google.com/maps/dir/?api=1&destination=' + custLat + ',' + custLng + '&travelmode=driving';
+    if (riderNavRestMarker) riderNavRestMarker.setLatLng([riderNavTarget.restLat, riderNavTarget.restLng]);
+    if (riderNavCustMarker) {
+        riderNavCustMarker.setLatLng([riderNavTarget.custLat, riderNavTarget.custLng]);
+        riderNavCustMarker.bindPopup('<strong>' + customerName + '</strong><br>' + deliveryAddress);
+    }
+    if (riderNavPreviewLine) {
+        riderNavPreviewLine.setLatLngs([[riderNavTarget.restLat, riderNavTarget.restLng], [riderNavTarget.custLat, riderNavTarget.custLng]]);
+    }
+    var curLat = lastRiderPos ? lastRiderPos.lat : riderNavTarget.restLat;
+    var curLng = lastRiderPos ? lastRiderPos.lng : riderNavTarget.restLng;
+    focusRiderNavOrder();
+    updateRiderNavigationMap(curLat, curLng, true);
+    var mapEl = document.getElementById('riderLiveNavMap');
+    if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function updateRiderNavigationMap(riderLat, riderLng, forceReroute) {
+    var rLat = Number(riderLat), rLng = Number(riderLng);
+    if (!Number.isFinite(rLat) || !Number.isFinite(rLng)) return;
+    lastRiderPos = { lat: rLat, lng: rLng };
+
+    // Update live distance badges & dynamic OSM nav links on all active order cards
+    document.querySelectorAll('.js-rider-drop-dist').forEach(function (el) {
+        var cLat = Number(el.getAttribute('data-cust-lat'));
+        var cLng = Number(el.getAttribute('data-cust-lng'));
+        var st = el.getAttribute('data-status') || '';
+        var restLat = Number(el.getAttribute('data-rest-lat'));
+        var restLng = Number(el.getAttribute('data-rest-lng'));
+        var toKitchen = (st === 'ASSIGNED' || st === 'ARRIVED_RESTAURANT') && Number.isFinite(restLat);
+        var tgtLat = toKitchen ? restLat : cLat;
+        var tgtLng = toKitchen ? restLng : cLng;
+        if (window.MapService && Number.isFinite(tgtLat) && Number.isFinite(tgtLng)) {
+            var kmToCust = window.MapService.haversineKm(rLat, rLng, cLat, cLng);
+            var kmToTgt = window.MapService.haversineKm(rLat, rLng, tgtLat, tgtLng);
+            el.textContent = toKitchen
+                ? (kmToTgt + ' km to kitchen · ' + kmToCust + ' km to customer')
+                : ('🛣 ' + kmToCust + ' km to customer pin');
+        }
+    });
+
+    document.querySelectorAll('.js-osm-nav-link').forEach(function (a) {
+        var cLat = Number(a.getAttribute('data-cust-lat'));
+        var cLng = Number(a.getAttribute('data-cust-lng'));
+        if (Number.isFinite(cLat) && Number.isFinite(cLng)) {
+            a.href = 'https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=' + rLat.toFixed(6) + ',' + rLng.toFixed(6) + ';' + cLat + ',' + cLng;
+        }
+    });
+
+    if (!riderNavMap || !riderNavTarget || !window.MapService) return;
+    if (riderNavSelfMarker) riderNavSelfMarker.setLatLng([rLat, rLng]);
+
+    var toPickup = (riderNavTarget.status === 'ASSIGNED' || riderNavTarget.status === 'ARRIVED_RESTAURANT');
+    var targetLat = toPickup ? riderNavTarget.restLat : riderNavTarget.custLat;
+    var targetLng = toPickup ? riderNavTarget.restLng : riderNavTarget.custLng;
+    var directKm = window.MapService.haversineKm(rLat, rLng, riderNavTarget.custLat, riderNavTarget.custLng);
+    var statsEl = document.getElementById('riderNavRouteStats');
+
+    if (forceReroute || (Date.now() - lastRiderNavRouteAt > 8000)) {
+        lastRiderNavRouteAt = Date.now();
+        window.MapService.fetchRoute('<%= ctx %>', rLat, rLng, targetLat, targetLng, 0, 50)
+            .then(function (d) {
+                if (!d || !d.ok) return;
+                if (riderNavRouteLine && Array.isArray(d.geometry) && d.geometry.length > 1) {
+                    riderNavRouteLine.setLatLngs(d.geometry);
+                }
+                if (statsEl) {
+                    statsEl.textContent = (toPickup ? 'To Kitchen: ' : 'To Customer: ') + d.distanceKm + ' km (~' + d.etaMins + ' mins)';
+                }
+            }).catch(function () {
+                if (statsEl) statsEl.textContent = directKm + ' km to customer pin';
+            });
+    } else if (statsEl && statsEl.textContent === 'Locating your GPS...') {
+        statsEl.textContent = directKm + ' km to customer pin';
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+    initRiderNavigationMap();
     connectDispatchFeed('<%= ctx %>');
     connectPartnerTelemetryWs();
     window.addEventListener('online', flushQueuedGpsPings);

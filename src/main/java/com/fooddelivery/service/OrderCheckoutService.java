@@ -98,6 +98,12 @@ public class OrderCheckoutService {
 
     public int placeOrder(int userId, int addressId, String paymentMethod, String specialInstructions,
                           String couponCode, boolean craveOne, BigDecimal tipAmount, java.sql.Timestamp scheduledFor) throws SQLException {
+        return placeOrder(userId, addressId, paymentMethod, specialInstructions, couponCode, craveOne, tipAmount, scheduledFor, null, null);
+    }
+
+    public int placeOrder(int userId, int addressId, String paymentMethod, String specialInstructions,
+                          String couponCode, boolean craveOne, BigDecimal tipAmount, java.sql.Timestamp scheduledFor,
+                          Double overrideLat, Double overrideLng) throws SQLException {
         List<CartItem> cartItems = cartDAO.getCartItemsByUserId(userId);
         if (cartItems.isEmpty()) {
             throw new IllegalStateException("Your cart is empty.");
@@ -115,7 +121,13 @@ public class OrderCheckoutService {
         }
 
         double[] addrCoords;
-        if (address.getLat() != null && address.getLng() != null) {
+        boolean hasValidOverride = overrideLat != null && overrideLng != null
+                && !Double.isNaN(overrideLat) && !Double.isNaN(overrideLng)
+                && Math.abs(overrideLat) <= 90.0 && Math.abs(overrideLng) <= 180.0
+                && (Math.abs(overrideLat) > 0.0001 || Math.abs(overrideLng) > 0.0001);
+        if (hasValidOverride) {
+            addrCoords = new double[]{overrideLat, overrideLng};
+        } else if (address.getLat() != null && address.getLng() != null) {
             addrCoords = new double[]{address.getLat(), address.getLng()};
         } else {
             addrCoords = com.fooddelivery.util.LocationUtil.resolveCityFallbackCoords(

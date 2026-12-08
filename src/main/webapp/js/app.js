@@ -171,7 +171,11 @@
         var body = new URLSearchParams({ ajax: '1', city: city, area: area, lat: lat, lng: lng });
         fetch(ctx + '/location', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-Token': window.CRAVEKART_CSRF || ''
+            },
             body: body.toString()
         }).then(function (r) { return r.json(); })
           .then(function (d) { if (d.ok) window.location.reload(); });

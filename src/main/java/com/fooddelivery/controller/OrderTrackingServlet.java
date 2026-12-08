@@ -97,7 +97,8 @@ public class OrderTrackingServlet extends HttpServlet {
                     ? order.getDeliveryLng()
                     : ((custAddr != null && custAddr.getLng() != null) ? custAddr.getLng() : (restCoords[1] + 0.015));
 
-            if (Math.abs(custLat - restCoords[0]) < 0.0015 && Math.abs(custLng - restCoords[1]) < 0.0015) {
+            if (order.getDeliveryLat() == null && (custAddr == null || custAddr.getLat() == null)
+                    && Math.abs(custLat - restCoords[0]) < 0.0015 && Math.abs(custLng - restCoords[1]) < 0.0015) {
                 custLat += 0.012;
                 custLng += 0.014;
             }

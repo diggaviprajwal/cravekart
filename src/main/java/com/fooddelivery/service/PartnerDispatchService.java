@@ -179,7 +179,8 @@ public final class PartnerDispatchService {
         String sql = "SELECT o_off.offer_id, o_off.order_id, o_off.expires_at, "
                 + "TIMESTAMPDIFF(SECOND, NOW(), o_off.expires_at) AS seconds_left, "
                 + "r.name AS restaurant_name, r.address AS restaurant_address, r.latitude AS rest_lat, r.longitude AS rest_lng, "
-                + "o.grand_total, CONCAT(a.street_address, ', ', a.city) AS delivery_address "
+                + "o.grand_total, CONCAT(a.street_address, ', ', a.city) AS delivery_address, "
+                + "COALESCE(o.delivery_lat, a.lat) AS cust_lat, COALESCE(o.delivery_lng, a.lng) AS cust_lng "
                 + "FROM partner_dispatch_offers o_off "
                 + "JOIN orders o ON o_off.order_id = o.order_id "
                 + "JOIN restaurants r ON o.restaurant_id = r.restaurant_id "
@@ -200,6 +201,10 @@ public final class PartnerDispatchService {
                     m.put("restaurantAddress", rs.getString("restaurant_address"));
                     m.put("deliveryAddress", rs.getString("delivery_address"));
                     m.put("grandTotal", rs.getBigDecimal("grand_total"));
+                    if (rs.getObject("rest_lat") != null) m.put("restLat", rs.getDouble("rest_lat"));
+                    if (rs.getObject("rest_lng") != null) m.put("restLng", rs.getDouble("rest_lng"));
+                    if (rs.getObject("cust_lat") != null) m.put("custLat", rs.getDouble("cust_lat"));
+                    if (rs.getObject("cust_lng") != null) m.put("custLng", rs.getDouble("cust_lng"));
                     list.add(m);
                 }
             }

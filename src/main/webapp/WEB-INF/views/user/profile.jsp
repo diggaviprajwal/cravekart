@@ -80,7 +80,10 @@ function revealScratchReward(el) {
     </div>
 
     <div class="card card-pad">
-        <h3 style="margin-bottom:12px">Add New Delivery Address</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+            <h3 style="margin:0">Add New Delivery Address</h3>
+            <button type="button" class="btn btn-primary btn-sm" onclick="detectProfileGps()">📡 Use Current Location (GPS)</button>
+        </div>
         <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px">
             <div id="profileAddrMap" style="height:185px;width:100%"></div>
             <div style="padding:7px 12px;background:var(--canvas);font-size:0.78rem;display:flex;justify-content:space-between;align-items:center">
@@ -202,9 +205,39 @@ function revealScratchReward(el) {
 </div>
 
 <script>
+var profPinPicker = null;
+function detectProfileGps() {
+    var lbl = document.getElementById('profPinLabel');
+    if (!navigator.geolocation) {
+        showToast('Geolocation is not supported on this device.', 'error');
+        return;
+    }
+    if (lbl) lbl.textContent = 'Locating GPS...';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+        var lat = Number(pos.coords.latitude).toFixed(6);
+        var lng = Number(pos.coords.longitude).toFixed(6);
+        document.getElementById('profLatInput').value = lat;
+        document.getElementById('profLngInput').value = lng;
+        if (lbl) lbl.textContent = lat + ', ' + lng;
+        if (profPinPicker) profPinPicker.setPoint(lat, lng);
+        if (window.MapService) {
+            window.MapService.reverseGeocode('<%= ctx %>', lat, lng).then(function (info) {
+                if (info.line1) document.getElementById('profStreetInput').value = info.line1;
+                if (info.area) document.getElementById('profLandmarkInput').value = info.area;
+                if (info.city) document.getElementById('profCityInput').value = info.city;
+                if (info.state) document.getElementById('profStateInput').value = info.state;
+                if (info.pincode) document.getElementById('profPostalInput').value = info.pincode;
+            });
+        }
+        showToast('Pinned your current GPS location!', 'success');
+    }, function () {
+        if (lbl) lbl.textContent = 'GPS permission denied';
+        showToast('Please enable device Location permission.', 'error');
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
+}
 document.addEventListener('DOMContentLoaded', function () {
     if (!window.MapService || !document.getElementById('profileAddrMap')) return;
-    window.MapService.initPinPicker('profileAddrMap', {
+    profPinPicker = window.MapService.initPinPicker('profileAddrMap', {
         lat: 12.9166,
         lng: 77.6101,
         zoom: 14,

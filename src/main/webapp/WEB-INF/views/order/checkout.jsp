@@ -18,6 +18,10 @@
     double restLat = (request.getAttribute("restLat") instanceof Double) ? (Double) request.getAttribute("restLat") : 12.9166;
     double restLng = (request.getAttribute("restLng") instanceof Double) ? (Double) request.getAttribute("restLng") : 77.6101;
     double deliveryRadiusKm = (request.getAttribute("deliveryRadiusKm") instanceof Double) ? (Double) request.getAttribute("deliveryRadiusKm") : 8.5;
+    Double sessionLat = (request.getAttribute("sessionLat") instanceof Double) ? (Double) request.getAttribute("sessionLat") : null;
+    Double sessionLng = (request.getAttribute("sessionLng") instanceof Double) ? (Double) request.getAttribute("sessionLng") : null;
+    String activeArea = session.getAttribute("activeArea") != null ? String.valueOf(session.getAttribute("activeArea")) : "";
+    String activeCity = session.getAttribute("activeCity") != null ? String.valueOf(session.getAttribute("activeCity")) : "Bengaluru";
     int prepMins = (rest != null && rest.getDeliveryTimeMins() > 0) ? Math.max(12, rest.getDeliveryTimeMins() - 6) : 16;
     if (platformFee == null) platformFee = BigDecimal.ZERO;
     if (discountAmount == null) discountAmount = BigDecimal.ZERO;
@@ -39,34 +43,96 @@
     <div style="display:flex;flex-direction:column;gap:20px">
         <% if (addresses == null || addresses.isEmpty()) { %>
             <div class="card card-pad">
-                <h3 style="margin-bottom:10px">Add a Delivery Address First</h3>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+                    <h3 style="margin:0">Add Your Delivery Location</h3>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="detectEmptyCheckoutGps()">📡 Use My Current Location (GPS)</button>
+                </div>
+                <div id="emptyCheckoutGpsStatus" class="muted" style="font-size:0.8rem;margin-bottom:10px">Tap above for exact live GPS or drag the map pin to your doorstep.</div>
                 <form action="<%= ctx %>/profile" method="post">
                     <input type="hidden" name="action" value="addAddress">
                     <input type="hidden" name="redirectTo" value="checkout">
-                    <input type="hidden" name="lat" id="emptyCheckoutLat" value="12.9166">
-                    <input type="hidden" name="lng" id="emptyCheckoutLng" value="77.6101">
-                    <div id="emptyCheckoutMap" style="height:175px;border-radius:12px;border:1px solid var(--border);margin-bottom:12px"></div>
+                    <input type="hidden" name="lat" id="emptyCheckoutLat" value="<%= sessionLat != null ? sessionLat : restLat %>">
+                    <input type="hidden" name="lng" id="emptyCheckoutLng" value="<%= sessionLng != null ? sessionLng : restLng %>">
+                    <div id="emptyCheckoutMap" style="height:190px;border-radius:12px;border:1px solid var(--border);margin-bottom:12px"></div>
                     <div class="grid-2" style="gap:10px">
-                        <div class="form-group"><label class="form-label">Label</label><select name="label" class="select"><option value="Home">Home</option><option value="Work">Work</option><option value="Other">Other</option></select></div>
+                        <div class="form-group"><label class="form-label">Label</label><select name="label" class="select"><option value="Home">Home</option><option value="Current Location">Current Location</option><option value="Work">Work</option><option value="Other">Other</option></select></div>
                         <div class="form-group"><label class="form-label">Postal Code</label><input type="text" name="postalCode" id="emptyCheckoutPin" class="input" placeholder="560076" required></div>
                     </div>
-                    <div class="form-group"><label class="form-label">Street / Flat</label><input type="text" name="streetAddress" id="emptyCheckoutLine1" class="input" placeholder="Flat 304, Sai Residency" required></div>
+                    <div class="form-group"><label class="form-label">Street / Flat / Building</label><input type="text" name="streetAddress" id="emptyCheckoutLine1" class="input" placeholder="Flat 304, Sai Residency" required></div>
+                    <div class="form-group"><label class="form-label">Landmark (optional)</label><input type="text" name="landmark" id="emptyCheckoutLandmark" class="input" placeholder="Near main gate / Metro"></div>
                     <div class="grid-2" style="gap:10px">
-                        <div class="form-group"><label class="form-label">City</label><input type="text" name="city" id="emptyCheckoutCity" class="input" value="Bengaluru" required></div>
+                        <div class="form-group"><label class="form-label">City</label><input type="text" name="city" id="emptyCheckoutCity" class="input" value="<%= ValidationUtil.escapeHtml(activeCity) %>" required></div>
                         <div class="form-group"><label class="form-label">State</label><input type="text" name="state" id="emptyCheckoutState" class="input" value="Karnataka" required></div>
                     </div>
                     <input type="hidden" name="isDefault" value="true">
-                    <button type="submit" class="btn btn-dark">Save &amp; Use This Address</button>
+                    <button type="submit" class="btn btn-dark">Save &amp; Use This Exact Location →</button>
                 </form>
             </div>
         <% } else { %>
-            <form action="<%= ctx %>/orders" method="post" id="checkoutForm" style="display:flex;flex-direction:column;gap:20px" onsubmit="var b=document.getElementById('placeOrderBtn');if(b){b.classList.add('is-loading');b.textContent='Placing Order...';}">
+            <form action="<%= ctx %>/orders" method="post" id="checkoutForm" style="display:flex;flex-direction:column;gap:20px" onsubmit="return handleCheckoutSubmit();">
+                <input type="hidden" name="deliveryLat" id="checkoutDeliveryLat" value="">
+                <input type="hidden" name="deliveryLng" id="checkoutDeliveryLng" value="">
                 <div class="card card-pad">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px">
                         <h3>1. Select Delivery Address</h3>
-                        <a href="<%= ctx %>/profile" class="btn btn-outline btn-sm">+ Manage Addresses</a>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="detectCheckoutCurrentGps()">📡 Use Current Location (GPS)</button>
+                            <a href="<%= ctx %>/profile" class="btn btn-outline btn-sm">+ Manage Addresses</a>
+                        </div>
                     </div>
                     <div style="display:flex;flex-direction:column;gap:10px">
+                        <!-- Real-Time Current GPS Location Option -->
+                        <label id="liveGpsCard" style="display:flex;flex-direction:column;gap:10px;padding:14px;border:1.5px solid var(--brand);background:var(--brand-soft);border-radius:14px;cursor:pointer">
+                            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                                <div style="display:flex;align-items:flex-start;gap:10px">
+                                    <input type="radio" name="addressId" id="liveGpsRadio" class="js-checkout-addr" value="LIVE_GPS"
+                                           data-lat="<%= sessionLat != null ? sessionLat : "" %>"
+                                           data-lng="<%= sessionLng != null ? sessionLng : "" %>"
+                                           style="margin-top:4px" onchange="onCheckoutAddressChange(true)">
+                                    <div>
+                                        <strong>📍 Deliver to My Current Live Location</strong>
+                                        <div id="liveGpsStatusText" class="muted" style="font-size:0.82rem;margin-top:2px">
+                                            <%= sessionLat != null && sessionLng != null
+                                                ? ("Ready: " + ValidationUtil.escapeHtml(activeArea) + " (" + String.format(java.util.Locale.US, "%.5f, %.5f", sessionLat, sessionLng) + ") — tap Detect GPS to refresh exact doorstep pin")
+                                                : "Tap to capture your phone's exact real-time GPS pin so the rider comes straight to you." %>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span id="liveGpsAccBadge" class="status-chip status-CONFIRMED" style="white-space:nowrap">
+                                    <%= sessionLat != null ? "📍 Pin Ready" : "🛰️ Live GPS" %>
+                                </span>
+                            </div>
+                            <div id="liveGpsFields" style="display:none;background:#FFF;border:1px solid var(--border);border-radius:12px;padding:12px;gap:10px;flex-direction:column" onclick="event.stopPropagation()">
+                                <div class="grid-2" style="gap:8px">
+                                    <div>
+                                        <label class="form-label" style="font-size:0.76rem">Flat / House / Street *</label>
+                                        <input type="text" name="liveStreetAddress" id="liveStreetAddress" class="input" placeholder="e.g. Flat 204 or Main Street" value="<%= ValidationUtil.escapeHtml(activeArea) %>">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" style="font-size:0.76rem">Landmark / Gate</label>
+                                        <input type="text" name="liveLandmark" id="liveLandmark" class="input" placeholder="Near main gate / Floor">
+                                    </div>
+                                </div>
+                                <div class="grid-3" style="gap:8px">
+                                    <div>
+                                        <label class="form-label" style="font-size:0.76rem">City</label>
+                                        <input type="text" name="liveCity" id="liveCity" class="input" value="<%= ValidationUtil.escapeHtml(activeCity) %>">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" style="font-size:0.76rem">State</label>
+                                        <input type="text" name="liveState" id="liveState" class="input" value="Karnataka">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" style="font-size:0.76rem">Pincode</label>
+                                        <input type="text" name="livePostalCode" id="livePostalCode" class="input" placeholder="560001">
+                                    </div>
+                                </div>
+                                <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;font-weight:600;margin:0">
+                                    <input type="checkbox" name="saveLiveAddress" value="true" checked> Also set as my default delivery address
+                                </label>
+                            </div>
+                        </label>
+
                         <% for (Address a : addresses) {
                             double aLat = a.getLat() != null ? a.getLat() : restLat;
                             double aLng = a.getLng() != null ? a.getLng() : restLng;
@@ -74,25 +140,32 @@
                             <label style="display:flex;align-items:flex-start;gap:12px;padding:14px;border:1.5px solid var(--border);border-radius:14px;cursor:pointer">
                                 <input type="radio" name="addressId" class="js-checkout-addr" value="<%= a.getAddressId() %>"
                                        data-lat="<%= aLat %>" data-lng="<%= aLng %>"
-                                       <%= a.isDefaultAddress() ? "checked" : "" %> required style="margin-top:4px" onchange="refreshCheckoutRoute()">
+                                       <%= a.isDefaultAddress() ? "checked" : "" %> required style="margin-top:4px" onchange="onCheckoutAddressChange(false)">
                                 <div>
                                     <strong><%= ValidationUtil.escapeHtml(a.getLabel()) %></strong>
                                     <% if (a.isDefaultAddress()) { %><span class="status-chip status-DELIVERED" style="margin-left:6px">Default</span><% } %>
                                     <div class="muted"><%= ValidationUtil.escapeHtml(a.getFormattedAddress()) %></div>
+                                    <% if (a.getLat() != null && a.getLng() != null) { %>
+                                        <div class="muted" style="font-size:0.74rem;margin-top:2px">📍 Pin: <%= String.format(java.util.Locale.US, "%.5f, %.5f", a.getLat(), a.getLng()) %></div>
+                                    <% } %>
                                 </div>
                             </label>
                         <% } %>
                     </div>
                     <!-- Live Route Mini-Map & Serviceability Indicator -->
                     <div style="margin-top:14px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--canvas)">
-                        <div id="checkoutMiniMap" style="height:210px;width:100%"></div>
+                        <div style="padding:7px 14px;background:var(--canvas-soft);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:0.78rem">
+                            <span id="checkoutPinHint" class="muted">📍 Drag the 🏠 pin or tap the map to adjust your exact doorstep — rider navigates right to this pin.</span>
+                            <span id="checkoutExactPinBadge" style="font-weight:700;color:var(--brand)"></span>
+                        </div>
+                        <div id="checkoutMiniMap" style="height:220px;width:100%"></div>
                         <div id="checkoutRouteStatus" style="padding:10px 14px;background:var(--surface);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.84rem">
                             <span class="muted">Calculating route &amp; serviceability...</span>
                             <span id="checkoutEtaChip" class="status-chip status-CONFIRMED">-- mins</span>
                         </div>
                     </div>
                     <div id="outOfZoneBanner" class="alert alert-error" style="display:none;margin-top:12px">
-                        ⚠ Selected address is outside this kitchen's delivery radius (<%= deliveryRadiusKm %> km). Please choose a closer address to place your order.
+                        ⚠ Selected address is outside this kitchen's delivery radius (<%= deliveryRadiusKm %> km). Please choose a closer address or move pin closer to place your order.
                     </div>
                 </div>
 
@@ -204,7 +277,11 @@ var checkoutCfg = {
     radiusKm: <%= deliveryRadiusKm %>,
     prepMins: <%= prepMins %>
 };
-var chkMap = null, chkCustMarker = null, chkLine = null;
+var chkMap = null, chkCustMarker = null, chkLine = null, emptyChkPicker = null;
+var checkoutCfgCoords = {
+    lat: <%= sessionLat != null ? sessionLat : "null" %>,
+    lng: <%= sessionLng != null ? sessionLng : "null" %>
+};
 
 function selectDeliveryTip(amount, btn) {
     var input = document.getElementById('tipAmountInput');
@@ -235,14 +312,185 @@ function appendDeliveryPref(note) {
     box.value = cur ? (cur + ', ' + note) : note;
 }
 
-function refreshCheckoutRoute() {
-    var sel = document.querySelector('.js-checkout-addr:checked') || document.querySelector('.js-checkout-addr');
-    if (!sel || !window.MapService || !window.L) return;
-    if (!sel.checked) sel.checked = true;
-    var cLat = Number(sel.getAttribute('data-lat')) || checkoutCfg.restLat;
-    var cLng = Number(sel.getAttribute('data-lng')) || checkoutCfg.restLng;
+function setCheckoutExactPin(lat, lng, isManualAdjustment) {
+    var nLat = Number(lat), nLng = Number(lng);
+    if (!Number.isFinite(nLat) || !Number.isFinite(nLng)) return;
+    var latIn = document.getElementById('checkoutDeliveryLat');
+    var lngIn = document.getElementById('checkoutDeliveryLng');
+    if (latIn) latIn.value = nLat.toFixed(6);
+    if (lngIn) lngIn.value = nLng.toFixed(6);
+    var badge = document.getElementById('checkoutExactPinBadge');
+    if (badge) badge.textContent = nLat.toFixed(5) + ', ' + nLng.toFixed(5);
+    var liveRadio = document.getElementById('liveGpsRadio');
+    if (liveRadio && liveRadio.checked) {
+        liveRadio.setAttribute('data-lat', nLat.toFixed(6));
+        liveRadio.setAttribute('data-lng', nLng.toFixed(6));
+    }
+    if (isManualAdjustment) {
+        var hint = document.getElementById('checkoutPinHint');
+        if (hint) hint.textContent = '✅ Doorstep pin updated! Your rider will follow this exact pin.';
+        if (liveRadio && liveRadio.checked && window.MapService) {
+            fillLiveGpsAddressFields(nLat, nLng);
+        }
+    }
+    refreshCheckoutRouteWithCoords(nLat, nLng);
+}
 
-    if (!chkMap && document.getElementById('checkoutMiniMap')) {
+function fillLiveGpsAddressFields(lat, lng) {
+    if (!window.MapService) return;
+    window.MapService.reverseGeocode(checkoutCfg.ctx, lat, lng).then(function (info) {
+        if (!info) return;
+        var st = document.getElementById('liveStreetAddress');
+        var lm = document.getElementById('liveLandmark');
+        var ct = document.getElementById('liveCity');
+        var s = document.getElementById('liveState');
+        var pc = document.getElementById('livePostalCode');
+        if (st && info.line1) st.value = info.line1;
+        if (lm && info.area) lm.value = info.area;
+        if (ct && info.city) ct.value = info.city;
+        if (s && info.state) s.value = info.state;
+        if (pc && info.pincode) pc.value = info.pincode;
+        var statusEl = document.getElementById('liveGpsStatusText');
+        if (statusEl) {
+            statusEl.textContent = '📍 ' + (info.line1 || info.area || 'Live GPS Pin') + (info.city ? (', ' + info.city) : '')
+                + ' (' + Number(lat).toFixed(5) + ', ' + Number(lng).toFixed(5) + ')';
+        }
+    }).catch(function () {});
+}
+
+function toggleLiveGpsFieldsVisibility() {
+    var liveRadio = document.getElementById('liveGpsRadio');
+    var fields = document.getElementById('liveGpsFields');
+    if (fields && liveRadio) {
+        fields.style.display = liveRadio.checked ? 'flex' : 'none';
+    }
+}
+
+function onCheckoutAddressChange(fromLiveRadio) {
+    toggleLiveGpsFieldsVisibility();
+    var liveRadio = document.getElementById('liveGpsRadio');
+    if (fromLiveRadio && liveRadio && liveRadio.checked) {
+        var lat = Number(liveRadio.getAttribute('data-lat'));
+        var lng = Number(liveRadio.getAttribute('data-lng'));
+        if (Number.isFinite(lat) && Number.isFinite(lng) && (Math.abs(lat) > 0.001 || Math.abs(lng) > 0.001)) {
+            setCheckoutExactPin(lat, lng, false);
+            fillLiveGpsAddressFields(lat, lng);
+        } else {
+            detectCheckoutCurrentGps();
+        }
+        return;
+    }
+    refreshCheckoutRoute();
+}
+
+function detectCheckoutCurrentGps() {
+    var liveRadio = document.getElementById('liveGpsRadio');
+    if (liveRadio) {
+        liveRadio.checked = true;
+        toggleLiveGpsFieldsVisibility();
+    }
+    var statusEl = document.getElementById('liveGpsStatusText');
+    var accBadge = document.getElementById('liveGpsAccBadge');
+    if (!navigator.geolocation) {
+        if (statusEl) statusEl.textContent = '❌ Geolocation is not supported in this browser.';
+        return;
+    }
+    if (statusEl) statusEl.textContent = '🛰️ Getting exact GPS location from your device...';
+    if (accBadge) accBadge.textContent = 'Locating...';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+        var lat = pos.coords.latitude;
+        var lng = pos.coords.longitude;
+        var acc = Math.round(pos.coords.accuracy || 0);
+        if (liveRadio) {
+            liveRadio.setAttribute('data-lat', lat.toFixed(6));
+            liveRadio.setAttribute('data-lng', lng.toFixed(6));
+        }
+        if (accBadge) {
+            accBadge.textContent = '✓ ±' + acc + 'm GPS';
+            accBadge.className = 'status-chip status-DELIVERED';
+        }
+        if (statusEl) statusEl.textContent = '📍 Pinned exact GPS (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ' · ±' + acc + 'm) — resolving address...';
+        setCheckoutExactPin(lat, lng, false);
+        fillLiveGpsAddressFields(lat, lng);
+    }, function (err) {
+        if (accBadge) {
+            accBadge.textContent = '⚠ GPS Off';
+            accBadge.className = 'status-chip status-CANCELLED';
+        }
+        if (statusEl) {
+            statusEl.textContent = err.code === 1
+                ? '❌ Location permission denied. Enable Location in browser settings or drag the map pin below.'
+                : '❌ Could not acquire GPS signal. Drag the 🏠 map pin below to your exact spot.';
+        }
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
+}
+
+function detectEmptyCheckoutGps() {
+    var statusEl = document.getElementById('emptyCheckoutGpsStatus');
+    if (!navigator.geolocation) {
+        if (statusEl) statusEl.textContent = '❌ Geolocation not supported on this device.';
+        return;
+    }
+    if (statusEl) statusEl.textContent = '🛰️ Acquiring your current GPS coordinates...';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+        var lat = Number(pos.coords.latitude).toFixed(6);
+        var lng = Number(pos.coords.longitude).toFixed(6);
+        var acc = Math.round(pos.coords.accuracy || 0);
+        document.getElementById('emptyCheckoutLat').value = lat;
+        document.getElementById('emptyCheckoutLng').value = lng;
+        if (emptyChkPicker) emptyChkPicker.setPoint(lat, lng);
+        if (statusEl) statusEl.textContent = '📍 GPS locked (' + lat + ', ' + lng + ' · ±' + acc + 'm) — auto-filling address...';
+        if (window.MapService) {
+            window.MapService.reverseGeocode(checkoutCfg.ctx, lat, lng).then(function (info) {
+                if (info.line1) document.getElementById('emptyCheckoutLine1').value = info.line1;
+                if (info.area && document.getElementById('emptyCheckoutLandmark')) document.getElementById('emptyCheckoutLandmark').value = info.area;
+                if (info.city) document.getElementById('emptyCheckoutCity').value = info.city;
+                if (info.state) document.getElementById('emptyCheckoutState').value = info.state;
+                if (info.pincode) document.getElementById('emptyCheckoutPin').value = info.pincode;
+            });
+        }
+    }, function () {
+        if (statusEl) statusEl.textContent = '❌ Permission denied or GPS unavailable — drag the map pin manually.';
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
+}
+
+function handleCheckoutSubmit() {
+    var liveRadio = document.getElementById('liveGpsRadio');
+    var latVal = Number((document.getElementById('checkoutDeliveryLat') || {}).value);
+    var lngVal = Number((document.getElementById('checkoutDeliveryLng') || {}).value);
+    if (liveRadio && liveRadio.checked && (!Number.isFinite(latVal) || !Number.isFinite(lngVal) || (Math.abs(latVal) < 0.001 && Math.abs(lngVal) < 0.001))) {
+        showToast('Please allow GPS or tap the map to pin your exact delivery location first.', 'error');
+        detectCheckoutCurrentGps();
+        return false;
+    }
+    var b = document.getElementById('placeOrderBtn');
+    if (b) {
+        b.classList.add('is-loading');
+        b.textContent = 'Placing Order...';
+    }
+    return true;
+}
+
+function refreshCheckoutRoute() {
+    toggleLiveGpsFieldsVisibility();
+    var sel = document.querySelector('.js-checkout-addr:checked') || document.querySelector('.js-checkout-addr[value]:not([value="LIVE_GPS"])') || document.querySelector('.js-checkout-addr');
+    if (!sel) return;
+    if (!sel.checked) sel.checked = true;
+    var cLat = Number(sel.getAttribute('data-lat')) || checkoutCfgCoords.lat || checkoutCfg.restLat;
+    var cLng = Number(sel.getAttribute('data-lng')) || checkoutCfgCoords.lng || checkoutCfg.restLng;
+    var latIn = document.getElementById('checkoutDeliveryLat');
+    var lngIn = document.getElementById('checkoutDeliveryLng');
+    if (latIn) latIn.value = Number(cLat).toFixed(6);
+    if (lngIn) lngIn.value = Number(cLng).toFixed(6);
+    var badge = document.getElementById('checkoutExactPinBadge');
+    if (badge) badge.textContent = Number(cLat).toFixed(5) + ', ' + Number(cLng).toFixed(5);
+    refreshCheckoutRouteWithCoords(cLat, cLng);
+}
+
+function refreshCheckoutRouteWithCoords(cLat, cLng) {
+    if (!window.MapService || !window.L || !document.getElementById('checkoutMiniMap')) return;
+
+    if (!chkMap) {
         chkMap = window.MapService.createMap('checkoutMiniMap', checkoutCfg.restLat, checkoutCfg.restLng, 13);
         L.circle([checkoutCfg.restLat, checkoutCfg.restLng], {
             radius: checkoutCfg.radiusKm * 1000,
@@ -252,8 +500,17 @@ function refreshCheckoutRoute() {
             icon: L.divIcon({ html: '<div style="font-size:22px">🍳</div>', className: '', iconSize: [24, 24] })
         }).addTo(chkMap).bindPopup('Restaurant Kitchen');
         chkCustMarker = L.marker([cLat, cLng], {
-            icon: L.divIcon({ html: '<div style="font-size:22px">🏠</div>', className: '', iconSize: [24, 24] })
-        }).addTo(chkMap).bindPopup('Delivery Address');
+            draggable: true,
+            icon: L.divIcon({ html: '<div style="font-size:24px;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.35))">🏠</div>', className: '', iconSize: [26, 26], iconAnchor: [13, 24] })
+        }).addTo(chkMap).bindPopup('Exact Delivery Pin (Drag to refine)');
+        chkCustMarker.on('dragend', function () {
+            var p = chkCustMarker.getLatLng();
+            setCheckoutExactPin(p.lat, p.lng, true);
+        });
+        chkMap.on('click', function (e) {
+            chkCustMarker.setLatLng(e.latlng);
+            setCheckoutExactPin(e.latlng.lat, e.latlng.lng, true);
+        });
         chkLine = L.polyline([[checkoutCfg.restLat, checkoutCfg.restLng], [cLat, cLng]], { color: '#FF5200', weight: 4 }).addTo(chkMap);
     }
 
@@ -285,13 +542,16 @@ function refreshCheckoutRoute() {
 
 document.addEventListener('DOMContentLoaded', function () {
     if (document.getElementById('emptyCheckoutMap') && window.MapService) {
-        window.MapService.initPinPicker('emptyCheckoutMap', {
-            lat: checkoutCfg.restLat, lng: checkoutCfg.restLng, zoom: 14,
+        var initLat = Number(document.getElementById('emptyCheckoutLat').value) || checkoutCfg.restLat;
+        var initLng = Number(document.getElementById('emptyCheckoutLng').value) || checkoutCfg.restLng;
+        emptyChkPicker = window.MapService.initPinPicker('emptyCheckoutMap', {
+            lat: initLat, lng: initLng, zoom: 14,
             onChange: function (lat, lng) {
                 document.getElementById('emptyCheckoutLat').value = lat;
                 document.getElementById('emptyCheckoutLng').value = lng;
                 window.MapService.reverseGeocode(checkoutCfg.ctx, lat, lng).then(function (info) {
                     if (info.line1) document.getElementById('emptyCheckoutLine1').value = info.line1;
+                    if (info.area && document.getElementById('emptyCheckoutLandmark')) document.getElementById('emptyCheckoutLandmark').value = info.area;
                     if (info.city) document.getElementById('emptyCheckoutCity').value = info.city;
                     if (info.state) document.getElementById('emptyCheckoutState').value = info.state;
                     if (info.pincode) document.getElementById('emptyCheckoutPin').value = info.pincode;

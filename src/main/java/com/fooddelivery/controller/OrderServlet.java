@@ -1,15 +1,18 @@
 package com.fooddelivery.controller;
 
+import com.fooddelivery.dao.AddressDAO;
 import com.fooddelivery.dao.CartDAO;
 import com.fooddelivery.dao.OrderDAO;
 import com.fooddelivery.dao.OrderItemDAO;
 import com.fooddelivery.dao.PaymentDAO;
 import com.fooddelivery.dao.ReviewDAO;
+import com.fooddelivery.dao.impl.AddressDAOImpl;
 import com.fooddelivery.dao.impl.CartDAOImpl;
 import com.fooddelivery.dao.impl.OrderDAOImpl;
 import com.fooddelivery.dao.impl.OrderItemDAOImpl;
 import com.fooddelivery.dao.impl.PaymentDAOImpl;
 import com.fooddelivery.dao.impl.ReviewDAOImpl;
+import com.fooddelivery.model.Address;
 import com.fooddelivery.model.Order;
 import com.fooddelivery.model.OrderItem;
 import com.fooddelivery.model.User;
@@ -34,6 +37,7 @@ import java.util.Map;
 public class OrderServlet extends HttpServlet {
 
     private final OrderCheckoutService checkoutService = new OrderCheckoutService();
+    private final AddressDAO addressDAO = new AddressDAOImpl();
     private final OrderDAO orderDAO = new OrderDAOImpl();
     private final OrderItemDAO orderItemDAO = new OrderItemDAOImpl();
     private final PaymentDAO paymentDAO = new PaymentDAOImpl();
@@ -112,7 +116,11 @@ public class OrderServlet extends HttpServlet {
         }
 
         // Place new order
-        int addressId = ValidationUtil.parseInt(req.getParameter("addressId"), -1);
+        String addressIdParam = ValidationUtil.trimOrNull(req.getParameter("addressId"));
+        Double deliveryLat = parseNullableDouble(req.getParameter("deliveryLat"));
+        Double deliveryLng = parseNullableDouble(req.getParameter("deliveryLng"));
+        int addressId = ValidationUtil.parseInt(addressIdParam, -1);
+
         String paymentMethod = ValidationUtil.trimOrNull(req.getParameter("paymentMethod"));
         String specialInstructions = ValidationUtil.trimOrNull(req.getParameter("specialInstructions"));
         String appliedCoupon = (String) session.getAttribute("appliedCoupon");
@@ -121,7 +129,56 @@ public class OrderServlet extends HttpServlet {
         java.sql.Timestamp scheduledFor = parseScheduleSlot(req.getParameter("scheduleSlot"), req.getParameter("customScheduleTime"));
 
         try {
-            int orderId = checkoutService.placeOrder(user.getUserId(), addressId, paymentMethod, specialInstructions, appliedCoupon, craveOne, tipAmount, scheduledFor);
+            if ("LIVE_GPS".equalsIgnoreCase(addressIdParam)) {
+                if (!isValidCoordinatePair(deliveryLat, deliveryLng)) {
+                    session.setAttribute("flashError", "Please tap \"Use My Current Location (GPS)\" and wait for your exact pin before placing the order.");
+                    resp.sendRedirect(req.getContextPath() + "/checkout");
+                    return;
+                }
+                String street = ValidationUtil.trimOrNull(req.getParameter("liveStreetAddress"));
+                String landmark = ValidationUtil.trimOrNull(req.getParameter("liveLandmark"));
+                String city = ValidationUtil.trimOrNull(req.getParameter("liveCity"));
+                String state = ValidationUtil.trimOrNull(req.getParameter("liveState"));
+                String postal = ValidationUtil.trimOrNull(req.getParameter("livePostalCode"));
+                boolean saveDefault = "true".equalsIgnoreCase(req.getParameter("saveLiveAddress"))
+                        || "on".equalsIgnoreCase(req.getParameter("saveLiveAddress"));
+
+                if (ValidationUtil.isBlank(street)) {
+                    street = String.format(java.util.Locale.US, "Live GPS Pin (%.5f, %.5f)", deliveryLat, deliveryLng);
+                }
+                if (ValidationUtil.isBlank(city)) {
+                    Object sesCity = session.getAttribute("activeCity");
+                    city = sesCity != null ? String.valueOf(sesCity) : "Bengaluru";
+                }
+                if (ValidationUtil.isBlank(state)) state = "Karnataka";
+                if (ValidationUtil.isBlank(postal)) postal = "560001";
+
+                Address liveAddr = new Address();
+                liveAddr.setUserId(user.getUserId());
+                liveAddr.setLabel("Current Location");
+                liveAddr.setStreetAddress(street);
+                liveAddr.setLandmark(landmark);
+                liveAddr.setCity(city);
+                liveAddr.setState(state);
+                liveAddr.setPostalCode(postal);
+                liveAddr.setLat(deliveryLat);
+                liveAddr.setLng(deliveryLng);
+                liveAddr.setDefaultAddress(saveDefault);
+                addressId = addressDAO.addAddress(liveAddr);
+
+                session.setAttribute("activeCity", city);
+                String areaLbl = !ValidationUtil.isBlank(landmark) ? landmark : street;
+                if (areaLbl.length() > 28) areaLbl = areaLbl.substring(0, 28) + "...";
+                session.setAttribute("activeArea", areaLbl);
+                session.setAttribute("userLat", deliveryLat);
+                session.setAttribute("userLng", deliveryLng);
+            } else if (isValidCoordinatePair(deliveryLat, deliveryLng)) {
+                session.setAttribute("userLat", deliveryLat);
+                session.setAttribute("userLng", deliveryLng);
+            }
+
+            int orderId = checkoutService.placeOrder(user.getUserId(), addressId, paymentMethod, specialInstructions,
+                    appliedCoupon, craveOne, tipAmount, scheduledFor, deliveryLat, deliveryLng);
             session.setAttribute("cartCount", 0);
             session.removeAttribute("appliedCoupon");
             if ("COD".equalsIgnoreCase(paymentMethod)) {
@@ -137,6 +194,22 @@ public class OrderServlet extends HttpServlet {
             session.setAttribute("flashError", "Order placement failed: " + e.getMessage());
             resp.sendRedirect(req.getContextPath() + "/checkout");
         }
+    }
+
+    private Double parseNullableDouble(String val) {
+        if (ValidationUtil.isBlank(val)) return null;
+        try {
+            return Double.parseDouble(val.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private boolean isValidCoordinatePair(Double lat, Double lng) {
+        return lat != null && lng != null
+                && !Double.isNaN(lat) && !Double.isNaN(lng)
+                && Math.abs(lat) <= 90.0 && Math.abs(lng) <= 180.0
+                && (Math.abs(lat) > 0.0001 || Math.abs(lng) > 0.0001);
     }
 
     private java.sql.Timestamp parseScheduleSlot(String slot, String customVal) {

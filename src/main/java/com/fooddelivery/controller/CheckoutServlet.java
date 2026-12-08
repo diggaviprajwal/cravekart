@@ -52,10 +52,17 @@ public class CheckoutServlet extends HttpServlet {
 
             double addrLat = restCoords[0];
             double addrLng = restCoords[1];
+            Object sesLatObj = session.getAttribute("userLat");
+            Object sesLngObj = session.getAttribute("userLng");
             if (!addresses.isEmpty() && addresses.get(0).getLat() != null && addresses.get(0).getLng() != null) {
                 addrLat = addresses.get(0).getLat();
                 addrLng = addresses.get(0).getLng();
+            } else if (sesLatObj instanceof Double && sesLngObj instanceof Double) {
+                addrLat = (Double) sesLatObj;
+                addrLng = (Double) sesLngObj;
             }
+            req.setAttribute("sessionLat", sesLatObj instanceof Double ? (Double) sesLatObj : null);
+            req.setAttribute("sessionLng", sesLngObj instanceof Double ? (Double) sesLngObj : null);
             double distKm = MapService.calculateDistanceKm(restCoords[0], restCoords[1], addrLat, addrLng);
 
             BigDecimal subtotal = BigDecimal.ZERO;
