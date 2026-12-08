@@ -236,20 +236,20 @@ h1{font-size:clamp(40px,min(6.4vw,9.4svh),100px);text-wrap:nowrap;letter-spacing
 .sig-ctrl label{font-size:12px;font-weight:800;color:var(--go);letter-spacing:.05em;text-transform:uppercase}
 .sig-ctrl input[type=range]{flex:1;min-width:120px;accent-color:var(--or);cursor:pointer}
 .sigplate{position:relative;width:min(100%,72vh);aspect-ratio:1;margin-inline:auto;transform-style:preserve-3d;perspective:1400px}
-#sigCanvas{position:absolute;inset:-14%;width:128%;height:128%;pointer-events:none;z-index:12}
-.ring{position:absolute;inset:2%;border-radius:50%;border:2px dashed #ffb81f66;pointer-events:none;will-change:transform}
-.ring.r2{inset:10%;border:1.5px solid rgba(255,107,15,.35);box-shadow:0 0 50px rgba(255,107,15,.22)}
+.pot-glow{position:absolute;left:18%;right:18%;bottom:8%;height:26%;border-radius:50%;background:radial-gradient(circle,rgba(255,140,25,.65),rgba(255,95,10,0) 70%);filter:blur(18px);pointer-events:none;z-index:1}
+#sigCanvas{position:absolute;inset:-24% -16% 6%;width:132%;height:118%;pointer-events:none;z-index:9}
+.ring{position:absolute;inset:8% 6% 2%;border-radius:50%;border:2px dashed #ffb81f66;pointer-events:none;will-change:transform}
+.ring.r2{inset:16% 14% 8%;border:1.5px solid rgba(255,107,15,.35);box-shadow:0 0 50px rgba(255,107,15,.22)}
 .sig-layer{position:absolute;pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 30px 34px rgba(0,0,0,.78))}
-#sigPot{left:14%;bottom:0;width:72%;z-index:2}
-#sigImg{inset:11%;width:78%;z-index:5}
-#sigMasala{left:2%;top:8%;width:34%;z-index:7}
-#sigRaita{right:0%;bottom:10%;width:33%;z-index:8}
-#sigSpice1{left:8%;bottom:16%;width:16%;z-index:9}
-#sigSpice2{right:9%;top:10%;width:17%;z-index:9}
-#sigSpice3{left:44%;top:0%;width:14%;z-index:10}
+#sigPot{left:10%;bottom:1%;width:80%;z-index:5}
+#sigMasala{left:32%;bottom:24%;width:34%;z-index:7}
+#sigRaita{left:34%;bottom:24%;width:32%;z-index:8}
+#sigSpice1{left:40%;bottom:28%;width:15%;z-index:10}
+#sigSpice2{left:44%;bottom:30%;width:16%;z-index:10}
+#sigSpice3{left:42%;bottom:26%;width:13%;z-index:11}
 .sig-callout{position:absolute;z-index:14;background:rgba(24,10,4,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,184,31,.45);color:#fff7ec;font-size:11.5px;font-weight:800;padding:7px 12px;border-radius:99px;box-shadow:0 16px 30px -10px rgba(0,0,0,.75);white-space:nowrap;pointer-events:none;transition:border-color .3s,color .3s}
 .sig-callout.hot{border-color:#fff;color:var(--go);box-shadow:0 0 24px rgba(255,107,15,.7)}
-.sig-callout.c1{left:-2%;top:32%}.sig-callout.c2{right:-4%;top:38%}.sig-callout.c3{left:22%;bottom:6%}
+.sig-callout.c1{left:2%;top:22%}.sig-callout.c2{right:0%;top:30%}.sig-callout.c3{left:24%;top:6%}
 
 /* south */
 #south{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding-top:130px}
@@ -306,6 +306,28 @@ h1{font-size:clamp(40px,min(6.4vw,9.4svh),100px);text-wrap:nowrap;letter-spacing
 .kpi-card:hover{transform:translateY(-4px)}
 .kpi-num{font-size:clamp(28px,3.2vw,42px);font-weight:800;color:var(--or2);line-height:1}
 .kpi-card span{display:block;font-size:12.5px;font-weight:700;color:var(--grey);margin-top:6px}
+
+/* interactive 3D Holo-Metal CraveOne Membership Studio */
+#metalSec{padding:86px 0 10px}
+.metal-studio{background:radial-gradient(circle at 82% 24%,rgba(255,107,15,.22),transparent 45%),linear-gradient(145deg,#180a04,#2e1307 58%,#120703);color:#fff7ec;border-radius:36px;padding:clamp(24px,4vw,44px);box-shadow:var(--sh2);display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;border:1px solid rgba(255,184,31,.2)}
+.mcard-scene{perspective:1400px;display:grid;place-items:center;min-height:260px}
+.mcard{width:min(100%,410px);aspect-ratio:1.62;position:relative;transform-style:preserve-3d;transition:transform .75s var(--ease);cursor:pointer}
+.mcard.flipped{transform:rotateY(180deg)!important}
+.mcard-face{position:absolute;inset:0;border-radius:24px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 32px 60px -22px rgba(0,0,0,.85);border:1px solid rgba(255,255,255,.24);background:var(--mc-bg,linear-gradient(135deg,#2a1409,#5e2609 48%,#1b0c04))}
+.mcard-face.back{transform:rotateY(180deg);background:linear-gradient(145deg,#140803,#2a1308)}
+.mcard-shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 220px at var(--mx,50%) var(--my,50%),rgba(255,220,140,.42),rgba(255,120,25,.12) 42%,transparent 72%);mix-blend-mode:screen}
+.mcard-chip{width:44px;height:32px;border-radius:8px;background:linear-gradient(135deg,#ffe28a,#d98d1a);border:1px solid rgba(255,255,255,.45)}
+.mcard-name{font-size:clamp(16px,2vw,22px);font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.mcard-controls{display:flex;flex-direction:column;gap:14px}
+.mcard-swatches{display:flex;gap:10px;flex-wrap:wrap}
+.mcard-swatches button{padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.1);color:#fed7aa;font-size:12.5px;font-weight:700;border:1px solid rgba(255,255,255,.15);transition:.22s}
+.mcard-swatches button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
+.mcard-input{width:100%;height:46px;border-radius:99px;border:1px solid rgba(255,184,31,.3);background:rgba(255,255,255,.08);color:#fff;padding:0 18px;font-weight:700;outline:none}
+.mcard-input::placeholder{color:#f3d9c488}
+.util-dock{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:42;display:flex;gap:8px;flex-wrap:wrap}
+.util-pill{padding:9px 14px;border-radius:99px;background:rgba(28,14,7,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff7ec;border:1px solid rgba(255,184,31,.28);font-size:12px;font-weight:800;box-shadow:0 14px 28px -10px rgba(0,0,0,.45);display:inline-flex;align-items:center;gap:6px;transition:transform .22s var(--ease),background .22s}
+.util-pill:hover{transform:translateY(-2px);background:var(--or)}
+.util-pill[aria-pressed=true]{background:var(--grad);border-color:transparent}
 
 /* app */
 #app{height:320vh;position:relative;margin-top:120px;background:linear-gradient(#fff7ec,#ffe2c4 30% 70%,#fff7ec)}
@@ -460,14 +482,14 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  .dock{flex-direction:column;gap:10px}.dock .actions{flex-wrap:nowrap;gap:8px}.dock .actions .btn{padding:0 16px;font-size:13px;min-height:46px}.r0 .bg{height:64%}
  #cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.minis{grid-template-columns:1fr 1fr}
  .rgrid,.live-rest-grid,.featgrid,.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
- #south,.tgrid,.theatre-shell,.cinema-grid,.oracle-box,.vault-card{grid-template-columns:minmax(0,1fr)}.dgrid{grid-template-columns:1fr 1fr}.dc.big{grid-column:span 2;grid-row:auto}
+ #south,.tgrid,.theatre-shell,.cinema-grid,.oracle-box,.vault-card,.metal-studio{grid-template-columns:minmax(0,1fr)}.dgrid{grid-template-columns:1fr 1fr}.dc.big{grid-column:span 2;grid-row:auto}
  .fgrid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:580px){
  .rgrid,.live-rest-grid,.featgrid,.minis{grid-template-columns:1fr}
  .res{height:245px;min-height:245px}
  .t-meta,.oracle-trio,.kpi-strip{grid-template-columns:1fr}
- .duel-pane img,.duel-pane video{display:none}.duel-slider{height:210px}
+ .duel-pane img,.duel-pane video{display:none}.duel-slider{height:210px}.util-dock{left:12px;bottom:12px}
 }
 @media(max-width:360px){.brand b{display:none}}
 .mob-auth{display:none}
@@ -692,33 +714,33 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 <section id="signature" aria-labelledby="sigH">
  <div class="pin">
   <div class="sigcopy">
-   <p class="kicker">Meghana-style biryani discovery · 3D exploded dum</p>
+   <p class="kicker">Copper-pot dum levitation · Zero plate</p>
    <h2 id="sigH">Layer by layer,<br><em>dum by dum.</em></h2>
    <ol id="steps">
-    <li data-sigstep="0"><b>Long-grain basmati</b><span>Separate, fragrant grains rock &amp; float in golden saffron depth.</span></li>
-    <li data-sigstep="1"><b>Slow-dum chicken</b><span>Sealed copper pot, masala &amp; whole spices suspended in 3D space.</span></li>
-    <li data-sigstep="2"><b>Saffron steam</b><span>All pieces converge onto the royal platter with cooling mint raita.</span></li>
+    <li data-sigstep="0"><b>Aged Basmati Clouds</b><span>Fluffy long-grain rice lifts &amp; tumbles directly from the copper pot mouth.</span></li>
+    <li data-sigstep="1"><b>Slow-Dum Chicken &amp; Masala</b><span>Succulent spiced chicken chunks &amp; whole spices levitate in 3D space.</span></li>
+    <li data-sigstep="2"><b>Saffron Steam &amp; Mint Raita</b><span>Fragrant saffron threads erupt skyward beside cooling raita.</span></li>
    </ol>
    <div class="sig-ctrl">
-    <label for="sigExplode">Explode 3D Layers</label>
-    <input type="range" id="sigExplode" min="0" max="100" value="0" aria-label="Manually explode 3D biryani layers">
+    <label for="sigExplode">Levitate Dum</label>
+    <input type="range" id="sigExplode" min="0" max="100" value="0" aria-label="Manually levitate biryani rice and chicken from pot">
    </div>
    <button class="btn mag" data-filter="Biryani">See biryani picks</button>
   </div>
   <div class="sigplate" id="sigStage">
+   <div class="pot-glow" aria-hidden="true"></div>
    <div class="ring" id="sigRing1"></div>
    <div class="ring r2" id="sigRing2"></div>
    <canvas id="sigCanvas" aria-hidden="true"></canvas>
-   <img class="sig-layer" id="sigPot" data-img="pot" alt="Hammered copper dum pot base" loading="lazy">
-   <img class="sig-layer" id="sigImg" data-img="biryani" alt="Chicken biryani layered platter" loading="lazy">
-   <img class="sig-layer" id="sigMasala" data-img="bowl-masala" alt="Slow-simmered spicy dum masala" loading="lazy">
+   <img class="sig-layer" id="sigPot" data-img="pot" alt="Hammered copper pot filled with chicken biryani" loading="lazy">
+   <img class="sig-layer" id="sigMasala" data-img="bowl-masala" alt="Slow-simmered spicy dum chicken masala" loading="lazy">
    <img class="sig-layer" id="sigRaita" data-img="bowl-raita" alt="Cooling mint cucumber raita" loading="lazy">
    <img class="sig-layer" id="sigSpice1" data-img="star-anise" alt="" aria-hidden="true" loading="lazy">
    <img class="sig-layer" id="sigSpice2" data-img="star-anise" alt="" aria-hidden="true" loading="lazy">
    <img class="sig-layer" id="sigSpice3" data-img="star-anise" alt="" aria-hidden="true" loading="lazy">
-   <div class="sig-callout c1" id="sigTag1">🌾 Aged Basmati</div>
-   <div class="sig-callout c2" id="sigTag2">🌶️ 24 Whole Spices</div>
-   <div class="sig-callout c3" id="sigTag3">❄️ Mint Raita Seal</div>
+   <div class="sig-callout c1" id="sigTag1">🌾 Levitating Basmati</div>
+   <div class="sig-callout c2" id="sigTag2">🍗 Dum Chicken &amp; Spice</div>
+   <div class="sig-callout c3" id="sigTag3">✨ Saffron Dum Steam</div>
   </div>
  </div>
 </section>
@@ -917,6 +939,56 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  </div>
 </section>
 
+<section id="metalSec" class="wrap" aria-labelledby="metalH">
+ <div class="metal-studio">
+  <div class="mcard-controls">
+   <p class="kicker" style="color:var(--go)">CraveOne Black Edition · Interactive 3D Metal Pass</p>
+   <h2 id="metalH" class="rv" style="font-size:clamp(30px,4vw,48px)">Craft your custom <em>VIP metal card.</em></h2>
+   <p style="color:#f3d9c4;font-size:14.5px;max-width:44ch">Move your pointer over the 3D anodized foil card, engrave your name live, pick a finish, or flip it to inspect perks.</p>
+   <input class="mcard-input" id="mcardNameIn" type="text" maxlength="24" placeholder="Type your name to engrave live…" aria-label="Cardholder name">
+   <div class="mcard-swatches" id="mcardSwatches" role="group" aria-label="Select card finish">
+    <button type="button" data-finish="copper" aria-pressed="true">🔥 Copper Obsidian</button>
+    <button type="button" data-finish="gold" aria-pressed="false">👑 24K Saffron</button>
+    <button type="button" data-finish="onyx" aria-pressed="false">🖤 Midnight Onyx</button>
+   </div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px">
+    <button type="button" class="btn sm" id="mcardFlipBtn">Flip Card 180° ↻</button>
+    <a class="btn sm white" href="restaurants" data-live-href="/restaurants">Claim ₹0 Delivery →</a>
+   </div>
+  </div>
+  <div class="mcard-scene">
+   <div class="mcard" id="mcard" role="button" tabindex="0" aria-label="Interactive 3D CraveOne card, click to flip">
+    <div class="mcard-face" id="mcardFront">
+     <div class="mcard-shine"></div>
+     <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong style="font-size:16px;letter-spacing:.04em">CRAVE<em style="color:var(--go);font-style:normal">ONE</em> METAL</strong>
+      <span class="rpill" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25)">FOUNDERS CLUB</span>
+     </div>
+     <div style="display:flex;align-items:center;gap:14px">
+      <div class="mcard-chip"></div>
+      <span style="font-size:12px;color:#fed7aa;letter-spacing:.12em">₹0 FEE · 10% BACK · EXPRESS</span>
+     </div>
+     <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><small style="display:block;font-size:10px;color:#fed7aa;letter-spacing:.1em">MEMBER</small><span class="mcard-name" id="mcardHolder">SHIVA · VIP</span></div>
+      <strong style="font-size:13px;color:var(--go)">2026 ∞</strong>
+     </div>
+    </div>
+    <div class="mcard-face back">
+     <div class="mcard-shine"></div>
+     <div style="height:36px;background:rgba(255,255,255,.08);margin:4px -24px;display:flex;align-items:center;padding:0 24px;font-size:11px;letter-spacing:.18em;color:#fed7aa">CRAVEKART TELEMETRY VERIFIED PASS</div>
+     <div>
+      <strong style="font-size:20px;color:var(--go)">Code: CRAVEVIP20</strong>
+      <p style="font-size:12.5px;color:#f3d9c4;margin-top:4px">Instant zero delivery charges, priority 30s nearest-rider dispatch, and exclusive chef drops.</p>
+     </div>
+     <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#4ade80;font-weight:700">
+      <span>● ACTIVE PRIORITY TIER</span><span>TAP TO FLIP FRONT ↻</span>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section id="app" aria-labelledby="appH">
  <div class="pin">
   <div class="appcopy"><p class="kicker">CraveKart app</p><h2 id="appH">Food, Faster.<br><em>Happier.</em></h2>
@@ -940,6 +1012,11 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  <div class="actions"><a class="btn white mag" href="restaurants" data-live-href="/restaurants">Order Live Now <svg class="ic"><use href="#i-arrow"/></svg></a><button class="btn line mag" id="again">Search Again</button><button class="btn line mag" data-info="download">Get the app</button></div>
 </section>
 </main>
+
+<div class="util-dock" aria-label="Quick tools">
+ <button type="button" class="util-pill" id="cmdBtn" title="Quick Finder (Ctrl+K)">⌘K Quick Spotlight</button>
+ <button type="button" class="util-pill" id="sfxBtn" aria-pressed="false" title="Toggle Culinary Sound FX">🔇 Sizzle Audio</button>
+</div>
 
 <footer>
  <div class="wrap fgrid">
@@ -5097,6 +5174,7 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
   if(near($("#cats"))){$$("#cats .cat").forEach((el,i)=>{const cr=$("#cats").getBoundingClientRect(),p=clamp((innerHeight-cr.top)/(innerHeight+cr.height));el.style.transform=`translate3d(0,${Math.sin(p*Math.PI*2+i*.5)*6}px,0)`})}
   if(near($("#oracle"))&&$("#oracleCard")){const or=$("#oracle").getBoundingClientRect(),c=clamp((or.top+or.height/2)/innerHeight-.5,-.6,.6);$("#oracleCard").style.transform=`perspective(1300px) rotateX(${c*-6}deg) rotateY(${px*6}deg)`}
   if(!drag&&!raf&&near($("#table"))){const tr=$("#table").getBoundingClientRect(),p=clamp((innerHeight-tr.top)/(innerHeight+tr.height));tb.style.transform=`rotateX(${52+(p-.5)*8}deg) rotateY(${(p-.5)*9}deg) rotate(${(p-.5)*14}deg)`}
+  if(near($("#metalSec"))&&$("#mcard")&&!$("#mcard").classList.contains("flipped")&&!$("#mcard").dataset.hovering){const mr=$("#metalSec").getBoundingClientRect(),c=clamp((mr.top+mr.height/2)/innerHeight-.5,-.6,.6);$("#mcard").style.transform=`rotateX(${c*-14}deg) rotateY(${px*16}deg)`}
   if(near($("#liveTheatre"))){const lr=$("#liveTheatre").getBoundingClientRect(),c=((lr.top+lr.height/2)/innerHeight-.5);$("#liveTheatre").style.transform=`perspective(1500px) rotateX(${c*-5}deg) rotateY(${px*4}deg)`}
   if(near($("#end"))){const r=$("#end").getBoundingClientRect(),k=clamp((innerHeight-r.top)/innerHeight);$("#endH").style.transform=`perspective(900px) rotateX(${(1-k)*42+py*-6}deg) rotateY(${px*8}deg)`}
   if(near(sig)){const p=prog(sig);window.__renderSig3d&&window.__renderSig3d(p)}
@@ -5264,14 +5342,14 @@ renderOracle();
  paintFoil();
 })();
 
-/* ---------- 3D exploded biryani layers + floating rice & spices canvas ---------- */
+/* ---------- 3D copper-pot biryani levitation (rice, chicken chunks & spices) ---------- */
 (function initSignature3D(){
- const potEl=$("#sigPot"),imgEl=$("#sigImg"),masEl=$("#sigMasala"),raiEl=$("#sigRaita");
+ const potEl=$("#sigPot"),masEl=$("#sigMasala"),raiEl=$("#sigRaita");
  const sp1=$("#sigSpice1"),sp2=$("#sigSpice2"),sp3=$("#sigSpice3");
  const r1=$("#sigRing1"),r2=$("#sigRing2"),slider=$("#sigExplode");
  const cv=$("#sigCanvas");
- if(!imgEl||!sig)return;
- let curEx=.35,curP=.2,manualEx=-1,sigVisible=false,rafId=0;
+ if(!potEl||!sig)return;
+ let curEx=.22,curP=.15,manualEx=-1,sigVisible=false,rafId=0;
  new IntersectionObserver(e=>{sigVisible=e[0].isIntersecting;if(sigVisible)startSigParticles()},{threshold:.1}).observe(sig);
  function applySig(p,exOverride){
   curP=p;
@@ -5281,18 +5359,17 @@ renderOracle();
   $$("#steps li").forEach((li,i)=>li.classList.toggle("on",i===stepIdx));
   [$("#sigTag1"),$("#sigTag2"),$("#sigTag3")].forEach((t,i)=>{if(t)t.classList.toggle("hot",i===stepIdx)});
   if(slider&&exOverride==null)slider.value=Math.round(ex*100);
-  if(potEl)potEl.style.transform=`translate3d(0,${ex*76}px,${-70*ex}px) rotateX(${16*ex}deg) scale(${1-ex*.08})`;
-  imgEl.style.transform=`perspective(1200px) rotateX(${22*(1-p)}deg) rotateY(${px*14}deg) rotate(${p*64}deg) translate3d(0,${-ex*18}px,${ex*46}px) scale(${.86+ex*.14})`;
-  if(masEl){masEl.style.transform=`translate3d(${-ex*112}px,${-ex*84}px,${ex*95}px) rotate(${-ex*28}deg) scale(${.62+ex*.44})`;masEl.style.opacity=.28+.72*clamp(ex*1.35)}
-  if(raiEl){raiEl.style.transform=`translate3d(${ex*118}px,${ex*78}px,${ex*105}px) rotate(${ex*24}deg) scale(${.62+ex*.44})`;raiEl.style.opacity=.28+.72*clamp(ex*1.35)}
-  if(sp1)sp1.style.transform=`translate3d(${-ex*92}px,${ex*64}px,${ex*120}px) rotate(${p*220+ex*90}deg) scale(${.7+ex*.45})`;
-  if(sp2)sp2.style.transform=`translate3d(${ex*96}px,${-ex*88}px,${ex*130}px) rotate(${-p*200-ex*110}deg) scale(${.7+ex*.5})`;
-  if(sp3)sp3.style.transform=`translate3d(${(p-.5)*60}px,${-ex*96}px,${ex*140}px) rotate(${p*260}deg) scale(${.65+ex*.45})`;
-  if(r1)r1.style.transform=`rotateX(${44*ex}deg) rotate(${p*160}deg) scale(${1+ex*.1})`;
-  if(r2)r2.style.transform=`rotateY(${-26*ex}deg) rotate(${-p*130}deg) scale(${1+ex*.06})`;
-  if($("#sigTag1"))$("#sigTag1").style.transform=`translate3d(${-ex*28}px,${-ex*14}px,80px)`;
-  if($("#sigTag2"))$("#sigTag2").style.transform=`translate3d(${ex*32}px,${-ex*20}px,90px)`;
-  if($("#sigTag3"))$("#sigTag3").style.transform=`translate3d(${ex*18}px,${ex*22}px,85px)`;
+  potEl.style.transform=`perspective(1200px) rotateX(${8+ex*11}deg) rotateY(${px*12}deg) translate3d(0,${ex*30}px,0) scale(${1+ex*.04})`;
+  if(masEl){masEl.style.transform=`translate3d(${-ex*122}px,${-ex*168}px,${ex*110}px) rotate(${-ex*20}deg) scale(${.34+ex*.64})`;masEl.style.opacity=.12+.88*clamp(ex*1.45)}
+  if(raiEl){raiEl.style.transform=`translate3d(${ex*126}px,${-ex*124}px,${ex*105}px) rotate(${ex*18}deg) scale(${.34+ex*.62})`;raiEl.style.opacity=.12+.88*clamp(ex*1.45)}
+  if(sp1){sp1.style.transform=`translate3d(${-ex*98}px,${-ex*195}px,${ex*125}px) rotate(${p*220+ex*95}deg) scale(${.35+ex*.65})`;sp1.style.opacity=clamp(ex*1.6)}
+  if(sp2){sp2.style.transform=`translate3d(${ex*96}px,${-ex*220}px,${ex*135}px) rotate(${-p*200-ex*115}deg) scale(${.35+ex*.7})`;sp2.style.opacity=clamp(ex*1.6)}
+  if(sp3){sp3.style.transform=`translate3d(${(p-.5)*72}px,${-ex*245}px,${ex*145}px) rotate(${p*280}deg) scale(${.3+ex*.7})`;sp3.style.opacity=clamp(ex*1.6)}
+  if(r1)r1.style.transform=`rotateX(${48*ex}deg) rotate(${p*160}deg) scale(${1+ex*.08})`;
+  if(r2)r2.style.transform=`rotateY(${-26*ex}deg) rotate(${-p*130}deg) scale(${1+ex*.05})`;
+  if($("#sigTag1"))$("#sigTag1").style.transform=`translate3d(${-ex*22}px,${-ex*26}px,80px)`;
+  if($("#sigTag2"))$("#sigTag2").style.transform=`translate3d(${ex*26}px,${-ex*34}px,90px)`;
+  if($("#sigTag3"))$("#sigTag3").style.transform=`translate3d(0,${-ex*40}px,95px)`;
  }
  window.__renderSig3d=p=>{if(manualEx<0)applySig(p)};
  if(slider){
@@ -5301,47 +5378,56 @@ renderOracle();
  }
  $$("#steps li[data-sigstep]").forEach(li=>{
   li.onclick=()=>{
-   const idx=+li.dataset.sigstep;
-   const targets=[.18,.52,.86];
+   const idx=+li.dataset.sigstep,targets=[.18,.52,.86];
    const top=sig.offsetTop+(sig.offsetHeight-innerHeight)*targets[idx];
    manualEx=-1;scrollTo({top,behavior:reduce?"auto":"smooth"});
   };
  });
- /* floating rice kernels, saffron strands & spice bits canvas */
+ /* plume of aged basmati rice, glazed chicken pieces, saffron strands & mint leaves emerging from pot mouth */
  const ctx=cv&&cv.getContext("2d");
- const grains=ctx?Array.from({length:86},(_,i)=>({
-  ang:i/86*Math.PI*2+(i%7)*.31,
-  dist:.26+(i%11)*.052,
-  spd:.35+(i%5)*.18,
-  kind:i%6===0?"saffron":i%4===0?"spice":"rice",
-  sz:3+(i%5)*1.5,
-  spin:(i%9)*.4
+ const plume=ctx?Array.from({length:116},(_,i)=>({
+  spread:((i*73)%100)/100-.5,
+  lift:.15+((i*37)%100)/100*.85,
+  spd:.45+(i%5)*.18,
+  kind:i%6===0?"chicken":i%9===0?"saffron":i%11===0?"mint":"rice",
+  sz:3.4+(i%5)*1.6,
+  spin:(i%13)*.45
  })):[];
  function drawSigParticles(t){
   rafId=0;
   if(!ctx||!sigVisible||document.hidden||reduce)return;
-  const w=cv.width=cv.clientWidth||520,h=cv.height=cv.clientHeight||520;
+  const w=cv.width=cv.clientWidth||540,h=cv.height=cv.clientHeight||540;
   ctx.clearRect(0,0,w,h);
-  const cx=w/2,cy=h/2,rad=Math.min(w,h)*.46;
-  grains.forEach((g,i)=>{
-   const orbA=g.ang+t*.00028*g.spd+curP*2.2;
-   const r=rad*(g.dist*(.42+curEx*.78));
-   const wob=Math.sin(t*.002*g.spd+i)*10*curEx;
-   const x=cx+Math.cos(orbA)*r+px*26*g.spd;
-   const y=cy+Math.sin(orbA)*r*.82+wob+py*22*g.spd-curEx*16;
+  const mouthX=w*.5,mouthY=h*.68;
+  plume.forEach((g,i)=>{
+   const rise=g.lift*curEx*(h*.58);
+   const cone=(.16+g.lift*curEx*.84)*(w*.68);
+   const floatY=Math.sin(t*.0019*g.spd+i)*11*curEx;
+   const floatX=Math.cos(t*.0014*g.spd+i*1.7)*14*curEx;
+   const x=mouthX+g.spread*cone+floatX+px*28*g.spd;
+   const y=mouthY-rise+floatY+py*20*g.spd;
+   const alpha=clamp(.15+curEx*.95);
    ctx.save();
    ctx.translate(x,y);
-   ctx.rotate(orbA+g.spin+t*.001*g.spd);
-   if(g.kind==="rice"){
-    ctx.fillStyle="rgba(255,248,225,"+(.55+curEx*.4)+")";
-    ctx.beginPath();ctx.ellipse(0,0,g.sz*1.6,g.sz*.48,0,0,Math.PI*2);ctx.fill();
+   ctx.rotate(g.spin+t*.0011*g.spd+curP*2.8);
+   if(g.kind==="chicken"){
+    const cw=g.sz*2.6,ch=g.sz*1.85;
+    ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=10;ctx.shadowOffsetY=6;
+    const gr=ctx.createRadialGradient(-cw*.2,-ch*.2,1,0,0,cw);
+    gr.addColorStop(0,"#f59e0b");gr.addColorStop(.45,"#c2410c");gr.addColorStop(1,"#5c1603");
+    ctx.fillStyle=gr;
+    ctx.beginPath();ctx.ellipse(0,0,cw,ch,.3,0,Math.PI*2);ctx.fill();
+    ctx.shadowColor="transparent";
+    ctx.fillStyle="rgba(255,235,190,.55)";ctx.beginPath();ctx.ellipse(-cw*.25,-ch*.22,cw*.32,ch*.18,-.2,0,Math.PI*2);ctx.fill();
+   }else if(g.kind==="rice"){
+    ctx.fillStyle=i%3===0?`rgba(255,214,110,${alpha})`:`rgba(255,249,232,${alpha})`;
+    ctx.beginPath();ctx.ellipse(0,0,g.sz*1.75,g.sz*.48,0,0,Math.PI*2);ctx.fill();
    }else if(g.kind==="saffron"){
-    ctx.strokeStyle="rgba(255,115,29,"+(.7+curEx*.3)+")";
-    ctx.lineWidth=2.2;ctx.lineCap="round";
-    ctx.beginPath();ctx.moveTo(-g.sz*1.5,0);ctx.quadraticCurveTo(0,-g.sz,g.sz*1.6,g.sz*.4);ctx.stroke();
+    ctx.strokeStyle=`rgba(255,105,20,${alpha})`;ctx.lineWidth=2.3;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(-g.sz*1.6,0);ctx.quadraticCurveTo(0,-g.sz*1.1,g.sz*1.6,g.sz*.5);ctx.stroke();
    }else{
-    ctx.fillStyle=i%2?"rgba(255,190,60,.85)":"rgba(122,52,18,.9)";
-    ctx.beginPath();ctx.arc(0,0,g.sz*.55,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=`rgba(34,197,94,${alpha*.9})`;
+    ctx.beginPath();ctx.ellipse(0,0,g.sz*1.2,g.sz*.58,.4,0,Math.PI*2);ctx.fill();
    }
    ctx.restore();
   });
@@ -5349,6 +5435,70 @@ renderOracle();
  }
  function startSigParticles(){if(ctx&&!rafId&&!reduce)rafId=requestAnimationFrame(drawSigParticles)}
  applySig(0);
+})();
+
+/* ---------- 3D Holo-Metal VIP card, audio FX & Ctrl+K Spotlight ---------- */
+(function initMetalAndSpotlight(){
+ const card=$("#mcard"),inName=$("#mcardNameIn"),holder=$("#mcardHolder"),sw=$("#mcardSwatches"),flipBtn=$("#mcardFlipBtn");
+ const finishes={
+  copper:"linear-gradient(135deg,#2a1409,#7c2d12 48%,#1b0c04)",
+  gold:"linear-gradient(135deg,#422006,#ca8a04 45%,#713f12 80%,#271303)",
+  onyx:"linear-gradient(135deg,#18181b,#3f3f46 48%,#09090b)"
+ };
+ if(inName&&holder)inName.oninput=()=>holder.textContent=(inName.value.trim()||"SHIVA · VIP").toUpperCase();
+ if(sw&&$("#mcardFront"))sw.onclick=e=>{
+  const b=e.target.closest("[data-finish]");if(!b)return;
+  $$("button",sw).forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("#mcardFront").style.setProperty("--mc-bg",finishes[b.dataset.finish]);
+ };
+ if(card){
+  const doFlip=()=>{card.classList.toggle("flipped");window.__playChime&&window.__playChime(580)};
+  card.onclick=doFlip;if(flipBtn)flipBtn.onclick=doFlip;
+  card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();doFlip()}};
+  if(fine&&!reduce){
+   card.onpointermove=e=>{
+    card.dataset.hovering="1";
+    const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    card.style.setProperty("--mx",x*100+"%");card.style.setProperty("--my",y*100+"%");
+    if(!card.classList.contains("flipped"))card.style.transform=`rotateX(${(.5-y)*20}deg) rotateY(${(x-.5)*22}deg)`;
+   };
+   card.onpointerleave=()=>{delete card.dataset.hovering;card.style.transform=""};
+  }
+ }
+ let actx=null,sfxOn=false;
+ const sfxBtn=$("#sfxBtn");
+ window.__playChime=(freq=480)=>{
+  if(!sfxOn)return;
+  try{
+   actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+   const o=actx.createOscillator(),g=actx.createGain();
+   o.type="sine";o.frequency.setValueAtTime(freq,actx.currentTime);
+   o.frequency.exponentialRampToValueAtTime(freq*1.45,actx.currentTime+.09);
+   g.gain.setValueAtTime(.045,actx.currentTime);
+   g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.14);
+   o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.15);
+  }catch(_){}
+ };
+ if(sfxBtn)sfxBtn.onclick=()=>{
+  sfxOn=!sfxOn;sfxBtn.setAttribute("aria-pressed",sfxOn);
+  sfxBtn.textContent=sfxOn?"🔊 Sizzle Audio ON":"🔇 Sizzle Audio";
+  if(sfxOn)window.__playChime(520);
+  toast(sfxOn?"Culinary UI Sound FX enabled":"Audio FX muted");
+ };
+ function openSpotlight(){
+  const items=[
+   ["🔥 Watch Brand Films","#cinema"],
+   ["🥘 Explore Featured Kitchens","#restaurants"],
+   ["🍲 3D Copper-Pot Biryani Levitation","#signature"],
+   ["🎲 Spin Craving Roulette","#table"],
+   ["✨ AI Craving Trio Oracle","#oracle"],
+   ["💳 Craft 3D Metal VIP Card","#metalSec"],
+   ["📜 Read The Book of Cravings","#book"]
+  ];
+  modal("CraveKart Quick Spotlight (⌘K)",`<p>Jump directly to any 3D showcase or search live kitchens:</p><div class="chiprow">${items.map(([t,h])=>`<button type="button" data-goto="${h.slice(1)}">${t}</button>`).join("")}</div><a class="btn" href="${esc(appUrl("/restaurants"))}" style="width:100%">Open Live CraveKart Restaurants →</a>`);
+ }
+ if($("#cmdBtn"))$("#cmdBtn").onclick=openSpotlight;
+ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openSpotlight()}});
 })();
 
 /* ---------- hero floating PiP video, ambient halo & before/after speed duel ---------- */
