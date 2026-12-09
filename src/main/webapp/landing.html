@@ -5135,7 +5135,11 @@ let scrI=-1;function showScr(i){if(i===scrI)return;scrI=i;$$(".scr",screen).forE
 $("#scrNav").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.scr,s=$("#app");if(innerWidth>700&&!reduce)scrollTo({top:s.offsetTop+(s.offsetHeight-innerHeight)*(i+.5)/shots.length,behavior:"smooth"});else showScr(i)};
 showScr(0);
 
-/* ---------- 3D orbital showcases (#street & #desserts) ---------- */
+/* ---------- scroll engine state & 3D orbital showcases (#street & #desserts) ---------- */
+const hero=$("#hero"),sig=$("#signature"),reel=$("#reel"),book=$("#book"),app=$("#app"),world=$("#world"),potwrap=$("#potwrap");
+let spice=null,px=0,py=0,sy=0,ticking=false;
+const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/Math.max(1,r.height-innerHeight))};
+const near=el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0};
 function createOrbitShowcase(cfg){
  const stage=$(cfg.stageId),halo=$(cfg.haloId),ring=$(cfg.ringId),main=$(cfg.mainId);
  const desc=$(cfg.descId),btn=$(cfg.orderBtnId),tabs=$(cfg.tabsId);
@@ -5211,12 +5215,6 @@ $("#ch").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.
  if(!leaves.length){const f=bk.children[i+1];bk.scrollTo({left:f.offsetLeft-bk.offsetLeft-(bk.clientWidth-f.clientWidth)/2,behavior:reduce?"auto":"smooth"});return}
  const s=$("#book"),turned=Math.floor(i/2)+1,p=(turned+.12)/4.4;scrollTo({top:s.offsetTop+(s.offsetHeight-innerHeight)*clamp(p),behavior:"smooth"})};
 
-/* ---------- flip cards ---------- */
-$$(".sc").forEach(c=>{const f=()=>c.classList.toggle("flipped"),back=$(".b2",c);back.inert=true;
- const flipIt=()=>{f();back.inert=!c.classList.contains("flipped")};
- c.addEventListener("click",e=>{if(!e.target.closest("button"))flipIt()});
- c.addEventListener("keydown",e=>{if(e.target===c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();flipIt()}})});
-
 /* ---------- footer ---------- */
 $("#mq").textContent="DISCOVER · CRAVE · ENJOY · CRAVEKART · ".repeat(8);
 $("#social").innerHTML=D.links.social.map(([n,u])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`:`<button data-soon="${n}">${n}</button>`).join("");
@@ -5224,10 +5222,6 @@ $("#social").onclick=e=>{const n=e.target.dataset.soon;if(n)toast(n+" page comin
 $("#top").onclick=()=>go("hero");
 
 /* ---------- scroll engine ---------- */
-const hero=$("#hero"),sig=$("#signature"),reel=$("#reel"),book=$("#book"),app=$("#app"),world=$("#world"),potwrap=$("#potwrap");
-let spice=null,px=0,py=0,sy=0,ticking=false;
-const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/Math.max(1,r.height-innerHeight))};
-const near=el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0};
 function size(){const flat=document.documentElement.classList.contains("flat");trk.style.transform="";
  reel.style.height=flat?"auto":(trk.scrollWidth-innerWidth+innerHeight*1.2)+"px"}
 /* tilt the sculptural hero dish pedestal smoothly in 3D */
@@ -5335,7 +5329,7 @@ function bind3dTilt(sel){
 if(fine&&!reduce){
  hero.addEventListener("pointermove",e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;spice&&spice.pointer(px,py);heroLayers()});
  $$(".mag").forEach(b=>{b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.18}px ${(e.clientY-r.top-r.height/2)*.3}px`});b.addEventListener("pointerleave",()=>b.style.translate="")});
- bind3dTilt(".res,.cat span,.dc,.mini,.feat-card,.oracle-result");
+ bind3dTilt(".res,.cat span,.mini,.feat-card,.oracle-result");
 }
 
 /* ---------- side chapter rail ---------- */
