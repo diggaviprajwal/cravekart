@@ -120,12 +120,13 @@ public class UserDAOImpl implements UserDAO {
 
     @Override
     public boolean updateProfile(User user) throws SQLException {
-        String sql = "UPDATE users SET full_name = ?, phone = ? WHERE user_id = ?";
+        String sql = "UPDATE users SET full_name = ?, email = ?, phone = ? WHERE user_id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, user.getFullName());
-            ps.setString(2, user.getPhone());
-            ps.setInt(3, user.getUserId());
+            ps.setString(2, user.getEmail() != null ? user.getEmail().trim().toLowerCase() : null);
+            ps.setString(3, user.getPhone());
+            ps.setInt(4, user.getUserId());
             return ps.executeUpdate() > 0;
         }
     }

@@ -206,14 +206,20 @@
             }
         }
 
-        // Scroll Progress & Back-To-Top
+        // Scroll Progress & Back-To-Top (rAF-throttled for 60fps smoothness)
         var bar = document.getElementById('scrollProgressBar');
         var topBtn = document.getElementById('backToTopBtn');
+        var scrollTicking = false;
         window.addEventListener('scroll', function () {
-            var docH = document.documentElement.scrollHeight - window.innerHeight;
-            var pct = docH > 0 ? Math.min(100, (window.scrollY / docH) * 100) : 0;
-            if (bar) bar.style.width = pct + '%';
-            if (topBtn) topBtn.classList.toggle('visible', window.scrollY > 380);
+            if (scrollTicking) return;
+            scrollTicking = true;
+            requestAnimationFrame(function () {
+                scrollTicking = false;
+                var docH = document.documentElement.scrollHeight - window.innerHeight;
+                var pct = docH > 0 ? Math.min(100, (window.scrollY / docH) * 100) : 0;
+                if (bar) bar.style.width = pct + '%';
+                if (topBtn) topBtn.classList.toggle('visible', window.scrollY > 380);
+            });
         }, { passive: true });
 
         // Global Ink Ripples on .btn and .ripple-host
@@ -232,34 +238,47 @@
             setTimeout(function () { wave.remove(); }, 560);
         });
 
-        // Subtle Card 3D Tilt + Hero Ingredient Parallax on desktop fine pointer
+        // Delegated rAF-throttled Hero Parallax & Card 3D Tilt (zero per-card listener overhead)
         if (isFinePointer() && !prefersReduced()) {
+            var moveTicking = false;
+            var lastEvt = null;
+            var activeTiltCard = null;
             document.addEventListener('mousemove', function (e) {
-                var hero = document.getElementById('heroSlider');
-                if (hero) {
-                    var hr = hero.getBoundingClientRect();
-                    if (hr.bottom > 0 && hr.top < window.innerHeight) {
-                        var nx = (e.clientX / window.innerWidth - 0.5) * 18;
-                        var ny = (e.clientY / window.innerHeight - 0.5) * 14;
-                        hero.querySelectorAll('.hero-float-item').forEach(function (it, idx) {
-                            var factor = (idx + 1) * 0.45;
-                            it.style.transform = 'translate3d(' + (nx * factor).toFixed(1) + 'px,' + (ny * factor).toFixed(1) + 'px,0)';
-                        });
+                lastEvt = e;
+                if (moveTicking) return;
+                moveTicking = true;
+                requestAnimationFrame(function () {
+                    moveTicking = false;
+                    var ev = lastEvt;
+                    if (!ev) return;
+                    var hero = document.getElementById('heroSlider');
+                    if (hero) {
+                        var hr = hero.getBoundingClientRect();
+                        if (hr.bottom > 0 && hr.top < window.innerHeight) {
+                            var nx = (ev.clientX / window.innerWidth - 0.5) * 18;
+                            var ny = (ev.clientY / window.innerHeight - 0.5) * 14;
+                            hero.querySelectorAll('.hero-float-item').forEach(function (it, idx) {
+                                var factor = (idx + 1) * 0.45;
+                                it.style.transform = 'translate3d(' + (nx * factor).toFixed(1) + 'px,' + (ny * factor).toFixed(1) + 'px,0)';
+                            });
+                        }
                     }
-                }
+                    var card = ev.target && ev.target.closest ? ev.target.closest('.sw-rest-card, .js-tilt-card') : null;
+                    if (activeTiltCard && activeTiltCard !== card) {
+                        activeTiltCard.style.transform = '';
+                        activeTiltCard = null;
+                    }
+                    if (card) {
+                        activeTiltCard = card;
+                        var r = card.getBoundingClientRect();
+                        var rx = ((ev.clientY - r.top) / r.height - 0.5) * -4.2;
+                        var ry = ((ev.clientX - r.left) / r.width - 0.5) * 4.8;
+                        card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translate3d(0,-5px,0)';
+                    }
+                });
             }, { passive: true });
-
-            document.querySelectorAll('.sw-rest-card, .js-tilt-card').forEach(function (card) {
-                card.classList.add('shine-sweep');
-                card.addEventListener('mousemove', function (e) {
-                    var r = card.getBoundingClientRect();
-                    var rx = ((e.clientY - r.top) / r.height - 0.5) * -4.5;
-                    var ry = ((e.clientX - r.left) / r.width - 0.5) * 5.0;
-                    card.style.transform = 'perspective(800px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-4px)';
-                });
-                card.addEventListener('mouseleave', function () {
-                    card.style.transform = '';
-                });
+            document.addEventListener('mouseleave', function () {
+                if (activeTiltCard) { activeTiltCard.style.transform = ''; activeTiltCard = null; }
             });
         }
     });

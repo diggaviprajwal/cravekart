@@ -111,6 +111,38 @@ public class DeliveryDAOImpl implements DeliveryDAO {
     }
 
     @Override
+    public boolean updatePartnerProfile(DeliveryPartner partner) throws SQLException {
+        String sql = "UPDATE delivery_partners SET vehicle_type = ?, vehicle_number = ?, license_number = ?, "
+                + "current_city = ?, zone_name = ?, payout_upi = ?, availability_status = ? WHERE user_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, partner.getVehicleType());
+            ps.setString(2, partner.getVehicleNumber());
+            ps.setString(3, partner.getLicenseNumber());
+            ps.setString(4, partner.getCurrentCity());
+            ps.setString(5, partner.getZoneName());
+            ps.setString(6, partner.getPayoutUpi());
+            ps.setString(7, partner.getAvailabilityStatus() != null ? partner.getAvailabilityStatus() : "OFFLINE");
+            ps.setInt(8, partner.getUserId());
+            int rows = ps.executeUpdate();
+            if (rows > 0) return true;
+        }
+        int pid = registerPartner(partner);
+        if (pid > 0) {
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(
+                         "UPDATE delivery_partners SET payout_upi = ?, zone_name = ? WHERE partner_id = ?")) {
+                ps.setString(1, partner.getPayoutUpi());
+                ps.setString(2, partner.getZoneName());
+                ps.setInt(3, pid);
+                ps.executeUpdate();
+            } catch (SQLException ignored) {}
+            return true;
+        }
+        return false;
+    }
+
+    @Override
     public boolean updatePartnerLocation(int partnerId, double lat, double lng) throws SQLException {
         String sql = "UPDATE delivery_partners SET current_lat = ?, current_lng = ?, last_seen_at = CURRENT_TIMESTAMP WHERE partner_id = ?";
         try (Connection conn = DBConnection.getConnection();

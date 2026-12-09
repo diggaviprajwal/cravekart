@@ -12,6 +12,7 @@ public interface DeliveryDAO {
     List<DeliveryPartner> getAvailablePartners() throws SQLException;
     List<DeliveryPartner> getAllPartners() throws SQLException;
     boolean updateAvailability(int partnerId, String status) throws SQLException;
+    boolean updatePartnerProfile(DeliveryPartner partner) throws SQLException;
     boolean updatePartnerLocation(int partnerId, double lat, double lng) throws SQLException;
     boolean assignOrderToPartner(int orderId, int partnerId, int adminUserId) throws SQLException;
     List<DeliveryAssignment> getAssignmentsByPartnerId(int partnerId) throws SQLException;

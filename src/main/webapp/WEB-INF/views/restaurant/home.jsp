@@ -474,10 +474,10 @@
 <!-- Curated Collections -->
 <div class="sw-section-head"><h2 class="sw-section-title">✨ Curated For This Moment</h2></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;margin-bottom:26px">
-    <a href="<%= ctx %>/restaurants?cuisine=Biryani" class="card card-pad" style="background:linear-gradient(135deg,#FFF0E5,#FFE2CE);border-color:rgba(255,82,0,0.2);color:#1A120E !important"><strong>☔ Rainy Day Comfort</strong><div style="font-size:0.78rem;color:#4A3B33">Warm biryani &amp; soups</div></a>
-    <a href="<%= ctx %>/restaurants?under200=true" class="card card-pad" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-color:rgba(217,119,6,0.2);color:#1A120E !important"><strong>💎 Feast Under ₹200</strong><div style="font-size:0.78rem;color:#4A3B33">Top rated budget hits</div></a>
-    <a href="<%= ctx %>/restaurants?diet=veg" class="card card-pad" style="background:linear-gradient(135deg,#DCFCE7,#BBF7D0);border-color:rgba(22,163,74,0.2);color:#1A120E !important"><strong>🟢 100% Pure Veg Kitchens</strong><div style="font-size:0.78rem;color:#15803D"><%= pureVegCount %> certified pure-veg places</div></a>
-    <a href="<%= ctx %>/restaurants?fast=true" class="card card-pad" style="background:linear-gradient(135deg,#E0F2FE,#BAE6FD);border-color:rgba(2,132,199,0.2);color:#1A120E !important"><strong>⚡ Late-Night &amp; Express</strong><div style="font-size:0.78rem;color:#0369A1">Hot bowls in ≤25 mins</div></a>
+    <a href="<%= ctx %>/restaurants?cuisine=Biryani" class="card card-pad ck-curated-card" style="background:linear-gradient(135deg,#FFF0E5,#FFE2CE);border-color:rgba(255,82,0,0.2);color:#1A120E !important"><strong>☔ Rainy Day Comfort</strong><div style="font-size:0.78rem;color:#4A3B33">Warm biryani &amp; soups</div></a>
+    <a href="<%= ctx %>/restaurants?under200=true" class="card card-pad ck-curated-card" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-color:rgba(217,119,6,0.2);color:#1A120E !important"><strong>💎 Feast Under ₹200</strong><div style="font-size:0.78rem;color:#4A3B33">Top rated budget hits</div></a>
+    <a href="<%= ctx %>/restaurants?diet=veg" class="card card-pad ck-curated-card" style="background:linear-gradient(135deg,#DCFCE7,#BBF7D0);border-color:rgba(22,163,74,0.2);color:#1A120E !important"><strong>🟢 100% Pure Veg Kitchens</strong><div style="font-size:0.78rem;color:#15803D"><%= pureVegCount %> certified pure-veg places</div></a>
+    <a href="<%= ctx %>/restaurants?fast=true" class="card card-pad ck-curated-card" style="background:linear-gradient(135deg,#E0F2FE,#BAE6FD);border-color:rgba(2,132,199,0.2);color:#1A120E !important"><strong>⚡ Late-Night &amp; Express</strong><div style="font-size:0.78rem;color:#0369A1">Hot bowls in ≤25 mins</div></a>
 </div>
 <% } %>
 
@@ -550,7 +550,7 @@
 </div>
 
 <!-- Combinable Sticky Filter Chips Bar + Sort -->
-<div class="sw-filter-bar" style="justify-content:space-between">
+<div class="sw-filter-bar" id="stickyFilterBar" style="justify-content:space-between">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <button type="button" class="sw-chip" style="cursor:pointer;font-family:inherit;font-weight:800" onclick="openCkSheet('allFiltersSheet')">⚙ All Filters</button>
         <a href="<%= ckToggleUrl(ctx, baseFilterParams, "fast", "true") %>" class="sw-chip <%= fastOnly ? "active" : "" %>">⚡ Fast ≤25m</a>
@@ -954,6 +954,72 @@ document.addEventListener('DOMContentLoaded', function () {
                 applyFavHearts(d.favorites);
             }
         }).catch(function () {});
+
+    // Rich 60fps Scroll Director: hero depth parallax, sticky frosted filter dock, staggered GPU grid reveals
+    (function initHomeScrollDirector() {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var hero = document.getElementById('heroSlider');
+        var heroTrack = hero ? hero.querySelector('.hero-slider-track') : null;
+        var heroDock = hero ? hero.querySelector('.hero-floating-search') : null;
+        var filterBar = document.getElementById('stickyFilterBar');
+
+        var targets = document.querySelectorAll('#mainRestGrid .sw-rest-card, .bento-grid > *, .ck-curated-card, .sw-section-head, .sw-explore-section, section .grid-3 > .card');
+        if (!reduced && 'IntersectionObserver' in window && targets.length) {
+            targets.forEach(function (el, idx) {
+                var r = el.getBoundingClientRect();
+                if (r.top < window.innerHeight * 0.94) return;
+                el.style.setProperty('--ck-delay', ((idx % 4) * 55) + 'ms');
+                el.classList.add('ck-scroll-reveal');
+            });
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    var el = entry.target;
+                    el.classList.add('is-in');
+                    setTimeout(function () { el.classList.add('is-done'); }, 660);
+                    io.unobserve(el);
+                });
+            }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+            targets.forEach(function (el) {
+                if (el.classList.contains('ck-scroll-reveal')) io.observe(el);
+            });
+            setTimeout(function () {
+                document.querySelectorAll('.ck-scroll-reveal:not(.is-in)').forEach(function (el) {
+                    el.classList.add('is-in', 'is-done');
+                });
+            }, 2200);
+        }
+
+        if (!reduced && (heroTrack || filterBar)) {
+            var scrollBusy = false;
+            var onHomeScroll = function () {
+                scrollBusy = false;
+                var y = window.scrollY || window.pageYOffset || 0;
+                if (heroTrack && hero) {
+                    var h = hero.offsetHeight || 340;
+                    var p = Math.min(1, Math.max(0, y / (h + 120)));
+                    heroTrack.style.transform = 'translate3d(0,' + (p * 18).toFixed(1) + 'px,0) scale(' + (1 - p * 0.028).toFixed(4) + ')';
+                    var activeContent = hero.querySelector('.hero-slide.active .hero-slide-content');
+                    if (activeContent) {
+                        activeContent.style.transform = 'translate3d(0,' + (-p * 14).toFixed(1) + 'px,0)';
+                    }
+                    if (heroDock) {
+                        heroDock.style.transform = 'translate3d(0,' + (-p * 8).toFixed(1) + 'px,0)';
+                    }
+                }
+                if (filterBar) {
+                    filterBar.classList.toggle('is-stuck', filterBar.getBoundingClientRect().top <= 82);
+                }
+            };
+            window.addEventListener('scroll', function () {
+                if (!scrollBusy) {
+                    scrollBusy = true;
+                    requestAnimationFrame(onHomeScroll);
+                }
+            }, { passive: true });
+            onHomeScroll();
+        }
+    })();
 });
 </script>
 

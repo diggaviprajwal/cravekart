@@ -1,11 +1,21 @@
 package com.fooddelivery.controller;
 
 import com.fooddelivery.dao.AddressDAO;
+import com.fooddelivery.dao.DeliveryDAO;
+import com.fooddelivery.dao.RestaurantDAO;
 import com.fooddelivery.dao.UserDAO;
 import com.fooddelivery.dao.impl.AddressDAOImpl;
+import com.fooddelivery.dao.impl.DeliveryDAOImpl;
+import com.fooddelivery.dao.impl.RestaurantDAOImpl;
 import com.fooddelivery.dao.impl.UserDAOImpl;
 import com.fooddelivery.model.Address;
+import com.fooddelivery.model.DeliveryPartner;
+import com.fooddelivery.model.Restaurant;
 import com.fooddelivery.model.User;
+import com.fooddelivery.service.OtpService;
+import com.fooddelivery.util.DBConnection;
+import com.fooddelivery.util.LocationUtil;
+import com.fooddelivery.util.PasswordUtil;
 import com.fooddelivery.util.ValidationUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -15,29 +25,56 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet("/profile")
 public class UserProfileServlet extends HttpServlet {
 
     private final UserDAO userDAO = new UserDAOImpl();
     private final AddressDAO addressDAO = new AddressDAOImpl();
+    private final DeliveryDAO deliveryDAO = new DeliveryDAOImpl();
+    private final RestaurantDAO restaurantDAO = new RestaurantDAOImpl();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        User loggedUser = (User) req.getSession().getAttribute("loggedUser");
+        HttpSession session = req.getSession(false);
+        User loggedUser = session != null ? (User) session.getAttribute("loggedUser") : null;
+        if (loggedUser == null) {
+            resp.sendRedirect(req.getContextPath() + "/login?next=/profile");
+            return;
+        }
+
+        List<Address> addresses = Collections.emptyList();
+        List<Map<String, Object>> loginHistory = new ArrayList<>();
+        List<Restaurant> ownedRestaurants = new ArrayList<>();
+        DeliveryPartner myPartner = null;
+        int deliveredCount = 0;
+
         try {
-            List<Address> addresses = addressDAO.getAddressesByUserId(loggedUser.getUserId());
-            req.setAttribute("addresses", addresses);
-            List<java.util.Map<String, Object>> loginHistory = new java.util.ArrayList<>();
-            try (java.sql.Connection c = com.fooddelivery.util.DBConnection.getConnection();
-                 java.sql.PreparedStatement ps = c.prepareStatement(
+            User fresh = userDAO.findById(loggedUser.getUserId());
+            if (fresh != null) {
+                loggedUser = fresh;
+                session.setAttribute("loggedUser", loggedUser);
+            }
+
+            addresses = addressDAO.getAddressesByUserId(loggedUser.getUserId());
+
+            try (Connection c = DBConnection.getConnection();
+                 PreparedStatement ps = c.prepareStatement(
                          "SELECT auth_method, ip_address, success, created_at FROM user_login_history WHERE user_id = ? ORDER BY created_at DESC LIMIT 8")) {
                 ps.setInt(1, loggedUser.getUserId());
-                try (java.sql.ResultSet rs = ps.executeQuery()) {
+                try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
-                        java.util.Map<String, Object> m = new java.util.HashMap<>();
+                        Map<String, Object> m = new HashMap<>();
                         m.put("method", rs.getString("auth_method"));
                         m.put("ip", rs.getString("ip_address"));
                         m.put("success", rs.getBoolean("success"));
@@ -46,32 +83,200 @@ public class UserProfileServlet extends HttpServlet {
                     }
                 }
             } catch (SQLException ignored) {}
-            req.setAttribute("loginHistory", loginHistory);
-            req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
+
+            String role = loggedUser.getRole() != null ? loggedUser.getRole() : "CUSTOMER";
+            if ("DELIVERY_PARTNER".equals(role) || "ADMIN".equals(role)) {
+                try {
+                    myPartner = deliveryDAO.getPartnerByUserId(loggedUser.getUserId());
+                    if (myPartner != null) {
+                        try (Connection c = DBConnection.getConnection();
+                             PreparedStatement ps = c.prepareStatement(
+                                     "SELECT COUNT(*) FROM delivery_assignments WHERE partner_id = ? AND delivery_status = 'DELIVERED'")) {
+                            ps.setInt(1, myPartner.getPartnerId());
+                            try (ResultSet rs = ps.executeQuery()) {
+                                if (rs.next()) deliveredCount = rs.getInt(1);
+                            }
+                        } catch (SQLException ignored) {}
+                    }
+                } catch (SQLException ignored) {}
+            }
+
+            if ("RESTAURANT_OWNER".equals(role) || "ADMIN".equals(role)) {
+                try {
+                    for (Restaurant r : restaurantDAO.getAllRestaurants()) {
+                        if (r.getOwnerId() != null && r.getOwnerId() == loggedUser.getUserId()) {
+                            ownedRestaurants.add(r);
+                        }
+                    }
+                } catch (SQLException ignored) {}
+            }
         } catch (SQLException e) {
-            req.setAttribute("error", "Could not load profile: " + e.getMessage());
-            req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
+            req.setAttribute("error", "Could not load full profile details: " + e.getMessage());
         }
+
+        req.setAttribute("addresses", addresses);
+        req.setAttribute("loginHistory", loginHistory);
+        req.setAttribute("myPartner", myPartner);
+        req.setAttribute("partnerDeliveredCount", deliveredCount);
+        req.setAttribute("ownedRestaurants", ownedRestaurants);
+        req.getRequestDispatcher("/WEB-INF/views/user/profile.jsp").forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        HttpSession session = req.getSession();
-        User loggedUser = (User) session.getAttribute("loggedUser");
+        HttpSession session = req.getSession(false);
+        User loggedUser = session != null ? (User) session.getAttribute("loggedUser") : null;
+        if (loggedUser == null) {
+            resp.sendRedirect(req.getContextPath() + "/login?next=/profile");
+            return;
+        }
+
         String action = req.getParameter("action");
 
         try {
             if ("updateProfile".equals(action)) {
                 String fullName = ValidationUtil.trimOrNull(req.getParameter("fullName"));
-                String phone = ValidationUtil.trimOrNull(req.getParameter("phone"));
-                if (!ValidationUtil.isBlank(fullName) && ValidationUtil.isValidPhone(phone)) {
-                    loggedUser.setFullName(fullName);
-                    loggedUser.setPhone(phone);
-                    userDAO.updateProfile(loggedUser);
-                    session.setAttribute("loggedUser", loggedUser);
-                    session.setAttribute("flashSuccess", "Profile updated successfully.");
+                String emailRaw = ValidationUtil.trimOrNull(req.getParameter("email"));
+                String phoneRaw = ValidationUtil.trimOrNull(req.getParameter("phone"));
+
+                String normalizedEmail = emailRaw != null ? emailRaw.toLowerCase() : null;
+                String normalizedPhone = !ValidationUtil.isBlank(phoneRaw) ? OtpService.normalizePhone(phoneRaw) : null;
+                if (normalizedPhone == null && ValidationUtil.isValidPhone(phoneRaw)) {
+                    normalizedPhone = phoneRaw;
+                }
+
+                if (ValidationUtil.isBlank(fullName) || !ValidationUtil.isValidEmail(normalizedEmail)) {
+                    session.setAttribute("flashError", "Please enter a valid full name and email address.");
+                } else if (!ValidationUtil.isBlank(phoneRaw) && normalizedPhone == null) {
+                    session.setAttribute("flashError", "Please enter a valid 10-digit or +91 phone number.");
                 } else {
-                    session.setAttribute("flashError", "Please provide a valid name and phone number.");
+                    User existingByEmail = userDAO.findByEmail(normalizedEmail);
+                    if (existingByEmail != null && existingByEmail.getUserId() != loggedUser.getUserId()) {
+                        session.setAttribute("flashError", "That email is already linked to another CraveKart account.");
+                        resp.sendRedirect(req.getContextPath() + "/profile");
+                        return;
+                    }
+                    if (normalizedPhone != null) {
+                        User existingByPhone = userDAO.findByPhone(normalizedPhone);
+                        if (existingByPhone != null && existingByPhone.getUserId() != loggedUser.getUserId()) {
+                            session.setAttribute("flashError", "That phone number is already registered on another account.");
+                            resp.sendRedirect(req.getContextPath() + "/profile");
+                            return;
+                        }
+                    }
+
+                    loggedUser.setFullName(fullName);
+                    loggedUser.setEmail(normalizedEmail);
+                    loggedUser.setPhone(normalizedPhone);
+                    userDAO.updateProfile(loggedUser);
+                    User refreshed = userDAO.findById(loggedUser.getUserId());
+                    session.setAttribute("loggedUser", refreshed != null ? refreshed : loggedUser);
+                    session.setAttribute("flashSuccess", "Account details updated successfully (name, email & phone saved).");
+                }
+            } else if ("changePassword".equals(action)) {
+                String currentPwd = req.getParameter("currentPassword");
+                String newPwd = req.getParameter("newPassword");
+                String confirmPwd = req.getParameter("confirmPassword");
+                User fresh = userDAO.findById(loggedUser.getUserId());
+                if (newPwd == null || newPwd.length() < 6) {
+                    session.setAttribute("flashError", "New password must be at least 6 characters.");
+                } else if (!newPwd.equals(confirmPwd)) {
+                    session.setAttribute("flashError", "New password and confirmation do not match.");
+                } else if (fresh != null && !ValidationUtil.isBlank(fresh.getPasswordHash())
+                        && !"GOOGLE".equalsIgnoreCase(fresh.getAuthProvider())
+                        && (ValidationUtil.isBlank(currentPwd) || !PasswordUtil.verifyPassword(currentPwd, fresh.getPasswordHash()))) {
+                    session.setAttribute("flashError", "Current password is incorrect.");
+                } else {
+                    String nextHash = PasswordUtil.hashPassword(newPwd);
+                    userDAO.updatePasswordHash(loggedUser.getUserId(), nextHash);
+                    loggedUser.setPasswordHash(nextHash);
+                    session.setAttribute("loggedUser", loggedUser);
+                    session.setAttribute("flashSuccess", "Password updated securely.");
+                }
+            } else if ("updateRiderProfile".equals(action)) {
+                String role = loggedUser.getRole();
+                if (!"DELIVERY_PARTNER".equals(role) && !"ADMIN".equals(role)) {
+                    session.setAttribute("flashError", "Rider permissions required.");
+                } else {
+                    String vehicleType = ValidationUtil.trimOrNull(req.getParameter("vehicleType"));
+                    String vehicleNumber = ValidationUtil.trimOrNull(req.getParameter("vehicleNumber"));
+                    String licenseNumber = ValidationUtil.trimOrNull(req.getParameter("licenseNumber"));
+                    String currentCity = ValidationUtil.trimOrNull(req.getParameter("currentCity"));
+                    String zoneName = ValidationUtil.trimOrNull(req.getParameter("zoneName"));
+                    String payoutUpi = ValidationUtil.trimOrNull(req.getParameter("payoutUpi"));
+                    String avail = ValidationUtil.trimOrNull(req.getParameter("availabilityStatus"));
+
+                    if (ValidationUtil.isBlank(vehicleType) || ValidationUtil.isBlank(vehicleNumber)) {
+                        session.setAttribute("flashError", "Vehicle type and registration number are required.");
+                    } else {
+                        DeliveryPartner dp = new DeliveryPartner();
+                        dp.setUserId(loggedUser.getUserId());
+                        dp.setVehicleType(vehicleType);
+                        dp.setVehicleNumber(vehicleNumber.toUpperCase());
+                        dp.setLicenseNumber(!ValidationUtil.isBlank(licenseNumber) ? licenseNumber.toUpperCase() : "DL-PENDING");
+                        dp.setCurrentCity(!ValidationUtil.isBlank(currentCity) ? currentCity : "Bengaluru");
+                        dp.setZoneName(!ValidationUtil.isBlank(zoneName) ? zoneName : dp.getCurrentCity());
+                        dp.setPayoutUpi(payoutUpi);
+                        dp.setAvailabilityStatus(("AVAILABLE".equals(avail) || "BUSY".equals(avail) || "OFFLINE".equals(avail)) ? avail : "OFFLINE");
+                        deliveryDAO.updatePartnerProfile(dp);
+                        session.setAttribute("flashSuccess", "Delivery rider & vehicle profile updated.");
+                    }
+                }
+            } else if ("updateOwnerRestaurant".equals(action)) {
+                int restaurantId = ValidationUtil.parseInt(req.getParameter("restaurantId"), -1);
+                Restaurant r = restaurantId > 0 ? restaurantDAO.getRestaurantById(restaurantId) : null;
+                boolean isAdmin = "ADMIN".equals(loggedUser.getRole());
+                boolean owns = r != null && (isAdmin || (r.getOwnerId() != null && r.getOwnerId() == loggedUser.getUserId()));
+                if (!owns) {
+                    session.setAttribute("flashError", "You can only edit your own registered restaurant / hotel.");
+                } else {
+                    String restName = ValidationUtil.trimOrNull(req.getParameter("restName"));
+                    String cuisineType = ValidationUtil.trimOrNull(req.getParameter("cuisineType"));
+                    String restPhone = ValidationUtil.trimOrNull(req.getParameter("restPhone"));
+                    String restEmail = ValidationUtil.trimOrNull(req.getParameter("restEmail"));
+                    String address = ValidationUtil.trimOrNull(req.getParameter("restAddress"));
+                    String area = ValidationUtil.trimOrNull(req.getParameter("restArea"));
+                    String city = ValidationUtil.trimOrNull(req.getParameter("restCity"));
+                    String offerText = ValidationUtil.trimOrNull(req.getParameter("offerText"));
+                    String desc = ValidationUtil.trimOrNull(req.getParameter("restDescription"));
+                    String fssaiNo = ValidationUtil.trimOrNull(req.getParameter("fssaiNo"));
+                    String openingTime = ValidationUtil.trimOrNull(req.getParameter("openingTime"));
+                    String closingTime = ValidationUtil.trimOrNull(req.getParameter("closingTime"));
+
+                    if (ValidationUtil.isBlank(restName) || ValidationUtil.isBlank(cuisineType) || ValidationUtil.isBlank(city)) {
+                        session.setAttribute("flashError", "Restaurant name, cuisines, and city are required.");
+                    } else {
+                        r.setName(restName);
+                        r.setCuisineType(cuisineType);
+                        if (!ValidationUtil.isBlank(restPhone)) r.setPhone(restPhone);
+                        if (!ValidationUtil.isBlank(restEmail) && ValidationUtil.isValidEmail(restEmail)) r.setEmail(restEmail.toLowerCase());
+                        if (!ValidationUtil.isBlank(address)) r.setAddress(address);
+                        r.setArea(!ValidationUtil.isBlank(area) ? area : city);
+                        r.setCity(city);
+                        r.setOfferText(offerText);
+                        if (!ValidationUtil.isBlank(desc)) r.setDescription(desc);
+                        r.setDeliveryTimeMins(Math.max(10, ValidationUtil.parseInt(req.getParameter("deliveryTimeMins"), r.getDeliveryTimeMins())));
+                        r.setMinOrderAmount(ValidationUtil.parseBigDecimal(req.getParameter("minOrderAmount"), r.getMinOrderAmount()));
+                        r.setCostForTwo(ValidationUtil.parseBigDecimal(req.getParameter("costForTwo"), r.getCostForTwo()));
+                        Double rad = parseNullableDouble(req.getParameter("deliveryRadiusKm"));
+                        if (rad != null && rad >= 1.0 && rad <= 30.0) r.setDeliveryRadiusKm(rad);
+                        r.setPureVeg("on".equals(req.getParameter("isPureVeg")) || "true".equals(req.getParameter("isPureVeg")));
+                        if (r.isApproved() || isAdmin) {
+                            r.setOpen("on".equals(req.getParameter("isOpen")) || "true".equals(req.getParameter("isOpen")));
+                        }
+
+                        restaurantDAO.updateRestaurant(r);
+                        try (Connection conn = DBConnection.getConnection();
+                             PreparedStatement ps = conn.prepareStatement(
+                                     "UPDATE restaurants SET fssai_no = ?, opening_time = ?, closing_time = ? WHERE restaurant_id = ?")) {
+                            ps.setString(1, fssaiNo);
+                            ps.setString(2, !ValidationUtil.isBlank(openingTime) ? openingTime : r.getOpeningTime());
+                            ps.setString(3, !ValidationUtil.isBlank(closingTime) ? closingTime : r.getClosingTime());
+                            ps.setInt(4, r.getRestaurantId());
+                            ps.executeUpdate();
+                        } catch (SQLException ignored) {}
+                        session.setAttribute("flashSuccess", "Hotel / Kitchen profile updated for " + restName + ".");
+                    }
                 }
             } else if ("addAddress".equals(action)) {
                 String label = ValidationUtil.trimOrNull(req.getParameter("label"));
@@ -88,7 +293,7 @@ public class UserProfileServlet extends HttpServlet {
                 } else {
                     String areaName = !ValidationUtil.isBlank(landmark) ? landmark : street;
                     if (areaName.length() > 28) areaName = areaName.substring(0, 28) + "...";
-                    double[] fallback = com.fooddelivery.util.LocationUtil.resolveCityFallbackCoords(areaName, city);
+                    double[] fallback = LocationUtil.resolveCityFallbackCoords(areaName, city);
                     Double reqLat = parseNullableDouble(req.getParameter("lat"));
                     Double reqLng = parseNullableDouble(req.getParameter("lng"));
 
@@ -120,7 +325,7 @@ public class UserProfileServlet extends HttpServlet {
                     if (addr != null) {
                         String areaName = !ValidationUtil.isBlank(addr.getLandmark()) ? addr.getLandmark() : addr.getStreetAddress();
                         if (areaName.length() > 28) areaName = areaName.substring(0, 28) + "...";
-                        double[] coords = com.fooddelivery.util.LocationUtil.resolveCityFallbackCoords(areaName, addr.getCity());
+                        double[] coords = LocationUtil.resolveCityFallbackCoords(areaName, addr.getCity());
                         session.setAttribute("activeCity", addr.getCity());
                         session.setAttribute("activeArea", areaName);
                         session.setAttribute("userLat", addr.getLat() != null ? addr.getLat() : coords[0]);

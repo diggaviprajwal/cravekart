@@ -157,7 +157,7 @@
                 <% if ("ADMIN".equals(navUser.getRole())) { %>
                     <a href="<%= ctx %>/admin" class="cw-nav-link">Admin</a>
                 <% } %>
-                <a href="<%= ctx %>/profile" class="cw-nav-link"><%= ValidationUtil.escapeHtml(navUser.getFullName().split(" ")[0]) %></a>
+                <a href="<%= ctx %>/profile" class="cw-nav-link"><%= ValidationUtil.escapeHtml((navUser.getFullName() != null && !navUser.getFullName().isBlank()) ? navUser.getFullName().trim().split("\\s+")[0] : "Profile") %></a>
                 <a href="<%= ctx %>/cart" class="cw-cart-pill">
                     <span data-i18n="nav_cart">Cart</span>
                     <span class="cw-cart-badge js-cart-count"><%= cartBadge %></span>
