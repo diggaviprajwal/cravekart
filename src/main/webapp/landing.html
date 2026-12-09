@@ -279,8 +279,8 @@ h1{font-size:clamp(42px,5.1vw,76px);letter-spacing:-.045em;line-height:1.02;colo
 .dish.on{z-index:3}.dish.on img{transform:scale(1.34)}
 
 /* street & desserts — 3D interactive lazy-susan spin wheels matching #table */
-#street,#desserts{padding:130px 0 110px;overflow:clip}
-.tgrid.flip{grid-template-columns:1.2fr .8fr}
+#street,#desserts{padding:155px 0 135px;overflow-x:clip}
+.tgrid.wheel-left{grid-template-columns:1.2fr .8fr}
 .spin-name{font-size:34px;margin:24px 0 6px;color:var(--or2)}
 .spin-desc{color:var(--grey);min-height:52px;max-width:38ch}
 .spin-count{font-weight:800;margin-left:8px}
@@ -495,7 +495,7 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  .r0 .bg{height:64%}
  #cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.minis{grid-template-columns:1fr 1fr}
  .rgrid,.live-rest-grid,.featgrid,.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
- #signature,#south,#street,#desserts,.tgrid,.tgrid.flip,.theatre-shell,.cinema-grid,.oracle-box,.vault-card,.metal-studio{grid-template-columns:minmax(0,1fr)}.sigart,.desart{order:-1}
+ #signature,#south,#street,#desserts,.tgrid,.tgrid.wheel-left,.theatre-shell,.cinema-grid,.oracle-box,.vault-card,.metal-studio{grid-template-columns:minmax(0,1fr)}.sigart,.desart{order:-1}
  .fgrid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:580px){
@@ -768,7 +768,7 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 </section>
 
 <section id="street" aria-labelledby="strH">
- <div class="wrap tgrid flip">
+ <div class="wrap tgrid wheel-left">
   <div class="tstage" id="streetSt"><div class="lazy-susan chaat" id="streetTb"></div></div>
   <div>
    <p class="kicker">Street food &amp; late nights</p>
