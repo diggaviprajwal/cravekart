@@ -763,31 +763,43 @@
 
 <!-- How It Works: Rich 3-Step Culinary Pipeline -->
 <section class="ck-how-section">
-    <div class="ck-section-kicker">✨ Live Hyperlocal Engine</div>
+    <span class="ck-section-kicker">✨ Live Hyperlocal Engine</span>
     <div class="sw-section-head" style="margin:0 0 18px">
         <h2 class="sw-section-title" style="margin:0">How CraveKart Delivers Freshness</h2>
-        <a href="<%= ctx %>/restaurants?fast=true" class="muted" style="font-size:0.84rem;font-weight:800;color:var(--brand)">Try Express Delivery →</a>
+        <a href="<%= ctx %>/restaurants?fast=true" class="btn btn-outline btn-sm" style="border-color:rgba(255,82,0,0.28);color:var(--brand)">⚡ Try Express Delivery →</a>
     </div>
     <div class="ck-how-grid">
         <div class="ck-step-card">
-            <span class="ck-step-num">01</span>
-            <div class="ck-step-icon">🍽️</div>
-            <strong style="font-size:1.05rem;display:block">Mood-Matched Menus</strong>
-            <p class="muted" style="margin:8px 0 0;font-size:0.86rem;line-height:1.55">Pick a craving mood, customize spice level &amp; toppings, or share a live group cart link with friends.</p>
+            <div>
+                <div class="ck-step-top">
+                    <div class="ck-step-icon">🍽️</div>
+                    <span class="ck-step-pill">STEP 01</span>
+                </div>
+                <strong style="font-size:1.1rem;display:block;margin-top:14px">Mood-Matched Menus</strong>
+                <p class="muted" style="margin:8px 0 0;font-size:0.86rem;line-height:1.58">Pick a craving mood, customize spice level &amp; toppings, or share a live group cart link with friends.</p>
+            </div>
             <span class="ck-step-badge">🎛️ Taste Tuner + Group Cart</span>
         </div>
         <div class="ck-step-card">
-            <span class="ck-step-num">02</span>
-            <div class="ck-step-icon">⚡</div>
-            <strong style="font-size:1.05rem;display:block">Auto-Dispatched Riders</strong>
-            <p class="muted" style="margin:8px 0 0;font-size:0.86rem;line-height:1.55">Kitchen Kanban syncs prep countdown in real time while the nearest online partner locks your route in under 30s.</p>
+            <div>
+                <div class="ck-step-top">
+                    <div class="ck-step-icon">⚡</div>
+                    <span class="ck-step-pill">STEP 02</span>
+                </div>
+                <strong style="font-size:1.1rem;display:block;margin-top:14px">Auto-Dispatched Riders</strong>
+                <p class="muted" style="margin:8px 0 0;font-size:0.86rem;line-height:1.58">Kitchen Kanban syncs prep countdown in real time while the nearest online partner locks your route in under 30s.</p>
+            </div>
             <span class="ck-step-badge">⏱ &lt; 30s Smart Dispatch</span>
         </div>
         <div class="ck-step-card">
-            <span class="ck-step-num">03</span>
-            <div class="ck-step-icon">🛵</div>
-            <strong style="font-size:1.05rem;display:block">Live Map Theatre &amp; OTP</strong>
-            <p class="muted" style="margin:8px 0 0;font-size:0.86rem;line-height:1.55">Watch your rider glide over real OSRM roads with live bearing rotation, ETA rings &amp; 4-digit OTP safety.</p>
+            <div>
+                <div class="ck-step-top">
+                    <div class="ck-step-icon">🛵</div>
+                    <span class="ck-step-pill">STEP 03</span>
+                </div>
+                <strong style="font-size:1.1rem;display:block;margin-top:14px">Live Map Theatre &amp; OTP</strong>
+                <p class="muted" style="margin:8px 0 0;font-size:0.86rem;line-height:1.58">Watch your rider glide over real OSRM roads with live bearing rotation, ETA rings &amp; 4-digit OTP safety.</p>
+            </div>
             <span class="ck-step-badge">📡 2s GPS Telemetry + OTP</span>
         </div>
     </div>
@@ -795,39 +807,48 @@
 
 <!-- Diner Love Stories Band -->
 <section class="ck-love-band">
-    <div class="ck-section-kicker">💬 Verified Order Stories</div>
+    <span class="ck-section-kicker">💬 Verified Order Stories</span>
     <div class="sw-section-head" style="margin:0 0 18px">
         <h2 class="sw-section-title" style="margin:0">Loved Across Bengaluru, Mumbai, Hyderabad &amp; NCR</h2>
         <span class="status-chip status-DELIVERED">★ 4.9 Average Diner Score</span>
     </div>
     <div class="grid-3">
         <article class="ck-story-card">
-            <p class="ck-story-quote">“Watched my Hyderabadi biryani glide around BTM signal in real time — arrived piping hot in 19 mins flat.”</p>
+            <div>
+                <div class="ck-story-stars" aria-label="5 out of 5 stars">★★★★★</div>
+                <p class="ck-story-quote">“Watched my Hyderabadi biryani glide around BTM signal in real time — arrived piping hot in 19 mins flat.”</p>
+            </div>
             <div class="ck-diner-head">
                 <div class="ck-diner-avatar">AR</div>
                 <div>
                     <strong style="display:block;font-size:0.9rem">Ananya R. · Koramangala</strong>
-                    <span class="muted" style="font-size:0.76rem">★ 5.0 · Biryani Express · 19m</span>
+                    <span class="muted" style="font-size:0.76rem">Verified Order · Biryani Express · 19m</span>
                 </div>
             </div>
         </article>
         <article class="ck-story-card">
-            <p class="ck-story-quote">“Mood engine + CRAVE100 saved ₹140 on our Friday team feast. The live group cart link made ordering effortless.”</p>
+            <div>
+                <div class="ck-story-stars" aria-label="5 out of 5 stars">★★★★★</div>
+                <p class="ck-story-quote">“Mood engine + CRAVE100 saved ₹140 on our Friday team feast. The live group cart link made ordering effortless.”</p>
+            </div>
             <div class="ck-diner-head">
                 <div class="ck-diner-avatar">RM</div>
                 <div>
                     <strong style="display:block;font-size:0.9rem">Rohan M. · Indiranagar</strong>
-                    <span class="muted" style="font-size:0.76rem">★ 4.9 · Team Feast · Saved ₹140</span>
+                    <span class="muted" style="font-size:0.76rem">Verified Order · Team Feast · Saved ₹140</span>
                 </div>
             </div>
         </article>
         <article class="ck-story-card">
-            <p class="ck-story-quote">“Delivery OTP + dark mode late-night browsing feels leagues ahead of every other food delivery app.”</p>
+            <div>
+                <div class="ck-story-stars" aria-label="5 out of 5 stars">★★★★★</div>
+                <p class="ck-story-quote">“Delivery OTP + dark mode late-night browsing feels leagues ahead of every other food delivery app.”</p>
+            </div>
             <div class="ck-diner-head">
                 <div class="ck-diner-avatar">MK</div>
                 <div>
                     <strong style="display:block;font-size:0.9rem">Meera K. · Bandra West</strong>
-                    <span class="muted" style="font-size:0.76rem">★ 5.0 · Late-Night Express</span>
+                    <span class="muted" style="font-size:0.76rem">Verified Order · Late-Night Express</span>
                 </div>
             </div>
         </article>
@@ -836,26 +857,42 @@
 
 <!-- Band 4: Destination Cities & Cuisine Explorer -->
 <section class="ck-explore-showcase">
-    <div class="ck-section-kicker">🧭 Explore Hubs &amp; Cravings</div>
+    <span class="ck-section-kicker">🧭 Explore Hubs &amp; Cravings</span>
     <h2 class="sw-section-title" style="margin:0 0 6px">Explore Cities &amp; Cuisines</h2>
     <p class="muted" style="margin:0;font-size:0.86rem">Jump straight into trending neighbourhoods or filter instantly by your favourite cuisine.</p>
 
     <div class="ck-city-grid">
         <a href="<%= ctx %>/restaurants?city=Bengaluru" class="ck-city-card <%= "Bengaluru".equalsIgnoreCase(selectedCity) ? "active" : "" %>">
-            <strong><span>🏙️ Bengaluru</span><span style="color:var(--brand)">→</span></strong>
-            <small>Indiranagar, Koramangala &amp; BTM</small>
+            <div class="ck-city-emblem">🏙️</div>
+            <div class="ck-city-info">
+                <strong>Bengaluru</strong>
+                <small>Indiranagar, Koramangala &amp; BTM</small>
+            </div>
+            <span class="ck-city-arrow">→</span>
         </a>
         <a href="<%= ctx %>/restaurants?city=Mumbai" class="ck-city-card <%= "Mumbai".equalsIgnoreCase(selectedCity) ? "active" : "" %>">
-            <strong><span>🌊 Mumbai</span><span style="color:var(--brand)">→</span></strong>
-            <small>Bandra West, Lower Parel &amp; Andheri</small>
+            <div class="ck-city-emblem">🌊</div>
+            <div class="ck-city-info">
+                <strong>Mumbai</strong>
+                <small>Bandra West, Lower Parel &amp; Andheri</small>
+            </div>
+            <span class="ck-city-arrow">→</span>
         </a>
         <a href="<%= ctx %>/restaurants?city=Hyderabad" class="ck-city-card <%= "Hyderabad".equalsIgnoreCase(selectedCity) ? "active" : "" %>">
-            <strong><span>🍛 Hyderabad</span><span style="color:var(--brand)">→</span></strong>
-            <small>Hitech City, Jubilee Hills &amp; Gachibowli</small>
+            <div class="ck-city-emblem">🍛</div>
+            <div class="ck-city-info">
+                <strong>Hyderabad</strong>
+                <small>Hitech City, Jubilee &amp; Gachibowli</small>
+            </div>
+            <span class="ck-city-arrow">→</span>
         </a>
         <a href="<%= ctx %>/restaurants?city=Delhi+NCR" class="ck-city-card <%= "Delhi NCR".equalsIgnoreCase(selectedCity) ? "active" : "" %>">
-            <strong><span>🏛️ Delhi NCR</span><span style="color:var(--brand)">→</span></strong>
-            <small>Connaught Place, Gurugram &amp; Noida</small>
+            <div class="ck-city-emblem">🏛️</div>
+            <div class="ck-city-info">
+                <strong>Delhi NCR</strong>
+                <small>Connaught Place, Gurugram &amp; Noida</small>
+            </div>
+            <span class="ck-city-arrow">→</span>
         </a>
     </div>
 

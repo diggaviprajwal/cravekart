@@ -172,11 +172,11 @@
     </a>
 </nav>
 
-<script src="<%= fCtx %>/js/motion.js"></script>
-<script src="<%= fCtx %>/js/ui-kit.js"></script>
-<script src="<%= fCtx %>/js/map-service.js"></script>
-<script src="<%= fCtx %>/js/app.js"></script>
-<script src="<%= fCtx %>/js/i18n.js"></script>
+<script src="<%= fCtx %>/js/motion.js?v=20261209c"></script>
+<script src="<%= fCtx %>/js/ui-kit.js?v=20261209c"></script>
+<script src="<%= fCtx %>/js/map-service.js?v=20261209c"></script>
+<script src="<%= fCtx %>/js/app.js?v=20261209c"></script>
+<script src="<%= fCtx %>/js/i18n.js?v=20261209c"></script>
 <script>
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('<%= fCtx %>/sw.js').catch(function () {});

@@ -40,7 +40,7 @@
     <link rel="icon" type="image/svg+xml" href="<%= ctx %>/images/logo.svg">
     <link rel="manifest" href="<%= ctx %>/manifest.json">
     <script>if (localStorage.getItem('cravekart_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
-    <link rel="stylesheet" href="<%= ctx %>/css/style.css">
+    <link rel="stylesheet" href="<%= ctx %>/css/style.css?v=20261209c">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">

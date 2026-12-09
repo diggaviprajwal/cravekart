@@ -1,14 +1,15 @@
 /**
  * CraveKart Offline App Shell Service Worker
+ * Uses network-first for CSS/JS so updated styles & scripts always take effect immediately.
  */
-var CACHE_NAME = 'cravekart-shell-v8';
+var CACHE_NAME = 'cravekart-shell-v11';
 var SHELL_ASSETS = [
-  './css/style.css',
-  './js/motion.js',
-  './js/ui-kit.js',
-  './js/app.js',
-  './js/map-service.js',
-  './js/i18n.js',
+  './css/style.css?v=20261209c',
+  './js/motion.js?v=20261209c',
+  './js/ui-kit.js?v=20261209c',
+  './js/app.js?v=20261209c',
+  './js/map-service.js?v=20261209c',
+  './js/i18n.js?v=20261209c',
   './images/logo.svg',
   './manifest.json'
 ];
@@ -36,7 +37,21 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
   var url = event.request.url;
-  if (url.indexOf('/css/') !== -1 || url.indexOf('/js/') !== -1 || url.indexOf('/images/') !== -1) {
+  if (url.indexOf('/css/') !== -1 || url.indexOf('/js/') !== -1) {
+    event.respondWith(
+      fetch(event.request).then(function (resp) {
+        if (resp && resp.status === 200) {
+          var copy = resp.clone();
+          caches.open(CACHE_NAME).then(function (c) { c.put(event.request, copy); });
+        }
+        return resp;
+      }).catch(function () {
+        return caches.match(event.request);
+      })
+    );
+    return;
+  }
+  if (url.indexOf('/images/') !== -1) {
     event.respondWith(
       caches.match(event.request).then(function (cached) {
         return cached || fetch(event.request).then(function (resp) {
