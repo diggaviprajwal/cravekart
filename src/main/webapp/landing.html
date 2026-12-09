@@ -275,14 +275,18 @@ h1{font-size:clamp(42px,5.1vw,76px);letter-spacing:-.045em;line-height:1.02;colo
 .sig-callout.c1{left:2%;top:22%}.sig-callout.c2{right:0%;top:30%}.sig-callout.c3{left:24%;top:6%}
 
 /* south — clean 3D scrollable tawa masala dosa */
-#south{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding-top:130px}
+#south{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding:130px 0 110px}
 .southart{position:relative;aspect-ratio:1;perspective:1200px}
 .leaf{position:absolute;inset:6% 12%;z-index:1;border-radius:100% 8% 100% 8%;background:repeating-linear-gradient(125deg,#ffffff00 0 22px,#ffffff14 22px 24px),linear-gradient(135deg,#4c8b2b,#1f5420);rotate:-8deg;box-shadow:var(--sh2);will-change:transform}
 #dosaMain{position:relative;z-index:3;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 24px #0006);will-change:transform}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}.duo figure{background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--sh)}.duo img{width:100%;height:150px;object-fit:cover}.duo figcaption{padding:10px 16px;font-weight:800;font-size:14px}
+.south-specs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.south-specs span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid rgba(255,107,15,.16);box-shadow:0 6px 14px -8px rgba(74,26,0,.22);font-size:12px;font-weight:700;color:var(--ink)}
+.south-specs b{color:var(--or2)}
+.south-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 26px}.duo figure{background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--sh);border:1px solid rgba(255,107,15,.1);transition:transform .35s var(--ease),box-shadow .35s var(--ease);cursor:pointer}.duo figure:hover{transform:translateY(-4px);box-shadow:var(--sh2)}.duo img{width:100%;height:150px;object-fit:cover;transition:transform .5s var(--ease)}.duo figure:hover img{transform:scale(1.06)}.duo figcaption{padding:11px 16px;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:space-between}.duo figcaption small{font-size:11px;font-weight:700;color:var(--or2)}
 
 /* table */
-#table{padding:120px 0;overflow:hidden}.tgrid{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:center}
+#table{padding:150px 0 130px;margin-top:36px;overflow:clip}.tgrid{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:center}
 #tn{font-size:34px;margin:30px 0 6px;color:var(--or2)}#td{color:var(--grey);min-height:52px;max-width:36ch}
 #table .arrows,.arrows{display:flex;gap:10px;align-items:center}#table .arrows{margin:20px 0 12px}#ci{font-weight:800;margin-left:8px}
 .tstage{width:min(100%,620px);aspect-ratio:1;margin-inline:auto;perspective:1500px;touch-action:pan-y;cursor:grab;user-select:none}.tstage:active{cursor:grabbing}
@@ -776,8 +780,9 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  <div class="southart" id="southStage"><div class="leaf" id="southLeaf"></div><img id="dosaMain" data-img="masala-dosa" alt="Masala dosa with sambar and chutney" loading="lazy"></div>
  <div><p class="kicker">South Indian specialities</p><h2 id="southH" class="rv">Crisp, golden,<br>straight off the tawa.</h2>
   <p class="lead">Crisp dosas, fluffy idlis, filter-coffee mornings.</p>
-  <div class="duo"><figure class="reveal"><img data-img="idli" alt="Dosa and idli on a banana leaf" loading="lazy"><figcaption>Idli &amp; dosa</figcaption></figure><figure class="reveal"><img data-img="meals" alt="A spread of South Indian meals" loading="lazy"><figcaption>Meals on a leaf</figcaption></figure></div>
-  <button class="btn ghost" data-filter="South Indian">Explore South Indian</button></div>
+  <div class="south-specs"><span><b>240°C</b> Cast-Iron Tawa</span><span><b>Pure</b> Cow Ghee</span><span><b>3</b> Fresh Chutneys</span></div>
+  <div class="duo"><figure class="reveal" data-filter="South Indian"><img data-img="idli" alt="Dosa and idli on a banana leaf" loading="lazy"><figcaption>Idli &amp; dosa <small>Soft steamed</small></figcaption></figure><figure class="reveal" data-filter="South Indian"><img data-img="meals" alt="A spread of South Indian meals" loading="lazy"><figcaption>Meals on a leaf <small>Festive thali</small></figcaption></figure></div>
+  <div class="south-actions"><button class="btn ghost" data-filter="South Indian">Explore South Indian</button><a class="btn pri" href="restaurants?q=Masala+Dosa" data-app="/restaurants?q=Masala+Dosa">Order Masala Dosa →</a></div></div>
 </section>
 
 <section id="table" aria-labelledby="tabH">
@@ -5064,7 +5069,7 @@ document.addEventListener("click",e=>{
  if(!e.target.closest("#search"))res.classList.remove("open");
  if(!e.target.closest("#nav"))closeNav();
  const t=e.target.closest("button");
- if(!t){const dishEl=e.target.closest("[data-dish]");if(dishEl)showDish(dishEl.dataset.dish);return}
+ if(!t){const dishEl=e.target.closest("[data-dish]");if(dishEl)showDish(dishEl.dataset.dish);const filtEl=e.target.closest("[data-filter]");if(filtEl){closeNav();applyFilter(filtEl.dataset.filter)}return}
  const d=t.dataset;
  if(d.filter!==undefined){closeNav();applyFilter(d.filter)}
  else if(d.info){closeNav();info(d.info)}
@@ -5083,15 +5088,15 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeNav()});
 
 /* ---------- craving table ---------- */
-const tb=$("#tb"),st=$("#st"),N=D.table.length,step=360/N;let cur=0,rot=0,drag=null,raf=0;
+const tb=$("#tb"),st=$("#st"),N=D.table.length,step=360/N;let cur=0,rot=0,srot=0,drag=null,raf=0;
 tb.innerHTML=D.table.map(n=>`<div class="dish">${img(dish(n).img,n)}</div>`).join("");const plates=[...tb.children];
-function lay(){const R=tb.offsetWidth*.35;plates.forEach((p,i)=>p.style.transform=`rotate(${i*step+rot}deg) translateY(${-R}px) rotate(${-(i*step+rot)}deg)`)}
-function spin(to){cancelAnimationFrame(raf);if(reduce){rot=to;lay();return}const a=rot,t0=performance.now();const run=t=>{const k=clamp((t-t0)/700),ease=1-Math.pow(1-k,3);rot=a+(to-a)*ease;lay();if(k<1)raf=requestAnimationFrame(run)};raf=requestAnimationFrame(run)}
-function pickPlate(i,extraSpins){cur=(i%N+N)%N;const base=-cur*step;let diff=((base-rot)%360+540)%360-180;if(extraSpins)diff-=360*extraSpins;spin(rot+diff);const d=dish(D.table[cur]);$("#tn").textContent=d.n;$("#td").textContent=d.d;$("#ci").textContent=String(cur+1).padStart(2,"0")+" / "+String(N).padStart(2,"0");const ob=$("#orderTableBtn");if(ob){ob.href=appUrl("/restaurants?q="+encodeURIComponent(d.n));ob.textContent="Order "+d.n+" →"}plates.forEach((p,j)=>p.classList.toggle("on",j===cur))}
+function lay(){const R=tb.offsetWidth*.35,a=rot+srot;plates.forEach((p,i)=>p.style.transform=`rotate(${i*step+a}deg) translateY(${-R}px) rotate(${-(i*step+a)}deg)`)}
+function spin(to){cancelAnimationFrame(raf);raf=0;if(reduce){rot=to;lay();return}const a=rot,t0=performance.now();const run=t=>{const k=clamp((t-t0)/700),ease=1-Math.pow(1-k,3);rot=a+(to-a)*ease;lay();if(k<1)raf=requestAnimationFrame(run);else raf=0};raf=requestAnimationFrame(run)}
+function pickPlate(i,extraSpins){rot+=srot;srot=0;cur=(i%N+N)%N;const base=-cur*step;let diff=((base-rot)%360+540)%360-180;if(extraSpins)diff-=360*extraSpins;spin(rot+diff);const d=dish(D.table[cur]);$("#tn").textContent=d.n;$("#td").textContent=d.d;$("#ci").textContent=String(cur+1).padStart(2,"0")+" / "+String(N).padStart(2,"0");const ob=$("#orderTableBtn");if(ob){ob.href=appUrl("/restaurants?q="+encodeURIComponent(d.n));ob.textContent="Order "+d.n+" →"}plates.forEach((p,j)=>p.classList.toggle("on",j===cur))}
 $("#pv").onclick=()=>pickPlate(cur-1);$("#nx").onclick=()=>pickPlate(cur+1);
 if($("#spinBtn"))$("#spinBtn").onclick=()=>{const rIdx=(cur+1+Math.floor(Math.random()*(N-1)))%N;pickPlate(rIdx,2);setTimeout(()=>toast("🎰 Craving Pick: "+D.table[rIdx]+"!"),720)};
 const ang=e=>{const r=st.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
-st.onpointerdown=e=>{cancelAnimationFrame(raf);drag={a:ang(e),r:rot};st.setPointerCapture(e.pointerId)};
+st.onpointerdown=e=>{rot+=srot;srot=0;cancelAnimationFrame(raf);drag={a:ang(e),r:rot};st.setPointerCapture(e.pointerId)};
 st.onpointermove=e=>{if(drag){let delta=ang(e)-drag.a;delta=((delta+540)%360)-180;rot=drag.r+delta;lay()}};
 st.onpointerup=st.onpointercancel=()=>{if(drag){drag=null;pickPlate(Math.round(-rot/step))}};
 pickPlate(0);
@@ -5199,7 +5204,7 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
   if(near($("#restaurants"))){const rr=$("#rgrid").getBoundingClientRect(),c=clamp((rr.top+rr.height/2)/innerHeight-.5,-.6,.6);$("#rgrid").style.transform=`perspective(1500px) rotateX(${c*-5.5}deg)`}
   if(near($("#cats"))){$$("#cats .cat").forEach((el,i)=>{const cr=$("#cats").getBoundingClientRect(),p=clamp((innerHeight-cr.top)/(innerHeight+cr.height));el.style.transform=`translate3d(0,${Math.sin(p*Math.PI*2+i*.5)*6}px,0)`})}
   if(near($("#oracle"))&&$("#oracleCard")){const or=$("#oracle").getBoundingClientRect(),c=clamp((or.top+or.height/2)/innerHeight-.5,-.6,.6);$("#oracleCard").style.transform=`perspective(1300px) rotateX(${c*-6}deg) rotateY(${px*6}deg)`}
-  if(!drag&&!raf&&near($("#table"))){const tr=$("#table").getBoundingClientRect(),p=clamp((innerHeight-tr.top)/(innerHeight+tr.height));tb.style.transform=`rotateX(${52+(p-.5)*8}deg) rotateY(${(p-.5)*9}deg) rotate(${(p-.5)*14}deg)`}
+  if(!drag&&!raf&&near($("#table"))){const tr=$("#table").getBoundingClientRect(),p=clamp((innerHeight-tr.top)/(innerHeight+tr.height));tb.style.transform=`rotateX(${52+(p-.5)*8}deg) rotateY(${(p-.5)*8}deg)`;srot=(p-.5)*140;lay()}
   if(near($("#metalSec"))&&$("#mcard")&&!$("#mcard").classList.contains("flipped")&&!$("#mcard").dataset.hovering){const mr=$("#metalSec").getBoundingClientRect(),c=clamp((mr.top+mr.height/2)/innerHeight-.5,-.6,.6);$("#mcard").style.transform=`rotateX(${c*-14}deg) rotateY(${px*16}deg)`}
   if(near($("#liveTheatre"))){const lr=$("#liveTheatre").getBoundingClientRect(),c=((lr.top+lr.height/2)/innerHeight-.5);$("#liveTheatre").style.transform=`perspective(1500px) rotateX(${c*-5}deg) rotateY(${px*4}deg)`}
   if(near($("#end"))){const r=$("#end").getBoundingClientRect(),k=clamp((innerHeight-r.top)/innerHeight);$("#endH").style.transform=`perspective(900px) rotateX(${(1-k)*42+py*-6}deg) rotateY(${px*8}deg)`}
