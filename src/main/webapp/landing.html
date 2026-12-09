@@ -274,11 +274,24 @@ h1{font-size:clamp(42px,5.1vw,76px);letter-spacing:-.045em;line-height:1.02;colo
 .sig-callout.hot{border-color:#fff;color:var(--go);box-shadow:0 0 24px rgba(255,107,15,.7)}
 .sig-callout.c1{left:2%;top:22%}.sig-callout.c2{right:0%;top:30%}.sig-callout.c3{left:24%;top:6%}
 
-/* south */
-#south{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding-top:130px}
-.southart{position:relative;aspect-ratio:1}.leaf{position:absolute;inset:6% 12%;border-radius:100% 8% 100% 8%;background:repeating-linear-gradient(125deg,#ffffff00 0 22px,#ffffff14 22px 24px),linear-gradient(135deg,#4c8b2b,#1f5420);rotate:-8deg;box-shadow:var(--sh2)}
-.southart img{position:absolute;inset:0;width:100%;filter:drop-shadow(0 30px 24px #0006)}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}.duo figure{background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--sh)}.duo img{width:100%;height:150px;object-fit:cover}.duo figcaption{padding:10px 16px;font-weight:800;font-size:14px}
+/* south — 3D scrollable masala dosa & ending plated lock */
+#south{height:240vh;position:relative;margin-top:90px;background:radial-gradient(circle at 26% 52%,rgba(92,163,48,.12),transparent 56%),linear-gradient(180deg,var(--cream),#f4ece0 52%,var(--cream));overflow:clip}
+#south .pin{display:grid;grid-template-columns:1.04fr .96fr;gap:clamp(28px,4vw,56px);align-items:center;padding:88px max(24px,calc((100% - 1240px)/2)) 24px;perspective:1600px}
+.southart{position:relative;aspect-ratio:1;width:min(100%,540px);margin-inline:auto;transform-style:preserve-3d}
+.leaf{position:absolute;inset:7% 12%;border-radius:100% 8% 100% 8%;background:repeating-linear-gradient(125deg,#ffffff00 0 22px,#ffffff14 22px 24px),linear-gradient(135deg,#4c8b2b,#1f5420);rotate:-8deg;box-shadow:var(--sh2);will-change:transform;transition:box-shadow .35s}
+#dosaMain{position:absolute;inset:3%;width:94%;z-index:4;filter:drop-shadow(0 30px 26px rgba(42,24,8,.34));will-change:transform}
+.south-sat{position:absolute;z-index:6;border-radius:22px;background:rgba(255,255,255,.94);padding:7px;box-shadow:0 22px 36px -14px rgba(42,24,8,.32);border:1px solid rgba(255,255,255,.85);will-change:transform;pointer-events:none}
+.south-sat img{width:100%;height:100%;object-fit:contain}
+.south-sat.s1{width:88px;height:88px;right:0;top:10%}
+.south-sat.s2{width:82px;height:82px;left:0;bottom:10%}
+.dosa-lock-pill{position:absolute;left:50%;bottom:2%;transform:translateX(-50%) translateY(14px) scale(.92);z-index:8;background:rgba(24,10,4,.88);backdrop-filter:blur(10px);color:#fff;font-size:12px;font-weight:800;padding:8px 16px;border-radius:99px;border:1px solid rgba(255,184,31,.45);box-shadow:0 18px 34px -10px rgba(0,0,0,.45);white-space:nowrap;opacity:0;pointer-events:none;transition:all .45s var(--ease)}
+.dosa-lock-pill.done{opacity:1;transform:translateX(-50%) translateY(0) scale(1);color:var(--go)}
+.dosa-bar{height:5px;border-radius:99px;background:var(--peach);margin:14px 0 12px;overflow:hidden;max-width:360px}
+.dosa-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#4c8b2b,var(--or));border-radius:99px}
+.dosa-steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.dosa-steps button{padding:7px 12px;border-radius:99px;background:#fff;box-shadow:var(--sh);font-size:12px;font-weight:700;color:var(--grey);transition:.25s}
+.dosa-steps button.on{background:#1f5420;color:#fff;transform:translateY(-2px)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.duo figure{background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--sh);transition:transform .45s var(--ease),box-shadow .45s}.duo figure.pop{transform:translateY(-5px);box-shadow:var(--sh2)}.duo img{width:100%;height:138px;object-fit:cover}.duo figcaption{padding:10px 16px;font-weight:800;font-size:14px}
 
 /* table */
 #table{padding:120px 0;overflow:hidden}.tgrid{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:center}
@@ -347,8 +360,8 @@ h1{font-size:clamp(42px,5.1vw,76px);letter-spacing:-.045em;line-height:1.02;colo
 .mcard-swatches button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
 .mcard-input{width:100%;height:46px;border-radius:99px;border:1px solid rgba(255,184,31,.3);background:rgba(255,255,255,.08);color:#fff;padding:0 18px;font-weight:700;outline:none}
 .mcard-input::placeholder{color:#f3d9c488}
-.util-dock{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:42;display:flex;gap:8px;flex-wrap:wrap}
-.util-pill{padding:9px 14px;border-radius:99px;background:rgba(28,14,7,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff7ec;border:1px solid rgba(255,184,31,.28);font-size:12px;font-weight:800;box-shadow:0 14px 28px -10px rgba(0,0,0,.45);display:inline-flex;align-items:center;gap:6px;transition:transform .22s var(--ease),background .22s}
+.util-dock{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:42;display:flex;gap:6px;flex-wrap:wrap;opacity:.76;transition:opacity .25s}.util-dock:hover{opacity:1}
+.util-pill{padding:7px 11px;border-radius:99px;background:rgba(28,14,7,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff7ec;border:1px solid rgba(255,184,31,.24);font-size:11px;font-weight:700;box-shadow:0 12px 24px -10px rgba(0,0,0,.4);display:inline-flex;align-items:center;gap:5px;transition:transform .22s var(--ease),background .22s}
 .util-pill:hover{transform:translateY(-2px);background:var(--or)}
 .util-pill[aria-pressed=true]{background:var(--grad);border-color:transparent}
 
@@ -506,7 +519,8 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  .r0 .bg{height:64%}
  #cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.minis{grid-template-columns:1fr 1fr}
  .rgrid,.live-rest-grid,.featgrid,.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
- #south,.tgrid,.theatre-shell,.cinema-grid,.oracle-box,.vault-card,.metal-studio{grid-template-columns:minmax(0,1fr)}.dgrid{grid-template-columns:1fr 1fr}.dc.big{grid-column:span 2;grid-row:auto}
+ #south{height:auto;padding:70px 20px}#south .pin{position:static;height:auto;grid-template-columns:minmax(0,1fr);padding:0;gap:28px}.southart{width:min(86vw,410px)}
+ #south .pin,.tgrid,.theatre-shell,.cinema-grid,.oracle-box,.vault-card,.metal-studio{grid-template-columns:minmax(0,1fr)}.dgrid{grid-template-columns:1fr 1fr}.dc.big{grid-column:span 2;grid-row:auto}
  .fgrid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:580px){
@@ -533,7 +547,7 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 .flat #reel .pin{position:static;height:auto;padding:40px 0}.flat #trkview{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.flat .pn{scroll-snap-align:center;height:380px;width:min(76vw,340px)}.flat .bar{display:none}
 .flat #book{height:auto;padding-top:60px}.flat #book .pin{position:static;height:auto;padding:30px 0}.flat .bw{width:100%;height:auto;perspective:none}.flat .bk{position:static;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 20px 30px;transform:none}
 .flat .fc{position:static;flex:0 0 min(74vw,300px);height:380px;transform:none;border-radius:24px;backface-visibility:visible;scroll-snap-align:center}.flat .chips{margin-top:0;padding:0 16px}
-.calm #signature{height:auto}.calm #signature .pin,.calm #app .pin{position:static;height:auto;min-height:100svh}.calm #app{height:auto}.calm #steps li{opacity:1}
+.calm #signature,.calm #south{height:auto}.calm #signature .pin,.calm #south .pin,.calm #app .pin{position:static;height:auto;min-height:100svh}.calm #app{height:auto}.calm #steps li{opacity:1}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -733,16 +747,8 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
    <button type="button" data-rescat="Burgers" aria-pressed="false">🍔 Burgers</button>
    <button type="button" data-rescat="Desserts" aria-pressed="false">🍨 Desserts</button>
   </div>
-  <button type="button" class="btn sm ghost" id="syncLiveGpsBtn" onclick="syncLandingGpsDistances()">📡 Sort Live by My GPS</button>
  </div>
  <div class="rgrid" id="rgrid"></div>
- <div id="liveRestSection" hidden>
-  <div class="live-rest-head">
-   <strong><span class="live-dot-sm"></span> Live Open Kitchens Near You <span id="liveRestGpsTag" class="hint" style="font-weight:600"></span></strong>
-   <a class="hint" href="restaurants" data-live-href="/restaurants" style="font-weight:800;color:var(--or2)">See all live restaurants →</a>
-  </div>
-  <div class="live-rest-grid" id="liveRestGrid"></div>
- </div>
 </section>
 
 <section id="signature" aria-labelledby="sigH">
@@ -779,12 +785,35 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  </div>
 </section>
 
-<section id="south" class="wrap" aria-labelledby="southH">
- <div class="southart"><div class="leaf"></div><img data-img="masala-dosa" alt="Masala dosa with sambar and chutney" class="par" loading="lazy"></div>
- <div><p class="kicker">South Indian specialities</p><h2 id="southH" class="rv">Crisp, golden,<br>straight off the tawa.</h2>
-  <p class="lead">Crisp dosas, fluffy idlis, filter-coffee mornings.</p>
-  <div class="duo"><figure class="reveal"><img data-img="idli" alt="Dosa and idli on a banana leaf" loading="lazy"><figcaption>Idli &amp; dosa</figcaption></figure><figure class="reveal"><img data-img="meals" alt="A spread of South Indian meals" loading="lazy"><figcaption>Meals on a leaf</figcaption></figure></div>
-  <button class="btn ghost" data-filter="South Indian">Explore South Indian</button></div>
+<section id="south" aria-labelledby="southH">
+ <div class="pin">
+  <div class="southart" id="southStage">
+   <div class="leaf" id="southLeaf"></div>
+   <img id="dosaMain" data-img="masala-dosa" alt="Masala dosa with sambar and chutney" loading="lazy">
+   <div class="south-sat s1" id="southSat1"><img data-img="idli" alt="Steamed idli" loading="lazy"></div>
+   <div class="south-sat s2" id="southSat2"><img data-img="bowl-raita" alt="Cooling coconut chutney" loading="lazy"></div>
+   <div class="dosa-lock-pill" id="dosaEndPill">✨ Ghee Roast Crisp Locked · Plated on Leaf ✓</div>
+  </div>
+  <div>
+   <p class="kicker">South Indian specialities · 3D tawa spin</p>
+   <h2 id="southH" class="rv">Crisp, golden,<br>straight off the tawa.</h2>
+   <p class="lead">Scroll to rotate the tawa-fresh ghee masala dosa 360° and settle onto the banana leaf.</p>
+   <div class="dosa-bar"><i id="dosaProgFill"></i></div>
+   <div class="dosa-steps" id="dosaSteps">
+    <button type="button" data-dstep="0" class="on">1. Cast-Iron Tawa Heat</button>
+    <button type="button" data-dstep="1">2. Ghee Roast 360° Spin</button>
+    <button type="button" data-dstep="2">3. Plated on Leaf ✓</button>
+   </div>
+   <div class="duo" id="southDuo">
+    <figure class="reveal"><img data-img="idli" alt="Dosa and idli on a banana leaf" loading="lazy"><figcaption>Idli &amp; dosa</figcaption></figure>
+    <figure class="reveal"><img data-img="meals" alt="A spread of South Indian meals" loading="lazy"><figcaption>Meals on a leaf</figcaption></figure>
+   </div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn ghost" data-filter="South Indian">Explore South Indian</button>
+    <button type="button" class="btn sm mag" id="spinDosaBtn">↻ Spin Dosa 360°</button>
+   </div>
+  </div>
+ </div>
 </section>
 
 <section id="table" aria-labelledby="tabH">
@@ -5015,44 +5044,6 @@ $("#resFilterBar").onclick=e=>{
 };
 function showRes(i){const r=D.restaurants[i];modal(r.full||r.n,`<img src="${window.IMG[r.img]}" alt="" style="width:100%;height:190px;object-fit:cover;border-radius:18px;margin-bottom:14px"><p>${r.d} · <strong>${r.rating} ★</strong> · ${r.eta} · ${r.cost||""}.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${esc(appUrl("/restaurants?q="+encodeURIComponent(r.c)))}">Order ${esc(r.c)} Live →</a><button class="btn ghost" data-filterclose="${r.c}">Preview ${r.c}</button></div>`)}
 
-let liveRestaurantsCache=[];
-function renderLiveRestaurants(userLat,userLng){
- if(!liveRestaurantsCache.length)return;
- const haversine=(a1,o1,a2,o2)=>{const R=6371,dL=(a2-a1)*Math.PI/180,dO=(o2-o1)*Math.PI/180,x=Math.sin(dL/2)**2+Math.cos(a1*Math.PI/180)*Math.cos(a2*Math.PI/180)*Math.sin(dO/2)**2;return Math.round(R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*10)/10};
- const list=liveRestaurantsCache.filter(x=>x.open!==false).map(r=>{
-  if(userLat!=null&&r.lat!=null){
-   const km=haversine(userLat,userLng,r.lat,r.lng);
-   return{...r,distanceKm:km,etaMins:Math.max(12,Math.round(km*3.5)+12)};
-  }
-  return r;
- }).sort((a,b)=>a.distanceKm-b.distanceKm).slice(0,4);
- const grid=$("#liveRestGrid"),sec=$("#liveRestSection");
- if(!grid||!sec||!list.length)return;
- grid.innerHTML=list.map(r=>{
-  const imgUrl=r.imageUrl&&r.imageUrl.trim()?(r.imageUrl.startsWith("http")||r.imageUrl.startsWith("/")?r.imageUrl:appUrl("/"+r.imageUrl)):window.IMG["meals"];
-  return`<a class="live-rcard" href="${esc(appUrl("/restaurant?id="+r.id))}"><div class="lim"><img src="${esc(imgUrl)}" alt="${esc(r.name)}" loading="lazy" onerror="this.src=window.IMG['meals']"><span class="rpill star" style="position:absolute;top:10px;right:10px">★ ${esc(r.rating)}</span></div><div class="lbody"><div class="ltitle">${esc(r.name)}</div><div class="lsub">${esc(r.cuisine||"Multi-cuisine")} · ${esc(r.city||"")}</div><div class="lfoot"><span>⏱ ${esc(r.etaMins)} mins · ${esc(r.distanceKm)} km</span><span>Menu →</span></div></div></a>`;
- }).join("");
- sec.hidden=false;
- bind3dTilt("#liveRestGrid .live-rcard");
-}
-window.syncLandingGpsDistances=()=>{
- const btn=$("#syncLiveGpsBtn"),tag=$("#liveRestGpsTag");
- if(!navigator.geolocation){toast("Location GPS not supported here");return}
- if(btn)btn.textContent="🛰️ Locating GPS...";
- navigator.geolocation.getCurrentPosition(pos=>{
-  const lat=pos.coords.latitude,lng=pos.coords.longitude;
-  if(btn)btn.textContent="📍 Sorted by Live GPS ✓";
-  if(tag)tag.textContent="· Sorted from your exact phone GPS ("+lat.toFixed(4)+", "+lng.toFixed(4)+")";
-  renderLiveRestaurants(lat,lng);
-  toast("Sorted kitchens from your exact live GPS!");
- },()=>{if(btn)btn.textContent="📡 Sort Live by My GPS";toast("Enable location permission to sort by live GPS")},{enableHighAccuracy:true,timeout:10000});
-};
-fetch(appUrl("/api/map?action=nearby")).then(r=>r.json()).then(d=>{
- if(!d||!d.ok||!Array.isArray(d.restaurants)||!d.restaurants.length)return;
- liveRestaurantsCache=d.restaurants;
- renderLiveRestaurants(null,null);
-}).catch(()=>{});
-
 /* ---------- interactive live order theatre preview ---------- */
 const THEATRE_STEPS=[
  {pct:18,eta:"⏱ ~22 mins left",spd:"0 km/h",dist:"3.8 km",pill:"🍳 KITCHEN FIRING · WSS",desc:"Order confirmed! The kitchen is sealing your hot meal while auto-dispatch assigns the nearest rider."},
@@ -5249,6 +5240,7 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
   if(near($("#liveTheatre"))){const lr=$("#liveTheatre").getBoundingClientRect(),c=((lr.top+lr.height/2)/innerHeight-.5);$("#liveTheatre").style.transform=`perspective(1500px) rotateX(${c*-5}deg) rotateY(${px*4}deg)`}
   if(near($("#end"))){const r=$("#end").getBoundingClientRect(),k=clamp((innerHeight-r.top)/innerHeight);$("#endH").style.transform=`perspective(900px) rotateX(${(1-k)*42+py*-6}deg) rotateY(${px*8}deg)`}
   if(near(sig)){const p=prog(sig);window.__renderSig3d&&window.__renderSig3d(p)}
+  if(near($("#south"))){const sp=innerWidth>980?prog($("#south")):1;window.__renderSouth3d&&window.__renderSouth3d(sp)}
   if(near(app)){if(innerWidth>700){const p=prog(app);phone.style.transform=`rotateY(${-28+p*52}deg) rotateX(${9-p*9}deg) rotateZ(${-3+p*6}deg)`;showScr(Math.min(shots.length-1,Math.floor(p*shots.length)))}
     else{const r=phone.parentNode.getBoundingClientRect(),p=clamp((innerHeight-r.top)/(innerHeight+r.height));phone.style.transform=`rotateY(${-20+p*40}deg) rotateX(4deg)`}}
   $$(".par").forEach(el=>{if(near(el.parentNode)){const r=el.parentNode.getBoundingClientRect();el.style.translate=`0 ${((r.top+r.height/2)/innerHeight-.5)*-40}px`}});
@@ -5607,6 +5599,46 @@ renderOracle();
  }
 })();
 
+/* ---------- 3D scrollable masala dosa + plated leaf ending ---------- */
+(function initSouth3D(){
+ const sec=$("#south"),main=$("#dosaMain"),leaf=$("#southLeaf"),s1=$("#southSat1"),s2=$("#southSat2");
+ const fill=$("#dosaProgFill"),pill=$("#dosaEndPill"),btn=$("#spinDosaBtn");
+ if(!sec||!main)return;
+ let curP=0,spinExtra=0,spinRaf=0;
+ function applySouth(p){
+  curP=p;
+  const k=clamp(p);
+  const done=k>=0.78;
+  const stepIdx=k<0.36?0:k<0.78?1:2;
+  $$("#dosaSteps button").forEach((b,i)=>b.classList.toggle("on",i===stepIdx));
+  if(fill)fill.style.width=Math.round(k*100)+"%";
+  if(pill)pill.classList.toggle("done",done);
+  $$("#southDuo figure").forEach(f=>f.classList.toggle("pop",done));
+  const e=Math.sin(k*Math.PI);
+  const deg=k*360+spinExtra;
+  main.style.transform=`perspective(1400px) rotateX(${24*(1-k)}deg) rotateY(${px*16+e*14}deg) rotate(${deg}deg) scale(${done?1.04:.78+k*.25})`;
+  if(leaf)leaf.style.transform=`perspective(1200px) rotateX(${10*k}deg) rotateY(${-px*10}deg) rotate(${-8+(k-.5)*14}deg)`;
+  if(s1)s1.style.transform=`translate3d(${e*26}px,${-e*24}px,80px) rotate(${e*14}deg) scale(${.78+k*.24})`;
+  if(s2)s2.style.transform=`translate3d(${-e*24}px,${e*22}px,95px) rotate(${-e*14}deg) scale(${.78+k*.24})`;
+ }
+ window.__renderSouth3d=applySouth;
+ $$("#dosaSteps button[data-dstep]").forEach(b=>{
+  b.onclick=()=>{
+   const targets=[.16,.55,.94];
+   const top=sec.offsetTop+(sec.offsetHeight-innerHeight)*targets[+b.dataset.dstep];
+   scrollTo({top,behavior:reduce?"auto":"smooth"});
+  };
+ });
+ if(btn)btn.onclick=()=>{
+  cancelAnimationFrame(spinRaf);
+  const from=spinExtra,to=spinExtra+360,t0=performance.now();
+  const run=t=>{const k=clamp((t-t0)/900),e=1-Math.pow(1-k,3);spinExtra=from+(to-from)*e;applySouth(curP);if(k<1)spinRaf=requestAnimationFrame(run)};
+  spinRaf=requestAnimationFrame(run);
+  window.__playChime&&window.__playChime(540);
+ };
+ applySouth(innerWidth>980?0:1);
+})();
+
 /* ---------- GSAP reveals + intro ---------- */
 setMood(0);paintDishes();size();
 function intro(){$("#loader").classList.add("done");
@@ -5623,7 +5655,6 @@ if(window.gsap&&window.ScrollTrigger&&!reduce){gsap.registerPlugin(ScrollTrigger
  [["#cats",".cat"],["#rgrid",".res"],[".sgrid",".sc"],[".dgrid",".dc"],[".featgrid",".feat-card"]].forEach(([p,c])=>gsap.from($$(c,$(p)),{y:80,opacity:0,rotationX:-38,transformPerspective:900,duration:1,stagger:.09,ease:"power3.out",scrollTrigger:once(p),clearProps:"opacity,transform"}));
  ["#cinemaStage",".oracle-box","#vault"].forEach(s=>{if($(s))gsap.from($(s),{y:70,opacity:0,rotationX:-18,transformPerspective:1100,duration:.95,ease:"power3.out",scrollTrigger:once(s),clearProps:"opacity,transform"})});
  $$(".reveal").forEach(el=>gsap.from(el,{clipPath:"inset(100% 0 0 0 round 22px)",duration:1.1,ease:"power4.out",scrollTrigger:once(el),clearProps:"all"}));
- gsap.from(".southart img",{rotate:-35,scale:.7,ease:"none",scrollTrigger:{trigger:"#south",start:"top bottom",end:"center center",scrub:true}});
  addEventListener("load",()=>ScrollTrigger.refresh());
 }
 Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,900))]).then(()=>setTimeout(()=>{intro();size();request()},350));
