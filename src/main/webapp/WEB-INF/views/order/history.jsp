@@ -25,7 +25,9 @@
 <% } else { %>
 <div style="display:flex;flex-direction:column;gap:18px">
     <% for (Order o : orders) {
-        boolean canCancel = "PLACED".equals(o.getOrderStatus()) || "CONFIRMED".equals(o.getOrderStatus());
+        boolean canCancel = "PLACED".equals(o.getOrderStatus())
+                || "CONFIRMED".equals(o.getOrderStatus())
+                || "PREPARING".equals(o.getOrderStatus());
         boolean needsPay = !"PAID".equals(o.getPaymentStatus()) && !"CANCELLED".equals(o.getOrderStatus())
                 && (o.getPayment() == null || !"COD".equals(o.getPayment().getPaymentMethod()));
         boolean canReview = "DELIVERED".equals(o.getOrderStatus()) && !reviewedMap.getOrDefault(o.getOrderId(), false);
@@ -69,11 +71,17 @@
                 <a href="<%= ctx %>/payment?orderId=<%= o.getOrderId() %>" class="btn btn-primary btn-sm">Complete Payment</a>
             <% } %>
             <% if (canCancel) { %>
-                <form action="<%= ctx %>/orders" method="post" onsubmit="return confirm('Cancel Order #<%= o.getOrderId() %>?');">
-                    <input type="hidden" name="action" value="cancel">
-                    <input type="hidden" name="orderId" value="<%= o.getOrderId() %>">
-                    <button type="submit" class="btn btn-danger btn-sm">Cancel Order</button>
-                </form>
+                <button type="button" class="btn btn-danger btn-sm"
+                        data-order-id="<%= o.getOrderId() %>"
+                        data-rest="<%= ValidationUtil.escapeHtml(o.getRestaurantName()) %>"
+                        data-total="<%= o.getGrandTotal() %>"
+                        data-pay="<%= ValidationUtil.escapeHtml(o.getPaymentStatus()) %>"
+                        data-redirect="orders"
+                        onclick="openCancelModalFromBtn(this)">✕ Cancel Order</button>
+            <% } else if ("CANCELLED".equals(o.getOrderStatus())) { %>
+                <span class="status-chip status-<%= "REFUNDED".equals(o.getPaymentStatus()) ? "DELIVERED" : "CANCELLED" %>" style="font-size:0.78rem">
+                    <%= "REFUNDED".equals(o.getPaymentStatus()) ? ("✓ Refunded ₹" + o.getGrandTotal()) : "Cancelled · No charge" %>
+                </span>
             <% } %>
         </div>
 
@@ -127,4 +135,5 @@ function encodeReviewPhoto(input, orderId) {
 </script>
 <% } %>
 
+<jsp:include page="/WEB-INF/views/order/cancel-modal.jsp" />
 <jsp:include page="/WEB-INF/views/common/footer.jsp" />

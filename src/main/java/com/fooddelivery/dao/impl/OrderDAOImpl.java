@@ -168,26 +168,95 @@ public class OrderDAOImpl implements OrderDAO {
 
     @Override
     public boolean cancelOrder(int orderId, int userId) throws SQLException {
+        return cancelOrder(orderId, userId, null);
+    }
+
+    @Override
+    public boolean cancelOrder(int orderId, int userId, String reason) throws SQLException {
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
+                String currentStatus = null;
+                String paymentStatus = null;
+                String lockSql = "SELECT order_status, payment_status FROM orders "
+                        + "WHERE order_id = ? AND user_id = ? FOR UPDATE";
+                try (PreparedStatement psLock = conn.prepareStatement(lockSql)) {
+                    psLock.setInt(1, orderId);
+                    psLock.setInt(2, userId);
+                    try (ResultSet rs = psLock.executeQuery()) {
+                        if (rs.next()) {
+                            currentStatus = rs.getString("order_status");
+                            paymentStatus = rs.getString("payment_status");
+                        }
+                    }
+                }
+
+                if (currentStatus == null || (!"PLACED".equals(currentStatus)
+                        && !"CONFIRMED".equals(currentStatus)
+                        && !"PREPARING".equals(currentStatus))) {
+                    conn.rollback();
+                    return false;
+                }
+
+                boolean wasPaid = "PAID".equals(paymentStatus);
                 String sql = "UPDATE orders SET order_status = 'CANCELLED', "
                         + "payment_status = IF(payment_status = 'PAID', 'REFUNDED', payment_status) "
-                        + "WHERE order_id = ? AND user_id = ? AND order_status IN ('PLACED', 'CONFIRMED')";
+                        + "WHERE order_id = ? AND user_id = ? AND order_status IN ('PLACED', 'CONFIRMED', 'PREPARING')";
                 int updated;
                 try (PreparedStatement ps = conn.prepareStatement(sql)) {
                     ps.setInt(1, orderId);
                     ps.setInt(2, userId);
                     updated = ps.executeUpdate();
                 }
+
                 if (updated > 0) {
-                    try (PreparedStatement psPay = conn.prepareStatement(
-                            "UPDATE payments SET status = 'REFUNDED' WHERE order_id = ? AND status = 'SUCCESS'")) {
-                        psPay.setInt(1, orderId);
-                        psPay.executeUpdate();
+                    if (wasPaid) {
+                        try (PreparedStatement psPay = conn.prepareStatement(
+                                "UPDATE payments SET status = 'REFUNDED' WHERE order_id = ? AND status = 'SUCCESS'")) {
+                            psPay.setInt(1, orderId);
+                            psPay.executeUpdate();
+                        }
                     }
-                    insertStatusHistory(conn, orderId, "CANCELLED", "Order cancelled by customer", userId);
+
+                    // Cancel any active rider assignment & free partner if idle
+                    java.util.List<Integer> affectedPartners = new java.util.ArrayList<>();
+                    try (PreparedStatement psFind = conn.prepareStatement(
+                            "SELECT partner_id FROM delivery_assignments WHERE order_id = ? AND delivery_status NOT IN ('DELIVERED', 'CANCELLED')")) {
+                        psFind.setInt(1, orderId);
+                        try (ResultSet rs = psFind.executeQuery()) {
+                            while (rs.next()) affectedPartners.add(rs.getInt("partner_id"));
+                        }
+                    }
+                    if (!affectedPartners.isEmpty()) {
+                        try (PreparedStatement psDa = conn.prepareStatement(
+                                "UPDATE delivery_assignments SET delivery_status = 'CANCELLED' "
+                                + "WHERE order_id = ? AND delivery_status NOT IN ('DELIVERED', 'CANCELLED')")) {
+                            psDa.setInt(1, orderId);
+                            psDa.executeUpdate();
+                        }
+                        for (Integer pid : affectedPartners) {
+                            try (PreparedStatement psFree = conn.prepareStatement(
+                                    "UPDATE delivery_partners dp SET availability_status = 'AVAILABLE' "
+                                    + "WHERE dp.partner_id = ? AND NOT EXISTS ("
+                                    + "SELECT 1 FROM delivery_assignments da WHERE da.partner_id = dp.partner_id "
+                                    + "AND da.delivery_status NOT IN ('DELIVERED', 'CANCELLED'))")) {
+                                psFree.setInt(1, pid);
+                                psFree.executeUpdate();
+                            }
+                        }
+                    }
+
+                    String cleanReason = (reason != null && !reason.trim().isEmpty())
+                            ? reason.trim()
+                            : "Cancelled by customer";
+                    if (cleanReason.length() > 180) {
+                        cleanReason = cleanReason.substring(0, 180);
+                    }
+                    String remarks = "Order cancelled by customer (" + cleanReason + ")"
+                            + (wasPaid ? " — Instant refund initiated" : "");
+                    insertStatusHistory(conn, orderId, "CANCELLED", remarks, userId);
                 }
+
                 conn.commit();
                 return updated > 0;
             } catch (SQLException e) {

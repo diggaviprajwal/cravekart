@@ -16,6 +16,7 @@ public interface OrderDAO {
     boolean updateOrderStatus(int orderId, String newStatus, String remarks, Integer changedByUserId) throws SQLException;
     boolean updateOrderAndPaymentStatus(Connection conn, int orderId, String orderStatus, String paymentStatus, String remarks, Integer changedByUserId) throws SQLException;
     boolean cancelOrder(int orderId, int userId) throws SQLException;
+    boolean cancelOrder(int orderId, int userId, String reason) throws SQLException;
     String createOrRefreshShareToken(int orderId) throws SQLException;
     boolean triggerSos(int orderId, Integer userId) throws SQLException;
     boolean verifyDeliveryOtp(int orderId, String otp) throws SQLException;

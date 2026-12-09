@@ -74,19 +74,37 @@ public class OrderServlet extends HttpServlet {
 
         if ("cancel".equals(action)) {
             int orderId = ValidationUtil.parseInt(req.getParameter("orderId"), -1);
+            String reason = ValidationUtil.trimOrNull(req.getParameter("reason"));
+            String redirectTarget = ValidationUtil.trimOrNull(req.getParameter("redirect"));
             try {
-                boolean cancelled = orderDAO.cancelOrder(orderId, user.getUserId());
+                boolean cancelled = orderDAO.cancelOrder(orderId, user.getUserId(), reason);
                 if (cancelled) {
-                    OrderTrackingSocket.broadcastStatus(orderId, "CANCELLED", "REFUNDED", "Order cancelled by customer.");
-                    OrderDispatchSocket.broadcastEvent("ORDER_CANCELLED", orderId, "Order #" + orderId + " cancelled by customer.");
-                    session.setAttribute("flashSuccess", "Order #" + orderId + " has been cancelled.");
+                    Order updated = orderDAO.getOrderById(orderId);
+                    String paySt = (updated != null && updated.getPaymentStatus() != null)
+                            ? updated.getPaymentStatus() : "PENDING";
+                    boolean refunded = "REFUNDED".equalsIgnoreCase(paySt);
+                    String note = refunded
+                            ? "Order cancelled by customer — automatic refund initiated."
+                            : "Order cancelled by customer (no charge applied).";
+                    OrderTrackingSocket.broadcastStatus(orderId, "CANCELLED", paySt, note);
+                    OrderDispatchSocket.broadcastEvent("ORDER_CANCELLED", orderId,
+                            "Order #" + orderId + " cancelled by customer.");
+                    session.setAttribute("flashSuccess",
+                            refunded
+                                    ? ("Order #" + orderId + " cancelled. Full refund has been initiated to your original payment method.")
+                                    : ("Order #" + orderId + " has been cancelled. No charges were deducted."));
                 } else {
-                    session.setAttribute("flashError", "Only PLACED or CONFIRMED orders can be cancelled.");
+                    session.setAttribute("flashError",
+                            "Orders can only be cancelled while Placed, Confirmed, or Preparing (before pickup/ready).");
                 }
             } catch (SQLException e) {
                 session.setAttribute("flashError", "Could not cancel order: " + e.getMessage());
             }
-            resp.sendRedirect(req.getContextPath() + "/orders");
+            if ("track".equalsIgnoreCase(redirectTarget) && orderId > 0) {
+                resp.sendRedirect(req.getContextPath() + "/track?orderId=" + orderId);
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/orders");
+            }
             return;
         }
 

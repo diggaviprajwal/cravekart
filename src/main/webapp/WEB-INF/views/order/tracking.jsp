@@ -23,6 +23,10 @@
     String[] labels = {"Placed", "Confirmed", "Preparing", "Ready", "Picked Up", "On the Way", "Nearby", "Delivered"};
     String[] icons  = {"1", "2", "3", "4", "5", "6", "7", "8"};
     int currentIdx = Arrays.asList(stages).indexOf(order.getOrderStatus());
+    boolean canCancelOrder = !viaShareToken && ("PLACED".equals(order.getOrderStatus())
+            || "CONFIRMED".equals(order.getOrderStatus())
+            || "PREPARING".equals(order.getOrderStatus()));
+    boolean isCancelledOrder = "CANCELLED".equals(order.getOrderStatus());
 %>
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0 18px">
     <div>
@@ -41,7 +45,40 @@
         <span id="live-payment-status-badge" class="status-chip status-<%= ValidationUtil.escapeHtml(order.getPaymentStatus()) %>"><%= ValidationUtil.escapeHtml(order.getPaymentStatus()) %></span>
         <% if (!viaShareToken) { %>
             <button type="button" class="btn btn-outline btn-sm" onclick="shareTrackingLink('<%= ctx %>', <%= order.getOrderId() %>)">🔗 Share Live Link</button>
+            <% if (canCancelOrder) { %>
+                <button type="button" id="trackCancelBtn" class="btn btn-danger btn-sm"
+                        data-order-id="<%= order.getOrderId() %>"
+                        data-rest="<%= ValidationUtil.escapeHtml(order.getRestaurantName()) %>"
+                        data-total="<%= order.getGrandTotal() %>"
+                        data-pay="<%= ValidationUtil.escapeHtml(order.getPaymentStatus()) %>"
+                        data-redirect="track"
+                        onclick="openCancelModalFromBtn(this)">✕ Cancel Order</button>
+            <% } %>
             <button type="button" class="btn btn-danger btn-sm" onclick="triggerOrderSos('<%= ctx %>', <%= order.getOrderId() %>)">🚨 SOS</button>
+        <% } %>
+    </div>
+</div>
+
+<div id="cancelledOrderBanner" class="card card-pad" style="<%= isCancelledOrder ? "" : "display:none;" %>margin-bottom:20px;border:1.5px solid #FECACA;background:linear-gradient(135deg,#FEF2F2,#FFF7ED)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+        <div>
+            <div style="font-size:0.74rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#DC2626">Order Cancelled</div>
+            <h3 style="margin:2px 0 4px;font-size:1.18rem;color:#7F1D1D">Order #<%= order.getOrderId() %> from <%= ValidationUtil.escapeHtml(order.getRestaurantName()) %> was cancelled</h3>
+            <p class="muted" id="cancelledRefundMsg" style="margin:0;color:#991B1B">
+                <%= "REFUNDED".equals(order.getPaymentStatus())
+                        ? ("✓ ₹" + order.getGrandTotal() + " full refund has been initiated to your original payment method.")
+                        : "✓ No charges were deducted for this order." %>
+            </p>
+        </div>
+        <% if (!viaShareToken) { %>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <form action="<%= ctx %>/orders" method="post">
+                <input type="hidden" name="action" value="reorder">
+                <input type="hidden" name="orderId" value="<%= order.getOrderId() %>">
+                <button type="submit" class="btn btn-primary btn-sm">↻ Reorder Same Meal</button>
+            </form>
+            <a href="<%= ctx %>/restaurants" class="btn btn-outline btn-sm">Explore Kitchens →</a>
+        </div>
         <% } %>
     </div>
 </div>
@@ -61,7 +98,7 @@
                 <%= distanceKm %> km away • ~<%= etaMins %> mins
             </span>
             <% if (com.fooddelivery.util.AppConfig.isDevMode() && !viaShareToken && !"DELIVERED".equals(order.getOrderStatus()) && !"CANCELLED".equals(order.getOrderStatus())) { %>
-                <button type="button" class="btn btn-sm" style="background:#FBBF24;color:#111827;font-weight:800" onclick="startSimulatedDelivery('<%= ctx %>', <%= order.getOrderId() %>)">🎬 Simulate Delivery</button>
+                <button type="button" id="simDeliveryBtn" class="btn btn-sm" style="background:#FBBF24;color:#111827;font-weight:800" onclick="startSimulatedDelivery('<%= ctx %>', <%= order.getOrderId() %>)">🎬 Simulate Delivery</button>
             <% } %>
             <% if (!viaShareToken) { %>
                 <a href="<%= ctx %>/invoice?orderId=<%= order.getOrderId() %>" class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#FFF">🧾 Invoice</a>
@@ -86,7 +123,9 @@
             <div>
                 <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;color:#FED7AA;font-weight:700">Live Order Theatre</div>
                 <strong id="liveStatusSentence" style="font-size:1.08rem;color:#FFF">
-                    <%= "DELIVERED".equals(order.getOrderStatus()) ? "Delivered hot! Enjoy every bite." : ("Your order from " + ValidationUtil.escapeHtml(order.getRestaurantName()) + " is in motion!") %>
+                    <%= isCancelledOrder ? "This order has been cancelled."
+                            : ("DELIVERED".equals(order.getOrderStatus()) ? "Delivered hot! Enjoy every bite."
+                            : ("Your order from " + ValidationUtil.escapeHtml(order.getRestaurantName()) + " is in motion!")) %>
                 </strong>
                 <div style="font-size:0.8rem;opacity:0.85;margin-top:2px" id="gpsSignalHint">🛰️ Live telemetry active · Safe fallback when rider is in a tunnel</div>
             </div>
@@ -223,4 +262,5 @@ document.addEventListener('DOMContentLoaded', function () {
 <div class="card card-pad"><h3>Tracking link invalid or expired</h3></div>
 <% } %>
 
+<% if (!viaShareToken) { %><jsp:include page="/WEB-INF/views/order/cancel-modal.jsp" /><% } %>
 <jsp:include page="/WEB-INF/views/common/footer.jsp" />

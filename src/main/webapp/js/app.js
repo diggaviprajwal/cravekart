@@ -770,6 +770,24 @@
                 payBadge.textContent = data.paymentStatus;
                 payBadge.className = 'status-chip status-' + data.paymentStatus;
             }
+            var cancelBtn = document.getElementById('trackCancelBtn');
+            if (cancelBtn) {
+                var canStillCancel = (data.orderStatus === 'PLACED' || data.orderStatus === 'CONFIRMED' || data.orderStatus === 'PREPARING');
+                cancelBtn.style.display = canStillCancel ? '' : 'none';
+            }
+            if (data.orderStatus === 'CANCELLED') {
+                var banner = document.getElementById('cancelledOrderBanner');
+                if (banner) banner.style.display = '';
+                var refundMsg = document.getElementById('cancelledRefundMsg');
+                if (refundMsg && data.paymentStatus === 'REFUNDED') {
+                    refundMsg.textContent = '✓ Full refund has been initiated to your original payment method.';
+                }
+                var simBtn = document.getElementById('simDeliveryBtn');
+                if (simBtn) simBtn.style.display = 'none';
+                var sentence = document.getElementById('liveStatusSentence');
+                if (sentence) sentence.textContent = 'This order has been cancelled.';
+                remainingSeconds = 0;
+            }
             updateRouteVisualizer(data.orderStatus);
             if (data.riderLat && data.riderLng) {
                 updateMapRider(data.riderLat, data.riderLng, data.distanceKm, data.etaMins, data.bearing);
