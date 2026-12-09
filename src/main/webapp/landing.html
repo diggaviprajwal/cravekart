@@ -92,7 +92,13 @@ h1{font-size:clamp(42px,5.1vw,76px);letter-spacing:-.045em;line-height:1.02;colo
 .hero-meta span{display:inline-flex;align-items:center;gap:6px}.hero-meta b{color:var(--ink)}
 .hero-visual{position:relative;display:grid;place-items:center;perspective:1500px;min-height:430px}
 .hero-pedestal{position:relative;width:min(100%,470px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 46% 38%,#fff 0%,#ffe8cd 62%,#ffd8b0 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 42px 84px -32px rgba(138,58,11,.28);display:grid;place-items:center;transform-style:preserve-3d;will-change:transform}
-.potwrap{position:relative;z-index:5;width:82%;cursor:pointer;transform-style:preserve-3d}
+#orbit{position:absolute;inset:0;pointer-events:none}
+.orb-d{position:absolute;left:0;top:0;width:clamp(54px,5.4vw,82px);aspect-ratio:1;pointer-events:auto;will-change:transform}
+.orb-d img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 12px rgba(84,32,6,.36));transition:scale .35s var(--ease)}
+.orb-d span{position:absolute;left:50%;bottom:-8px;translate:-50% 0;background:rgba(255,255,255,.95);border:1px solid rgba(42,29,23,.08);color:var(--ink);font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap;opacity:0;box-shadow:var(--sh);transition:.25s}
+.orb-d:hover img,.orb-d:focus-visible img{scale:1.18}.orb-d:hover span,.orb-d:focus-visible span{opacity:1}
+#gl{position:absolute;inset:-14%;width:128%;height:128%;pointer-events:none;z-index:9}
+.potwrap{position:relative;z-index:5;width:76%;cursor:pointer;transform-style:preserve-3d}
 .pot{width:100%;position:relative;z-index:2;filter:drop-shadow(0 28px 26px rgba(84,32,6,.36))}
 .pshadow{position:absolute;left:10%;right:10%;bottom:-4%;height:14%;border-radius:50%;background:radial-gradient(closest-side,rgba(60,24,6,.34),transparent)}
 #steam{position:absolute;left:0;bottom:46%;width:100%;height:86%;z-index:3;pointer-events:none}
@@ -584,10 +590,12 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
   </div>
   <div class="hero-visual">
    <div class="hero-pedestal" id="world">
+    <div id="orbit" aria-label="Dishes circling the pot"></div>
     <div class="potwrap" id="potwrap" title="Click to lift or close the copper lid"><div class="pshadow"></div><img class="pot" data-img="pot" alt="Chicken biryani in a hammered copper pot" fetchpriority="high"><canvas id="steam" aria-hidden="true"></canvas><canvas id="lid" aria-hidden="true"></canvas></div>
     <div class="hero-chip top"><small>EXPRESS TELEMETRY</small><b>⚡ 19m Avg Dispatch</b></div>
     <div class="hero-chip bot"><small>#1 ORDERED TONIGHT</small><b>🔥 Dum Chicken Biryani · ★ 4.8</b></div>
    </div>
+   <canvas id="gl" aria-hidden="true"></canvas>
   </div>
  </div>
 </section>
@@ -5128,11 +5136,27 @@ function heroLayers(){
  if(world&&!reduce)world.style.transform=`rotateX(${-py*6+sy*8}deg) rotateY(${px*9}deg) translate3d(0,${sy*18}px,0)`;
 }
 
+/* dishes circling around the copper pot inside the pedestal */
+const orbit=$("#orbit"),ODISH=["Pizza","Burger","Masala Dosa","Momos","Noodles","Chocolate Dessert"];
+orbit.innerHTML=ODISH.map(n=>`<button class="orb-d" data-dish="${n}" aria-label="${n}">${img(dish(n).img,"")}<span>${n}</span></button>`).join("");
+const orbs=[...orbit.children];orbs.forEach(o=>$("img",o).loading="eager");
+let oa=.45,olast=0,ohold=false,orun=0,heroOn=true,opened=reduce?1:0;
+function drawOrbit(){const W=world.clientWidth,H=world.clientHeight;if(!W||!H)return;
+ const rx=W*.46,ry=H*.17,cx=W/2,cy=H*.56;
+ orbs.forEach((o,i)=>{const a=oa+i/orbs.length*Math.PI*2,z=Math.sin(a),x=cx+Math.cos(a)*rx*(1+sy*.28)*(.3+.7*opened),y=cy+z*ry-(1-opened)*H*.08,sc=(.8+z*.24)*(.35+.65*opened),w=o.offsetWidth;
+  o.style.transform=`translate3d(${x-w/2}px,${y-w/2}px,0) rotateY(${Math.cos(a)*-22}deg) scale(${sc})`;o.style.zIndex=z>.05?7:2;o.style.opacity=opened*(z>0?1:.9)})}
+function orbitLoop(t){orun=0;const dt=Math.min(50,t-(olast||t));olast=t;if(!ohold)oa+=dt*.00024;drawOrbit();if(heroOn&&!reduce&&!document.hidden)orun=requestAnimationFrame(orbitLoop)}
+const orbitStart=()=>{if(!orun){olast=0;orun=requestAnimationFrame(orbitLoop)}};
+new IntersectionObserver(e=>{heroOn=e[0].isIntersecting;if(heroOn)orbitStart()}).observe(hero);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)orbitStart()});
+orbit.onpointerover=orbit.onfocusin=()=>ohold=true;orbit.onpointerout=orbit.onfocusout=()=>ohold=false;
+
 /* the signature moment: lift the copper lid */
 let lid=null,lidK=0,lidRaf=0,boost=0;const lidBtn=$("#lidBtn");
-function setLid(open,dur=1700){if(!lid)return;cancelAnimationFrame(lidRaf);const from=lidK,to=open?1:0,t0=performance.now();lid.show();
+function burstAt(k){if(!spice)return;const gl=$("#gl"),hr=(gl||hero).getBoundingClientRect(),p=potwrap.getBoundingClientRect();spice.burst(k,(p.left+p.width/2-hr.left)/hr.width,(p.top+p.height*.42-hr.top)/hr.height)}
+function setLid(open,dur=1700){if(!lid){opened=1;burstAt(1);drawOrbit();return}cancelAnimationFrame(lidRaf);const from=lidK,to=open?1:0,t0=performance.now();lid.show();
  if(lidBtn)lidBtn.textContent=open?"Close lid":"Lift lid";
- const run=t=>{const k=clamp((t-t0)/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;lidK=from+(to-from)*e;lid.set(lidK);boost=open?Math.sin(k*Math.PI):0;
+ const run=t=>{const k=clamp((t-t0)/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;lidK=from+(to-from)*e;lid.set(lidK);opened=clamp((lidK-.25)/.75);burstAt(opened);boost=open?Math.sin(k*Math.PI):0;if(reduce)drawOrbit();
   if(k<1)lidRaf=requestAnimationFrame(run);else if(open)lid.hide()};
  lidRaf=requestAnimationFrame(run)}
 const toggleLid=()=>setLid(lidK<.5);
@@ -5143,7 +5167,7 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
  if($("#scrollBar"))$("#scrollBar").style.transform=`scaleX(${clamp(y/maxScroll)})`;
  nav.classList.toggle("solid",y>30);$("#top").classList.toggle("show",y>innerHeight*1.5);
  if(!reduce){
-  if(near(hero)){sy=clamp(y/hero.offsetHeight);heroLayers()}
+  if(near(hero)){sy=clamp(y/hero.offsetHeight);heroLayers();spice&&spice.scroll(sy)}
   if(near(rail))cover();
   if(near($("#cinema"))){const cr=$("#cinema").getBoundingClientRect(),c=clamp((cr.top+cr.height/2)/innerHeight-.5,-.6,.6);if($("#cinemaStage"))$("#cinemaStage").style.transform=`perspective(1500px) rotateX(${c*-5.5}deg) rotateY(${px*5}deg) scale(${1-Math.abs(c)*.035})`}
   if(near($("#promos"))){const pr=$("#promos").getBoundingClientRect(),c=((pr.top+pr.height/2)/innerHeight-.5);$(".promoview",$("#promos")).style.transform=`perspective(1400px) rotateX(${c*-6}deg) scale(${1-Math.abs(c)*.03})`}
@@ -5173,8 +5197,11 @@ addEventListener("scroll",request,{passive:true});
 let wasFlat=document.documentElement.classList.contains("flat"),rt;
 addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{setFlat();const f=document.documentElement.classList.contains("flat");if(f!==wasFlat){wasFlat=f;buildBook()}size();lay();request()},120)});
 
-/* ---------- 3D lid + soft pot steam ---------- */
-if(window.lidScene&&!reduce){lid=window.lidScene($("#lid"));if(lid){if(lidBtn)lidBtn.hidden=false;lid.set(0)}}
+/* ---------- 3D masala spices + lid + pot steam ---------- */
+if(window.spiceScene&&$("#gl"))spice=window.spiceScene($("#gl"),{count:innerWidth<700?16:30,still:reduce});
+if(window.lidScene&&!reduce){lid=window.lidScene($("#lid"));if(lid){if(lidBtn)lidBtn.hidden=false;lid.set(0);spice&&spice.burst(0,.5,.5)}}
+if(!lid){opened=1}
+drawOrbit();orbitStart();addEventListener("resize",drawOrbit);
 const steam=$("#steam"),sc=steam.getContext("2d");
 if(sc&&!reduce){const puff=document.createElement("canvas");puff.width=puff.height=96;const g=puff.getContext("2d"),gr=g.createRadialGradient(48,48,0,48,48,48);gr.addColorStop(0,"rgba(255,255,255,.55)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,96,96);
  steam.width=420;steam.height=360;let visible=true,run=0;
@@ -5195,7 +5222,7 @@ function bind3dTilt(sel){
  });
 }
 if(fine&&!reduce){
- hero.addEventListener("pointermove",e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;heroLayers()});
+ hero.addEventListener("pointermove",e=>{px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;spice&&spice.pointer(px,py);heroLayers()});
  $$(".mag").forEach(b=>{b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.18}px ${(e.clientY-r.top-r.height/2)*.3}px`});b.addEventListener("pointerleave",()=>b.style.translate="")});
  bind3dTilt(".res,.cat span,.dc,.mini,.feat-card,.oracle-result");
 }
