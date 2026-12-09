@@ -91,14 +91,25 @@ public class AddressDAOImpl implements AddressDAO {
 
     @Override
     public List<Address> getAddressesByUserId(int userId) throws SQLException {
-        String sql = "SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, created_at DESC";
+        String sql = "SELECT * FROM addresses WHERE user_id = ? AND COALESCE(is_archived, FALSE) = FALSE ORDER BY is_default DESC, created_at DESC";
         List<Address> list = new ArrayList<>();
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, userId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapRow(rs));
+        try (Connection conn = DBConnection.getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, userId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        list.add(mapRow(rs));
+                    }
+                }
+            } catch (SQLException ex) {
+                try (PreparedStatement psFallback = conn.prepareStatement(
+                        "SELECT * FROM addresses WHERE user_id = ? ORDER BY is_default DESC, created_at DESC")) {
+                    psFallback.setInt(1, userId);
+                    try (ResultSet rs = psFallback.executeQuery()) {
+                        while (rs.next()) {
+                            list.add(mapRow(rs));
+                        }
+                    }
                 }
             }
         }
@@ -155,17 +166,73 @@ public class AddressDAOImpl implements AddressDAO {
 
     @Override
     public boolean deleteAddress(int addressId, int userId) throws SQLException {
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps1 = conn.prepareStatement("DELETE FROM addresses WHERE address_id = ? AND user_id = ?");
-             PreparedStatement ps2 = conn.prepareStatement("DELETE FROM user_addresses WHERE address_id = ? AND user_id = ?")) {
-            ps2.setInt(1, addressId);
-            ps2.setInt(2, userId);
-            ps2.executeUpdate();
+        try (Connection conn = DBConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                boolean hasOrders = false;
+                try (PreparedStatement psCheck = conn.prepareStatement("SELECT COUNT(*) FROM orders WHERE address_id = ?")) {
+                    psCheck.setInt(1, addressId);
+                    try (ResultSet rs = psCheck.executeQuery()) {
+                        if (rs.next() && rs.getInt(1) > 0) {
+                            hasOrders = true;
+                        }
+                    }
+                }
 
-            ps1.setInt(1, addressId);
-            ps1.setInt(2, userId);
-            return ps1.executeUpdate() > 0;
+                if (hasOrders) {
+                    boolean archived = archiveAddress(conn, addressId, userId);
+                    conn.commit();
+                    return archived;
+                }
+
+                try (PreparedStatement ps2 = conn.prepareStatement("DELETE FROM user_addresses WHERE address_id = ? AND user_id = ?")) {
+                    ps2.setInt(1, addressId);
+                    ps2.setInt(2, userId);
+                    ps2.executeUpdate();
+                } catch (SQLException ignored) {}
+
+                try (PreparedStatement ps1 = conn.prepareStatement("DELETE FROM addresses WHERE address_id = ? AND user_id = ?")) {
+                    ps1.setInt(1, addressId);
+                    ps1.setInt(2, userId);
+                    int deleted = ps1.executeUpdate();
+                    conn.commit();
+                    return deleted > 0;
+                } catch (SQLException fkEx) {
+                    boolean archived = archiveAddress(conn, addressId, userId);
+                    conn.commit();
+                    return archived;
+                }
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
         }
+    }
+
+    private boolean archiveAddress(Connection conn, int addressId, int userId) throws SQLException {
+        ensureArchiveColumn(conn, "addresses");
+        ensureArchiveColumn(conn, "user_addresses");
+        try (PreparedStatement psUa = conn.prepareStatement(
+                "UPDATE user_addresses SET is_archived = TRUE, is_default = FALSE WHERE address_id = ? AND user_id = ?")) {
+            psUa.setInt(1, addressId);
+            psUa.setInt(2, userId);
+            psUa.executeUpdate();
+        } catch (SQLException ignored) {}
+
+        try (PreparedStatement psA = conn.prepareStatement(
+                "UPDATE addresses SET is_archived = TRUE, is_default = FALSE WHERE address_id = ? AND user_id = ?")) {
+            psA.setInt(1, addressId);
+            psA.setInt(2, userId);
+            return psA.executeUpdate() > 0;
+        }
+    }
+
+    private void ensureArchiveColumn(Connection conn, String table) {
+        try (Statement st = conn.createStatement()) {
+            st.executeUpdate("ALTER TABLE " + table + " ADD COLUMN is_archived BOOLEAN NOT NULL DEFAULT FALSE");
+        } catch (SQLException ignored) {}
     }
 
     private static void setNullableDouble(PreparedStatement ps, int idx, Double val) throws SQLException {

@@ -746,57 +746,136 @@
 </div>
 
 <% if (totalPages > 1) { %>
-<nav aria-label="Restaurant pages" style="display:flex;justify-content:center;gap:8px;margin:22px 0">
-    <% for (int pg = 1; pg <= totalPages; pg++) { %>
-        <a href="<%= ckFilterUrl(ctx, baseFilterParams, "page", String.valueOf(pg)) %>"
-           class="sw-chip <%= pg == currentPage ? "active" : "" %>">Page <%= pg %></a>
-    <% } %>
+<nav aria-label="Restaurant pages" class="ck-pager-wrap">
+    <div class="ck-pager">
+        <a href="<%= ckFilterUrl(ctx, baseFilterParams, "page", String.valueOf(Math.max(1, currentPage - 1))) %>"
+           class="ck-page-btn <%= currentPage <= 1 ? "disabled" : "" %>" aria-label="Previous page">‹ Prev</a>
+        <% for (int pg = 1; pg <= totalPages; pg++) { %>
+            <a href="<%= ckFilterUrl(ctx, baseFilterParams, "page", String.valueOf(pg)) %>"
+               class="ck-page-btn <%= pg == currentPage ? "active" : "" %>"><%= pg %></a>
+        <% } %>
+        <a href="<%= ckFilterUrl(ctx, baseFilterParams, "page", String.valueOf(Math.min(totalPages, currentPage + 1))) %>"
+           class="ck-page-btn <%= currentPage >= totalPages ? "disabled" : "" %>" aria-label="Next page">Next ›</a>
+    </div>
+    <span class="muted" style="font-size:0.78rem;font-weight:700">Page <strong><%= currentPage %></strong> of <strong><%= totalPages %></strong> · <strong><%= totalCount %></strong> matching kitchens</span>
 </nav>
 <% } %>
 
-<!-- How It Works + Diner Love Strip -->
-<section style="margin:34px 0 28px">
-    <h2 class="sw-section-title" style="margin-bottom:14px">How CraveKart Delivers Freshness</h2>
-    <div class="grid-3">
-        <div class="card card-pad">
-            <div style="font-size:1.8rem;margin-bottom:6px">🍽️</div>
-            <strong>1. Mood-Matched Menus</strong>
-            <p class="muted" style="margin:6px 0 0;font-size:0.86rem">Pick a craving mood, customize spice &amp; add-ons, or share a group cart link with friends.</p>
+<!-- How It Works: Rich 3-Step Culinary Pipeline -->
+<section class="ck-how-section">
+    <div class="ck-section-kicker">✨ Live Hyperlocal Engine</div>
+    <div class="sw-section-head" style="margin:0 0 18px">
+        <h2 class="sw-section-title" style="margin:0">How CraveKart Delivers Freshness</h2>
+        <a href="<%= ctx %>/restaurants?fast=true" class="muted" style="font-size:0.84rem;font-weight:800;color:var(--brand)">Try Express Delivery →</a>
+    </div>
+    <div class="ck-how-grid">
+        <div class="ck-step-card">
+            <span class="ck-step-num">01</span>
+            <div class="ck-step-icon">🍽️</div>
+            <strong style="font-size:1.05rem;display:block">Mood-Matched Menus</strong>
+            <p class="muted" style="margin:8px 0 0;font-size:0.86rem;line-height:1.55">Pick a craving mood, customize spice level &amp; toppings, or share a live group cart link with friends.</p>
+            <span class="ck-step-badge">🎛️ Taste Tuner + Group Cart</span>
         </div>
-        <div class="card card-pad">
-            <div style="font-size:1.8rem;margin-bottom:6px">⚡</div>
-            <strong>2. Auto-Dispatched Riders</strong>
-            <p class="muted" style="margin:6px 0 0;font-size:0.86rem">Kitchen Kanban syncs prep countdown while nearest online partners lock routes in 30s.</p>
+        <div class="ck-step-card">
+            <span class="ck-step-num">02</span>
+            <div class="ck-step-icon">⚡</div>
+            <strong style="font-size:1.05rem;display:block">Auto-Dispatched Riders</strong>
+            <p class="muted" style="margin:8px 0 0;font-size:0.86rem;line-height:1.55">Kitchen Kanban syncs prep countdown in real time while the nearest online partner locks your route in under 30s.</p>
+            <span class="ck-step-badge">⏱ &lt; 30s Smart Dispatch</span>
         </div>
-        <div class="card card-pad">
-            <div style="font-size:1.8rem;margin-bottom:6px">🛵</div>
-            <strong>3. Live Map Theatre &amp; OTP</strong>
-            <p class="muted" style="margin:6px 0 0;font-size:0.86rem">Watch your rider glide over real OSRM roads with live bearing rotation &amp; 4-digit OTP safety.</p>
+        <div class="ck-step-card">
+            <span class="ck-step-num">03</span>
+            <div class="ck-step-icon">🛵</div>
+            <strong style="font-size:1.05rem;display:block">Live Map Theatre &amp; OTP</strong>
+            <p class="muted" style="margin:8px 0 0;font-size:0.86rem;line-height:1.55">Watch your rider glide over real OSRM roads with live bearing rotation, ETA rings &amp; 4-digit OTP safety.</p>
+            <span class="ck-step-badge">📡 2s GPS Telemetry + OTP</span>
         </div>
     </div>
 </section>
 
-<section style="margin-bottom:28px">
-    <h2 class="sw-section-title" style="margin-bottom:14px">Loved Across Bengaluru, Mumbai, Hyderabad &amp; NCR</h2>
+<!-- Diner Love Stories Band -->
+<section class="ck-love-band">
+    <div class="ck-section-kicker">💬 Verified Order Stories</div>
+    <div class="sw-section-head" style="margin:0 0 18px">
+        <h2 class="sw-section-title" style="margin:0">Loved Across Bengaluru, Mumbai, Hyderabad &amp; NCR</h2>
+        <span class="status-chip status-DELIVERED">★ 4.9 Average Diner Score</span>
+    </div>
     <div class="grid-3">
-        <div class="card card-pad"><p style="margin:0 0 8px;font-style:italic">"Watched my biryani glide around BTM signal in real time — arrived piping hot in 19 mins."</p><strong>Ananya R. · Koramangala ★ 5.0</strong></div>
-        <div class="card card-pad"><p style="margin:0 0 8px;font-style:italic">"Mood engine + CRAVE100 saved ₹140 on our Friday team feast. Group link made ordering effortless."</p><strong>Rohan M. · Indiranagar ★ 4.9</strong></div>
-        <div class="card card-pad"><p style="margin:0 0 8px;font-style:italic">"Delivery OTP + dark mode late-night browsing feels leagues ahead of every other food app."</p><strong>Meera K. · Bandra West ★ 5.0</strong></div>
+        <article class="ck-story-card">
+            <p class="ck-story-quote">“Watched my Hyderabadi biryani glide around BTM signal in real time — arrived piping hot in 19 mins flat.”</p>
+            <div class="ck-diner-head">
+                <div class="ck-diner-avatar">AR</div>
+                <div>
+                    <strong style="display:block;font-size:0.9rem">Ananya R. · Koramangala</strong>
+                    <span class="muted" style="font-size:0.76rem">★ 5.0 · Biryani Express · 19m</span>
+                </div>
+            </div>
+        </article>
+        <article class="ck-story-card">
+            <p class="ck-story-quote">“Mood engine + CRAVE100 saved ₹140 on our Friday team feast. The live group cart link made ordering effortless.”</p>
+            <div class="ck-diner-head">
+                <div class="ck-diner-avatar">RM</div>
+                <div>
+                    <strong style="display:block;font-size:0.9rem">Rohan M. · Indiranagar</strong>
+                    <span class="muted" style="font-size:0.76rem">★ 4.9 · Team Feast · Saved ₹140</span>
+                </div>
+            </div>
+        </article>
+        <article class="ck-story-card">
+            <p class="ck-story-quote">“Delivery OTP + dark mode late-night browsing feels leagues ahead of every other food delivery app.”</p>
+            <div class="ck-diner-head">
+                <div class="ck-diner-avatar">MK</div>
+                <div>
+                    <strong style="display:block;font-size:0.9rem">Meera K. · Bandra West</strong>
+                    <span class="muted" style="font-size:0.76rem">★ 5.0 · Late-Night Express</span>
+                </div>
+            </div>
+        </article>
     </div>
 </section>
 
-<!-- Band 4: Best Cities & Cuisines -->
-<section class="sw-explore-section">
-    <h2 class="sw-section-title">Explore Cities &amp; Cuisines</h2>
-    <div class="sw-explore-grid" style="margin-bottom:18px">
-        <a href="<%= ctx %>/restaurants?city=Bengaluru" class="sw-explore-pill">Best Restaurants in Bengaluru</a>
-        <a href="<%= ctx %>/restaurants?city=Mumbai" class="sw-explore-pill">Best Restaurants in Mumbai</a>
-        <a href="<%= ctx %>/restaurants?city=Hyderabad" class="sw-explore-pill">Best Restaurants in Hyderabad</a>
-        <a href="<%= ctx %>/restaurants?city=Delhi+NCR" class="sw-explore-pill">Best Restaurants in Delhi NCR</a>
+<!-- Band 4: Destination Cities & Cuisine Explorer -->
+<section class="ck-explore-showcase">
+    <div class="ck-section-kicker">🧭 Explore Hubs &amp; Cravings</div>
+    <h2 class="sw-section-title" style="margin:0 0 6px">Explore Cities &amp; Cuisines</h2>
+    <p class="muted" style="margin:0;font-size:0.86rem">Jump straight into trending neighbourhoods or filter instantly by your favourite cuisine.</p>
+
+    <div class="ck-city-grid">
+        <a href="<%= ctx %>/restaurants?city=Bengaluru" class="ck-city-card <%= "Bengaluru".equalsIgnoreCase(selectedCity) ? "active" : "" %>">
+            <strong><span>🏙️ Bengaluru</span><span style="color:var(--brand)">→</span></strong>
+            <small>Indiranagar, Koramangala &amp; BTM</small>
+        </a>
+        <a href="<%= ctx %>/restaurants?city=Mumbai" class="ck-city-card <%= "Mumbai".equalsIgnoreCase(selectedCity) ? "active" : "" %>">
+            <strong><span>🌊 Mumbai</span><span style="color:var(--brand)">→</span></strong>
+            <small>Bandra West, Lower Parel &amp; Andheri</small>
+        </a>
+        <a href="<%= ctx %>/restaurants?city=Hyderabad" class="ck-city-card <%= "Hyderabad".equalsIgnoreCase(selectedCity) ? "active" : "" %>">
+            <strong><span>🍛 Hyderabad</span><span style="color:var(--brand)">→</span></strong>
+            <small>Hitech City, Jubilee Hills &amp; Gachibowli</small>
+        </a>
+        <a href="<%= ctx %>/restaurants?city=Delhi+NCR" class="ck-city-card <%= "Delhi NCR".equalsIgnoreCase(selectedCity) ? "active" : "" %>">
+            <strong><span>🏛️ Delhi NCR</span><span style="color:var(--brand)">→</span></strong>
+            <small>Connaught Place, Gurugram &amp; Noida</small>
+        </a>
     </div>
-    <div class="sw-explore-grid">
+
+    <%
+        Map<String, String> cuisineIcons = new HashMap<>();
+        cuisineIcons.put("Biryani", "🍛");
+        cuisineIcons.put("Pizzas", "🍕");
+        cuisineIcons.put("Burgers", "🍔");
+        cuisineIcons.put("South Indian", "🥞");
+        cuisineIcons.put("Chinese", "🥡");
+        cuisineIcons.put("Bakery", "🍰");
+        cuisineIcons.put("Healthy", "🥗");
+        cuisineIcons.put("Ice Cream", "🍨");
+    %>
+    <div class="ck-cuisine-wrap">
         <% for (String[] bc : bestCuisines) { %>
-            <a href="<%= ctx %>/restaurants?cuisine=<%= java.net.URLEncoder.encode(bc[0], "UTF-8") %>" class="sw-explore-pill"><%= bc[1] %></a>
+            <a href="<%= ctx %>/restaurants?cuisine=<%= java.net.URLEncoder.encode(bc[0], "UTF-8") %>" class="ck-cuisine-pill">
+                <span><%= cuisineIcons.getOrDefault(bc[0], "🍽️") %></span>
+                <span><%= bc[1] %></span>
+            </a>
         <% } %>
     </div>
 </section>
@@ -963,7 +1042,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var heroDock = hero ? hero.querySelector('.hero-floating-search') : null;
         var filterBar = document.getElementById('stickyFilterBar');
 
-        var targets = document.querySelectorAll('#mainRestGrid .sw-rest-card, .bento-grid > *, .ck-curated-card, .sw-section-head, .sw-explore-section, section .grid-3 > .card');
+        var targets = document.querySelectorAll('#mainRestGrid .sw-rest-card, .bento-grid > *, .ck-curated-card, .sw-section-head, .ck-step-card, .ck-story-card, .ck-city-card, .ck-explore-showcase');
         if (!reduced && 'IntersectionObserver' in window && targets.length) {
             targets.forEach(function (el, idx) {
                 var r = el.getBoundingClientRect();

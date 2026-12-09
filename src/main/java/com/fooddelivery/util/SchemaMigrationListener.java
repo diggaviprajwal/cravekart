@@ -63,6 +63,7 @@ public final class SchemaMigrationListener {
             // Geo & Delivery Radius
             ensureColumn(conn, snap, "addresses", "lat", "DECIMAL(10,7) NULL");
             ensureColumn(conn, snap, "addresses", "lng", "DECIMAL(10,7) NULL");
+            ensureColumn(conn, snap, "addresses", "is_archived", "BOOLEAN NOT NULL DEFAULT FALSE");
             ensureColumn(conn, snap, "restaurants", "latitude", "DECIMAL(10,7) NULL");
             ensureColumn(conn, snap, "restaurants", "longitude", "DECIMAL(10,7) NULL");
             ensureColumn(conn, snap, "restaurants", "delivery_radius_km", "DECIMAL(5,2) NOT NULL DEFAULT 8.50");
@@ -194,6 +195,7 @@ public final class SchemaMigrationListener {
                     + "CONSTRAINT fk_user_addresses_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE"
                     + ")");
             ensureColumn(conn, snap, "user_addresses", "accuracy_m", "INT NULL");
+            ensureColumn(conn, snap, "user_addresses", "is_archived", "BOOLEAN NOT NULL DEFAULT FALSE");
 
             ensureTable(conn, snap, "partner_dispatch_offers", "CREATE TABLE IF NOT EXISTS partner_dispatch_offers ("
                     + "offer_id INT AUTO_INCREMENT PRIMARY KEY,"
