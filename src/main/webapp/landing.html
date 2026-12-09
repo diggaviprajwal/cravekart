@@ -278,16 +278,25 @@ h1{font-size:clamp(42px,5.1vw,76px);letter-spacing:-.045em;line-height:1.02;colo
 .dish{position:absolute;left:35%;top:35%;width:30%;aspect-ratio:1}.dish img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 10px #5a200066);transition:transform .6s var(--ease);pointer-events:none}
 .dish.on{z-index:3}.dish.on img{transform:scale(1.34)}
 
-/* street — clean cream-canvas 3D rotating plates (matches #signature & #south) */
-#street{padding:110px 0 90px}
-.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:34px;align-items:stretch}
-.sc{background:none;box-shadow:none;padding:0;perspective:1200px;cursor:pointer;color:var(--ink)}
-.sc-spin{display:grid;place-items:center;width:190px;height:190px;margin:20px auto 14px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff6eb 0%,#ffe5c7 68%,#ffd5a6 100%);border:1.5px solid rgba(255,107,15,.16);box-shadow:0 18px 34px -18px rgba(176,72,10,.32);will-change:transform}
-.sc-spin img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 16px 14px #5a200044);transition:transform .55s var(--ease)}
-.sc.c .sc-spin img{width:88%;height:88%;object-fit:cover;border-radius:50%;border:5px solid #fff;box-shadow:0 10px 20px rgba(0,0,0,.16)}
-.sc:hover .sc-spin img{transform:scale(1.08) rotate(8deg)}
-.sc-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#fff4e6;border:1px solid rgba(255,107,15,.22);color:var(--or2);font-size:11px;font-weight:800;margin-bottom:6px}
-.sc h3{font-size:23px;margin-bottom:4px}.sc p{color:var(--grey);font-size:13.5px;line-height:1.45}
+/* street & desserts — box-free two-column 3D orbital plate showcases matching #signature, #south & #table */
+#street,#desserts{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding:120px 0 90px}
+.orbit-stage{position:relative;aspect-ratio:1;perspective:1300px;max-width:540px;width:100%;margin-inline:auto}
+.orbit-halo{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff5e8 0%,#ffe5c6 56%,#ffd19e 82%,#ffd19e00 100%);border:2px dashed rgba(255,107,15,.3);box-shadow:0 36px 64px -28px rgba(176,72,10,.32);will-change:transform}
+.orbit-halo.cocoa{background:radial-gradient(circle at 50% 45%,#4b2214 0%,#2d1208 58%,#1a0904 100%);border-color:rgba(255,184,31,.42);box-shadow:0 36px 64px -26px rgba(45,18,8,.55)}
+.orbit-ring{position:absolute;inset:2%;border-radius:50%;border:1.5px dashed rgba(255,107,15,.26);pointer-events:none;will-change:transform}
+.orbit-center{position:absolute;inset:20%;z-index:4;display:grid;place-items:center;pointer-events:none}
+.orbit-center img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 28px 24px rgba(0,0,0,.38));will-change:transform;transition:opacity .28s var(--ease)}
+.orbit-center img.round-photo{border-radius:50%;object-fit:cover;border:6px solid #fff;box-shadow:0 22px 34px rgba(0,0,0,.28)}
+.orbit-sat{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;z-index:6;border-radius:50%;background:#fff;border:2px solid rgba(255,107,15,.22);padding:7px;box-shadow:0 16px 28px -12px rgba(90,32,0,.42);cursor:pointer;display:grid;place-items:center;transition:border-color .22s ease,box-shadow .22s ease;will-change:transform}
+.orbit-sat img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.orbit-sat img.round-photo{object-fit:cover}
+.orbit-sat.on{border-color:var(--or);box-shadow:0 0 0 4px rgba(255,107,15,.22),0 20px 32px -12px rgba(255,95,10,.55)}
+.wheel-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
+.wheel-tabs button{padding:9px 15px;border-radius:999px;background:#fff;border:1px solid rgba(255,107,15,.18);box-shadow:var(--sh);font-size:13px;font-weight:700;color:var(--ink);transition:transform .2s var(--ease),background .2s,color .2s}
+.wheel-tabs button:hover{transform:translateY(-2px);border-color:var(--or)}
+.wheel-tabs button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 10px 22px -8px rgba(255,95,10,.55)}
+.dish-spot-note{margin-top:10px;min-height:46px;color:var(--grey);font-size:15px;max-width:44ch}
+@media(max-width:640px){.orbit-sat{width:68px;height:68px;margin:-34px 0 0 -34px;padding:5px}}
 
 /* reel */
 #reel{position:relative;margin-top:60px}#reel .pin{display:flex;flex-direction:column;justify-content:center;padding-top:60px}
@@ -297,28 +306,6 @@ h1{font-size:clamp(42px,5.1vw,76px);letter-spacing:-.045em;line-height:1.02;colo
 .pn img{position:absolute;width:104%;left:-2%;top:2%;height:76%;object-fit:contain;filter:drop-shadow(0 24px 18px #5a200055);transition:transform .7s var(--ease)}.pn:hover img{transform:scale(1.08) rotate(5deg)}
 .pn h3{position:absolute;left:24px;bottom:22px;right:24px;font-size:clamp(22px,2.2vw,30px)}.pn b{position:absolute;top:16px;left:22px;color:var(--or2);font-size:15px;z-index:1}
 .bar{height:5px;border-radius:9px;background:var(--peach);margin:0 5vw}.bar i{display:block;height:100%;background:var(--grad);border-radius:9px;transform-origin:left;transform:scaleX(0)}
-
-/* desserts — lush cocoa anchor + 3D scrolling dessert stage */
-.dgrid{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:20px;perspective:1300px}
-.dc{background:#fff;border-radius:30px;padding:20px 18px 22px;text-align:center;box-shadow:var(--sh);border:1px solid rgba(255,107,15,.1);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .25s ease}
-.dc:hover{transform:translateY(-6px);box-shadow:var(--sh2);border-color:rgba(255,107,15,.3)}
-.dc-media{position:relative;width:176px;height:176px;margin:4px auto 10px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff8ef 0%,#ffecd6 68%,#ffdcba 100%);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,107,15,.14),0 16px 28px -18px rgba(176,72,10,.32)}
-.dc-spin{width:100%;height:100%;display:grid;place-items:center;will-change:transform}
-.dc-spin img{width:84%;height:84%;object-fit:contain;filter:drop-shadow(0 16px 14px rgba(80,28,4,.22));transition:transform .5s var(--ease)}
-.dc-spin img.soft{mix-blend-mode:multiply;-webkit-mask:radial-gradient(closest-side,#000 76%,#0000);mask:radial-gradient(closest-side,#000 76%,#0000)}
-.dc-spin img.sq{width:86%;height:86%;object-fit:cover;border-radius:50%;border:5px solid #fff;mix-blend-mode:normal}
-.dc:hover .dc-spin img{transform:scale(1.08) rotate(5deg)}
-.dc h3{font-size:19px;margin:4px 0 4px}
-.dc-meta{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#fff4e6;color:var(--or2);font-size:11.5px;font-weight:800;margin-top:4px}
-.dc.big{grid-row:span 2;background:radial-gradient(circle at 75% 70%,#6e311a 0%,#3e1b0e 52%,#220d06 100%);color:#fff;border:none;align-items:stretch;text-align:left;padding:34px;position:relative}
-.dc.big:hover{transform:translateY(-5px)}
-.dc-big-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.dc-big-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,184,31,.35);color:#ffd27d;font-size:11px;font-weight:800;letter-spacing:.05em}
-.dc.big h3{font-size:clamp(28px,2.4vw,34px);margin:10px 0 6px}.dc.big p{color:#f3d9c4;max-width:30ch;line-height:1.5}
-.dc-big-stage{position:relative;flex:1;min-height:280px;display:grid;place-items:center;margin:10px 0}
-.dc-big-halo{position:absolute;width:min(82%,300px);aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(255,184,31,.36);background:radial-gradient(circle,rgba(255,155,61,.22),transparent 70%);pointer-events:none;will-change:transform}
-.dc.big img{position:relative;z-index:2;width:min(88%,330px);height:min(88%,330px);object-fit:contain;filter:drop-shadow(0 28px 26px rgba(0,0,0,.68));will-change:transform}
-.dc-big-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;font-weight:800;color:#ffe6c9}
 
 /* interactive speed duel + KPI counters */
 #duel{padding:96px 0 10px}
@@ -514,7 +501,7 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  .r0 .bg{height:64%}
  #cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.minis{grid-template-columns:1fr 1fr}
  .rgrid,.live-rest-grid,.featgrid,.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
- #signature,#south,.tgrid,.theatre-shell,.cinema-grid,.oracle-box,.vault-card,.metal-studio{grid-template-columns:minmax(0,1fr)}.sigart{order:-1}.dgrid{grid-template-columns:1fr 1fr}.dc.big{grid-column:span 2;grid-row:auto}
+ #signature,#south,#street,#desserts,.tgrid,.theatre-shell,.cinema-grid,.oracle-box,.vault-card,.metal-studio{grid-template-columns:minmax(0,1fr)}.sigart,.desart{order:-1}
  .fgrid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:580px){
@@ -784,16 +771,28 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  </div>
 </section>
 
-<section id="street" aria-labelledby="strH">
- <div class="wrap">
-  <div class="shead" style="margin-bottom:18px">
-   <div><p class="kicker">Street food &amp; late nights</p><h2 id="strH" class="rv">Chaat, rolls and<br>late-night bites.</h2></div>
-   <button class="btn ghost" data-filter="Street Food">Explore Street Food <svg class="ic"><use href="#i-arrow"/></svg></button>
+<section id="street" class="wrap" aria-labelledby="strH">
+ <div class="orbit-stage" id="streetStage">
+  <div class="orbit-halo" id="streetHalo" aria-hidden="true"></div>
+  <div class="orbit-ring" id="streetRing" aria-hidden="true"></div>
+  <div class="orbit-center"><img id="streetMain" data-img="momos" alt="Steamed momos with fiery chilli chutney" loading="lazy"></div>
+  <button type="button" class="orbit-sat on" data-street="0" aria-label="Show Momos"><img data-img="momos" alt=""></button>
+  <button type="button" class="orbit-sat" data-street="1" aria-label="Show Noodles"><img data-img="noodles" alt=""></button>
+  <button type="button" class="orbit-sat" data-street="2" aria-label="Show Paneer Tikka"><img data-img="paneer-tikka" class="round-photo" alt=""></button>
+ </div>
+ <div>
+  <p class="kicker">Street food &amp; late nights</p>
+  <h2 id="strH" class="rv">Chaat, rolls and<br>late-night bites.</h2>
+  <p class="dish-spot-note" id="streetDesc">Bamboo-steamed Momos served hot with fiery red chilli garlic dip.</p>
+  <div class="south-specs"><span><b>🥟 Bamboo</b> Steamed</span><span><b>🔥 Wok</b> Smoked</span><span><b>🍢 Charcoal</b> Tandoor</span></div>
+  <div class="wheel-tabs" id="streetTabs" role="group" aria-label="Street food bites">
+   <button type="button" data-street="0" aria-pressed="true">🥟 Momos</button>
+   <button type="button" data-street="1" aria-pressed="false">🍜 Noodles</button>
+   <button type="button" data-street="2" aria-pressed="false">🍢 Paneer Tikka</button>
   </div>
-  <div class="sgrid">
-   <article class="sc a" tabindex="0" role="button" aria-label="Momos: flip card"><div class="flip3d"><div class="face"><div class="sc-spin" id="strPlate0"><img data-img="momos" alt="Steamed momos with chilli dip" loading="lazy"></div><span class="sc-tag">🥟 Bamboo Steamed · 18m</span><h3>Momos</h3><p>Hand-folded dumplings steamed with fiery red chilli chutney.</p><p class="more">Tap to flip ↻</p></div><div class="face b2"><h3>Momos</h3><p>Craving it? Save it to your list.</p><button class="btn sm" data-add2="Momos">Add to craving list</button></div></div></article>
-   <article class="sc b" tabindex="0" role="button" aria-label="Noodles: flip card"><div class="flip3d"><div class="face"><div class="sc-spin" id="strPlate1"><img data-img="noodles" alt="Wok-tossed noodles" loading="lazy"></div><span class="sc-tag">🔥 High-Flame Wok · 20m</span><h3>Noodles</h3><p>Wok-tossed, smoky hakka noodles full of crisp veggies.</p><p class="more">Tap to flip ↻</p></div><div class="face b2"><h3>Noodles</h3><p>Craving it? Save it to your list.</p><button class="btn sm" data-add2="Noodles">Add to craving list</button></div></div></article>
-   <article class="sc c" tabindex="0" role="button" aria-label="Paneer Tikka: flip card"><div class="flip3d"><div class="face"><div class="sc-spin" id="strPlate2"><img data-img="paneer-tikka" alt="Paneer tikka" loading="lazy"></div><span class="sc-tag">🌱 Charcoal Tandoor · Veg</span><h3>Paneer Tikka</h3><p>Smoky charred edges, tender malai spice centre.</p><p class="more">Tap to flip ↻</p></div><div class="face b2"><h3>Paneer Tikka</h3><p>Craving it? Save it to your list.</p><button class="btn sm" data-add2="Paneer Tikka">Add to craving list</button></div></div></article>
+  <div class="south-actions">
+   <button class="btn ghost" data-filter="Street Food">Explore Street Food</button>
+   <a class="btn pri" id="streetOrderBtn" href="restaurants?q=Momos" data-app="/restaurants?q=Momos">Order Momos →</a>
   </div>
  </div>
 </section>
@@ -853,24 +852,32 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 </section>
 
 <section id="desserts" class="wrap" aria-labelledby="desH">
- <div class="shead"><div><p class="kicker">Desserts, waffles and ice cream</p><h2 id="desH" class="rv">Save room for<br>the good part.</h2></div><button class="btn ghost" data-filter="Desserts">All sweet picks <svg class="ic"><use href="#i-arrow"/></svg></button></div>
- <div class="dgrid" id="dgrid">
-  <article class="dc big" data-dish="Chocolate Dessert" tabindex="0">
-   <div>
-    <div class="dc-big-top"><span class="dc-big-pill">🍫 CHEF’S SIGNATURE · DARK GANACHE</span></div>
-    <h3>Chocolate Dessert</h3>
-    <p>Rich layered chocolate sponge, glossy ganache finish and a candied cherry on top.</p>
-   </div>
-   <div class="dc-big-stage">
-    <div class="dc-big-halo" id="desBigHalo" aria-hidden="true"></div>
-    <img id="desBigPlate" data-img="dessert" alt="Slice of chocolate cake" loading="lazy">
-   </div>
-   <div class="dc-big-foot"><span>Decadent Slice · ₹179</span><span>Tap to order →</span></div>
-  </article>
-  <article class="dc" data-dish="Belgian Waffles" tabindex="0"><div class="dc-media"><div class="dc-spin"><img class="soft" data-img="c-waffle" alt="Belgian waffle" loading="lazy"></div></div><div><h3>Belgian Waffles</h3><span class="dc-meta">🧇 Warm &amp; Crisp · ₹169</span></div></article>
-  <article class="dc" data-dish="Ice Cream" tabindex="0"><div class="dc-media"><div class="dc-spin"><img class="soft" data-img="c-ice" alt="Ice cream scoops" loading="lazy"></div></div><div><h3>Ice Cream</h3><span class="dc-meta">🍨 Artisanal Scoops · ₹129</span></div></article>
-  <article class="dc" data-dish="Choco Sundae" tabindex="0"><div class="dc-media"><div class="dc-spin"><img class="soft" data-img="c-sundae" alt="Ice cream sundae" loading="lazy"></div></div><div><h3>Sundaes</h3><span class="dc-meta">🍫 Triple Fudge · ₹159</span></div></article>
-  <article class="dc" data-dish="Gulab Jamun" tabindex="0"><div class="dc-media"><div class="dc-spin"><img data-img="gulab-jamun" alt="Gulab jamun" loading="lazy" class="sq"></div></div><div><h3>Gulab Jamun</h3><span class="dc-meta">✨ Cardamom Syrup · ₹119</span></div></article>
+ <div>
+  <p class="kicker">Desserts, waffles and ice cream</p>
+  <h2 id="desH" class="rv">Save room for<br>the good part.</h2>
+  <p class="dish-spot-note" id="desDesc">Chocolate Dessert — Rich dark chocolate ganache cake topped with a candied cherry.</p>
+  <div class="south-specs"><span><b>🍫 Dark</b> Ganache</span><span><b>🧇 Crisp</b> Waffles</span><span><b>🍨 Fresh</b> Scoops</span></div>
+  <div class="wheel-tabs" id="desTabs" role="group" aria-label="Sweet cravings">
+   <button type="button" data-des="0" aria-pressed="true">🍫 Chocolate Cake</button>
+   <button type="button" data-des="1" aria-pressed="false">🧇 Belgian Waffles</button>
+   <button type="button" data-des="2" aria-pressed="false">🍨 Ice Cream</button>
+   <button type="button" data-des="3" aria-pressed="false">🍫 Sundaes</button>
+   <button type="button" data-des="4" aria-pressed="false">✨ Gulab Jamun</button>
+  </div>
+  <div class="south-actions">
+   <button class="btn ghost" data-filter="Desserts">All sweet picks</button>
+   <a class="btn pri" id="desOrderBtn" href="restaurants?q=Chocolate+Dessert" data-app="/restaurants?q=Chocolate+Dessert">Order Chocolate Dessert →</a>
+  </div>
+ </div>
+ <div class="orbit-stage desart" id="desStage">
+  <div class="orbit-halo cocoa" id="desHalo" aria-hidden="true"></div>
+  <div class="orbit-ring" id="desRing" aria-hidden="true"></div>
+  <div class="orbit-center"><img id="desMain" data-img="dessert" alt="Rich chocolate dessert plate" loading="lazy"></div>
+  <button type="button" class="orbit-sat on" data-des="0" aria-label="Chocolate Dessert"><img data-img="dessert" alt=""></button>
+  <button type="button" class="orbit-sat" data-des="1" aria-label="Belgian Waffles"><img data-img="c-waffle" alt=""></button>
+  <button type="button" class="orbit-sat" data-des="2" aria-label="Ice Cream"><img data-img="c-ice" alt=""></button>
+  <button type="button" class="orbit-sat" data-des="3" aria-label="Choco Sundae"><img data-img="c-sundae" alt=""></button>
+  <button type="button" class="orbit-sat" data-des="4" aria-label="Gulab Jamun"><img data-img="gulab-jamun" class="round-photo" alt=""></button>
  </div>
 </section>
 
@@ -5128,6 +5135,66 @@ let scrI=-1;function showScr(i){if(i===scrI)return;scrI=i;$$(".scr",screen).forE
 $("#scrNav").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.scr,s=$("#app");if(innerWidth>700&&!reduce)scrollTo({top:s.offsetTop+(s.offsetHeight-innerHeight)*(i+.5)/shots.length,behavior:"smooth"});else showScr(i)};
 showScr(0);
 
+/* ---------- 3D orbital showcases (#street & #desserts) ---------- */
+function createOrbitShowcase(cfg){
+ const stage=$(cfg.stageId),halo=$(cfg.haloId),ring=$(cfg.ringId),main=$(cfg.mainId);
+ const desc=$(cfg.descId),btn=$(cfg.orderBtnId),tabs=$(cfg.tabsId);
+ if(!stage||!main)return null;
+ const sats=$$(cfg.satSel,stage);
+ let active=0,spinOffset=0,lastP=.5;
+ function layout(p){
+  lastP=p;
+  const w=stage.clientWidth||440,rad=w*.42,step=360/sats.length;
+  main.style.transform=`perspective(1100px) rotateX(${15*(1-clamp(p*1.45))}deg) rotateY(${px*10}deg) rotate(${-65+p*215}deg) scale(${.78+Math.sin(clamp(p*1.15)*Math.PI*.5)*.24})`;
+  if(halo)halo.style.transform=`rotate(${-24+p*48}deg) scale(${.95+p*.06})`;
+  if(ring)ring.style.transform=`rotate(${18-p*36}deg) scale(${.97+p*.04})`;
+  sats.forEach((sat,i)=>{
+   const deg=(i*step+(p-.5)*135+spinOffset-90)*Math.PI/180;
+   const x=Math.cos(deg)*rad,y=Math.sin(deg)*rad,sc=i===active?1.12:.94;
+   sat.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${sc})`;
+  });
+ }
+ function select(idx){
+  active=(idx%cfg.items.length+cfg.items.length)%cfg.items.length;
+  const item=cfg.items[active];
+  spinOffset=-active*(360/cfg.items.length);
+  main.src=window.IMG[item.img];
+  main.alt=item.n;
+  main.classList.toggle("round-photo",!!item.round);
+  if(desc)desc.textContent=item.desc;
+  if(btn){btn.href=appUrl("/restaurants?q="+encodeURIComponent(item.n));btn.textContent="Order "+item.n+" →"}
+  sats.forEach((s,i)=>s.classList.toggle("on",i===active));
+  if(tabs)$$("button",tabs).forEach((b,i)=>b.setAttribute("aria-pressed",i===active));
+  layout(lastP);
+ }
+ stage.addEventListener("click",e=>{const b=e.target.closest(cfg.satSel);if(b)select(+b.dataset[cfg.dataKey])});
+ if(tabs)tabs.addEventListener("click",e=>{const b=e.target.closest("[data-"+cfg.dataKey+"]");if(b)select(+b.dataset[cfg.dataKey])});
+ select(0);
+ return{scroll:layout,relayout:()=>layout(lastP)};
+}
+const streetWheel=createOrbitShowcase({
+ stageId:"#streetStage",haloId:"#streetHalo",ringId:"#streetRing",mainId:"#streetMain",
+ descId:"#streetDesc",orderBtnId:"#streetOrderBtn",tabsId:"#streetTabs",
+ satSel:"[data-street]",dataKey:"street",
+ items:[
+  {n:"Momos",img:"momos",desc:"Momos — Hand-folded bamboo-steamed dumplings with fiery red chilli chutney."},
+  {n:"Noodles",img:"noodles",desc:"Noodles — Wok-tossed smoky hakka noodles loaded with crisp peppers and aromatics."},
+  {n:"Paneer Tikka",img:"paneer-tikka",round:true,desc:"Paneer Tikka — Smoky charcoal-charred cottage cheese with tender malai spice centre."}
+ ]
+});
+const desWheel=createOrbitShowcase({
+ stageId:"#desStage",haloId:"#desHalo",ringId:"#desRing",mainId:"#desMain",
+ descId:"#desDesc",orderBtnId:"#desOrderBtn",tabsId:"#desTabs",
+ satSel:"[data-des]",dataKey:"des",
+ items:[
+  {n:"Chocolate Dessert",img:"dessert",desc:"Chocolate Dessert — Rich layered dark chocolate ganache cake topped with a candied cherry."},
+  {n:"Belgian Waffles",img:"c-waffle",round:true,desc:"Belgian Waffles — Deep golden crisp pockets drizzled with warm chocolate ganache."},
+  {n:"Ice Cream",img:"c-ice",round:true,desc:"Ice Cream — Creamy artisanal scoops churned fresh for midnight sweet cravings."},
+  {n:"Choco Sundae",img:"c-sundae",round:true,desc:"Choco Sundae — Warm fudgy brownie layered with vanilla scoops and roasted nuts."},
+  {n:"Gulab Jamun",img:"gulab-jamun",round:true,desc:"Gulab Jamun — Melt-in-mouth warm milk dumplings soaked in cardamom rose syrup."}
+ ]
+});
+
 /* ---------- book ---------- */
 const bk=$("#bk");let leaves=[];
 function buildBook(){
@@ -5203,23 +5270,8 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
   if(near(rail))cover();
   if(near($("#cinema"))){const cr=$("#cinema").getBoundingClientRect(),c=clamp((cr.top+cr.height/2)/innerHeight-.5,-.6,.6);if($("#cinemaStage"))$("#cinemaStage").style.transform=`perspective(1500px) rotateX(${c*-5.5}deg) rotateY(${px*5}deg) scale(${1-Math.abs(c)*.035})`}
   if(!hold&&near($("#promos"))){const pr=$("#promos").getBoundingClientRect(),c=((pr.top+pr.height/2)/innerHeight-.5);$(".promoview",$("#promos")).style.transform=`perspective(1400px) rotateX(${c*-6}deg) scale(${1-Math.abs(c)*.03})`}
-  if(near($("#street"))){
-   const tr=$("#street").getBoundingClientRect(),p=clamp((innerHeight-tr.top)/(innerHeight+tr.height));
-   const sp0=$("#strPlate0"),sp1=$("#strPlate1"),sp2=$("#strPlate2");
-   if(sp0)sp0.style.transform=`perspective(1000px) rotateX(${12*(1-clamp(p*1.4))}deg) rotateY(${px*8}deg) rotate(${-50+p*165}deg) scale(${.86+Math.sin(clamp(p*1.15)*Math.PI*.5)*.16})`;
-   if(sp1)sp1.style.transform=`perspective(1000px) rotateX(${12*(1-clamp(p*1.4))}deg) rotateY(${px*8}deg) rotate(${55-p*175}deg) scale(${.86+Math.sin(clamp(p*1.15)*Math.PI*.5)*.16})`;
-   if(sp2)sp2.style.transform=`perspective(1000px) rotateX(${12*(1-clamp(p*1.4))}deg) rotateY(${px*8}deg) rotate(${-26+p*64}deg) scale(${.88+Math.sin(clamp(p*1.15)*Math.PI*.5)*.14})`;
-  }
-  if(near($("#desserts"))){
-   const dr=$("#desserts").getBoundingClientRect(),p=clamp((innerHeight-dr.top)/(innerHeight+dr.height));
-   const db=$("#desBigPlate"),dh=$("#desBigHalo");
-   if(db)db.style.transform=`perspective(1100px) rotateX(${14*(1-clamp(p*1.4))}deg) rotateY(${px*10}deg) rotate(${-48+p*160}deg) scale(${.82+Math.sin(clamp(p*1.15)*Math.PI*.5)*.2})`;
-   if(dh)dh.style.transform=`rotate(${-24+p*48}deg) scale(${.94+p*.08})`;
-   $$("#desserts .dc-spin").forEach((el,i)=>{
-    const dir=i%2===0?1:-1;
-    el.style.transform=`perspective(900px) rotateX(${10*(1-clamp(p*1.4))}deg) rotateY(${px*7}deg) rotate(${dir*(-22+p*48)}deg) scale(${.88+Math.sin(clamp(p*1.15)*Math.PI*.5)*.13})`;
-   });
-  }
+  if(near($("#street"))&&streetWheel){const tr=$("#street").getBoundingClientRect();streetWheel.scroll(clamp((innerHeight-tr.top)/(innerHeight+tr.height)))}
+  if(near($("#desserts"))&&desWheel){const dr=$("#desserts").getBoundingClientRect();desWheel.scroll(clamp((innerHeight-dr.top)/(innerHeight+dr.height)))}
   if(near($("#oracle"))&&$("#oracleCard")){const or=$("#oracle").getBoundingClientRect(),c=clamp((or.top+or.height/2)/innerHeight-.5,-.6,.6);$("#oracleCard").style.transform=`perspective(1300px) rotateX(${c*-6}deg) rotateY(${px*6}deg)`}
   if(!drag&&!raf&&near($("#table"))){const tr=$("#table").getBoundingClientRect(),p=clamp((innerHeight-tr.top)/(innerHeight+tr.height));tb.style.transform=`rotateX(${52+(p-.5)*8}deg) rotateY(${(p-.5)*8}deg)`;srot=(p-.5)*140;lay()}
   if(near($("#metalSec"))&&$("#mcard")&&!$("#mcard").classList.contains("flipped")&&!$("#mcard").dataset.hovering){const mr=$("#metalSec").getBoundingClientRect(),c=clamp((mr.top+mr.height/2)/innerHeight-.5,-.6,.6);$("#mcard").style.transform=`rotateX(${c*-14}deg) rotateY(${px*16}deg)`}
@@ -5254,7 +5306,7 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
 const request=()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}};
 addEventListener("scroll",request,{passive:true});
 let wasFlat=document.documentElement.classList.contains("flat"),rt;
-addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{setFlat();const f=document.documentElement.classList.contains("flat");if(f!==wasFlat){wasFlat=f;buildBook()}size();lay();request()},120)});
+addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{setFlat();const f=document.documentElement.classList.contains("flat");if(f!==wasFlat){wasFlat=f;buildBook()}size();lay();streetWheel&&streetWheel.relayout();desWheel&&desWheel.relayout();request()},120)});
 
 /* ---------- 3D masala spices + lid + pot steam ---------- */
 if(window.spiceScene&&$("#gl"))spice=window.spiceScene($("#gl"),{count:innerWidth<700?16:30,still:reduce});
@@ -5517,7 +5569,6 @@ if(window.gsap&&window.ScrollTrigger&&!reduce){gsap.registerPlugin(ScrollTrigger
  const once=el=>({trigger:el,start:"top 86%",once:true});
  $$(".rv").forEach(el=>gsap.from(el,{y:44,opacity:0,duration:.9,ease:"power3.out",scrollTrigger:once(el),clearProps:"all"}));
  [["#cats",".cat"],["#rgrid",".res"],[".featgrid",".feat-card"]].forEach(([p,c])=>gsap.from($$(c,$(p)),{y:36,opacity:0,duration:.72,stagger:.06,ease:"power3.out",scrollTrigger:once(p),clearProps:"all"}));
- [".sgrid .sc","#dgrid .dc"].forEach(sel=>gsap.from($$(sel),{y:32,opacity:0,duration:.68,stagger:.07,ease:"power3.out",scrollTrigger:once(sel.split(" ")[0]),clearProps:"all"}));
  ["#cinemaStage",".oracle-box","#vault"].forEach(s=>{if($(s))gsap.from($(s),{y:70,opacity:0,rotationX:-18,transformPerspective:1100,duration:.95,ease:"power3.out",scrollTrigger:once(s),clearProps:"opacity,transform"})});
  $$(".reveal").forEach(el=>gsap.from(el,{clipPath:"inset(100% 0 0 0 round 22px)",duration:1.1,ease:"power4.out",scrollTrigger:once(el),clearProps:"all"}));
  addEventListener("load",()=>ScrollTrigger.refresh());
