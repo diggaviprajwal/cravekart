@@ -122,13 +122,39 @@ h1{font-size:clamp(42px,5.1vw,76px);letter-spacing:-.045em;line-height:1.02;colo
 .mini{display:flex;align-items:center;gap:12px;background:#fff;padding:10px 12px;border-radius:20px;box-shadow:var(--sh);text-align:left;font-weight:800;font-size:14px;transform-style:preserve-3d;transition:transform .35s var(--ease),box-shadow .35s}
 .mini:hover{box-shadow:var(--sh2)}.mini img{width:64px;height:64px;object-fit:contain;flex:none;border-radius:14px;transform:translateZ(18px);transition:transform .35s var(--ease)}.mini:hover img{transform:translateZ(26px) scale(1.08) rotate(-4deg)}.mini small{display:block;color:var(--or2);font-size:12px;margin-top:2px}.mini span{transform:translateZ(12px)}
 
-/* promos */
-#promos{padding-top:60px}.promoview{overflow:hidden;border-radius:34px;box-shadow:var(--sh)}
-#promoTrack{display:flex;transition:transform .8s var(--ease)}
-.promo{flex:0 0 100%;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;min-height:270px;padding:36px clamp(22px,5vw,70px);background:var(--bg);color:var(--fg);overflow:hidden}
-.promo h3{font-size:clamp(28px,3.8vw,50px)}.promo p{margin:10px 0 20px;opacity:.9}.promo img{justify-self:end;width:min(280px,100%);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 22px 18px #0004)}
-.dots{display:flex;justify-content:center;gap:2px;margin-top:10px;align-items:center}.dots button{width:28px;height:28px;display:grid;place-items:center}.dots button i{width:8px;height:8px;border-radius:9px;background:#e8c6a8;transition:.3s}.dots button[aria-current=true] i{width:26px;background:var(--or)}
-.dots .pause{width:auto;padding:0 10px;font-size:12px;font-weight:700;color:var(--grey)}
+/* promos — 3D spatial multi-plane collection showcase */
+#promos{padding-top:96px}
+.promo-bar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.promo-pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.promo-pills button{padding:9px 15px;border-radius:99px;background:#fff;box-shadow:var(--sh);font-size:13px;font-weight:700;transition:transform .24s var(--ease),background .24s,color .24s}
+.promo-pills button:hover{transform:translateY(-2px);background:var(--peach);color:var(--or2)}
+.promo-pills button[aria-current=true]{background:var(--ink);color:#fff}
+.promoview{position:relative;perspective:1600px;border-radius:36px;box-shadow:0 36px 70px -28px rgba(42,16,5,.36);overflow:hidden;transform-style:preserve-3d;will-change:transform}
+#promoTrack{display:grid;grid-template:1fr/1fr;transform-style:preserve-3d}
+.promo{grid-area:1/1;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;min-height:360px;padding:38px clamp(24px,4.8vw,64px);gap:24px;background:var(--bg);color:var(--fg);position:relative;overflow:hidden;transform-style:preserve-3d;transition:opacity .7s var(--ease),transform .8s var(--ease);opacity:0;transform:translate3d(10%,0,-180px) rotateY(-18deg) scale(.88);pointer-events:none;z-index:1}
+.promo.prev{transform:translate3d(-10%,0,-180px) rotateY(18deg) scale(.88)}
+.promo.on{opacity:1;transform:translate3d(0,0,0) rotateY(0deg) scale(1);pointer-events:auto;z-index:3}
+.p-shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 340px at var(--mx,65%) var(--my,35%),rgba(255,255,255,.22),transparent 65%);z-index:1}
+.p-copy{position:relative;z-index:3;transform:translateZ(34px)}
+.p-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;border:1px solid rgba(255,255,255,.24)}
+.promo[data-light="1"] .p-badge{background:rgba(42,29,23,.08);border-color:rgba(42,29,23,.12)}
+.promo h3{font-size:clamp(30px,4vw,52px);line-height:1.04}.promo p{margin:10px 0 16px;opacity:.92;font-size:clamp(14.5px,1.2vw,17px);max-width:40ch}
+.p-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.p-tags span{font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2)}
+.promo[data-light="1"] .p-tags span{background:#fff;border-color:rgba(42,29,23,.08);color:var(--ink)}
+.p-3d{position:relative;height:290px;display:grid;place-items:center;transform-style:preserve-3d;z-index:2}
+.p-halo{position:absolute;width:270px;height:270px;border-radius:50%;border:2px dashed rgba(255,255,255,.32);background:radial-gradient(circle,rgba(255,255,255,.24),transparent 68%);transform:rotateX(64deg) translateZ(-20px);pointer-events:none}
+.promo[data-light="1"] .p-halo{border-color:rgba(255,107,15,.3);background:radial-gradient(circle,rgba(255,107,15,.16),transparent 68%)}
+.p-main{position:relative;width:min(250px,78%);aspect-ratio:1;transform:translateZ(52px);transition:transform .45s var(--ease);filter:drop-shadow(0 28px 24px rgba(0,0,0,.38))}
+.p-main img{width:100%;height:100%;object-fit:contain;transition:transform .7s var(--ease)}
+.promo.on:hover .p-main img{transform:scale(1.07) rotate(-4deg)}
+.p-sat{position:absolute;border-radius:20px;background:rgba(255,255,255,.94);padding:8px;box-shadow:0 22px 36px -14px rgba(0,0,0,.38);transition:transform .45s var(--ease);border:1px solid rgba(255,255,255,.8)}
+.p-sat img{width:100%;height:100%;object-fit:contain}
+.p-sat.s1{width:84px;height:84px;left:2%;top:8%;transform:translateZ(92px) rotate(-8deg)}
+.p-sat.s2{width:76px;height:76px;right:2%;bottom:10%;transform:translateZ(114px) rotate(8deg)}
+.p-price-tag{position:absolute;left:4%;bottom:8%;background:rgba(24,10,4,.84);backdrop-filter:blur(10px);color:#fff;font-size:12px;font-weight:800;padding:8px 13px;border-radius:99px;border:1px solid rgba(255,184,31,.4);transform:translateZ(126px);box-shadow:0 16px 30px -10px rgba(0,0,0,.5)}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:14px;align-items:center}.dots button{width:30px;height:28px;display:grid;place-items:center}.dots button i{width:8px;height:8px;border-radius:9px;background:#e8c6a8;transition:.3s}.dots button[aria-current=true] i{width:26px;background:var(--or)}
+.dots .pause{width:auto;padding:0 12px;font-size:12px;font-weight:700;color:var(--grey)}
 
 /* categories */
 #categories,#dishes,#restaurants,#desserts{padding-top:110px}
@@ -496,7 +522,7 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  .loc small{display:none}.loc{padding:8px 10px}.loc b{max-width:62px;font-size:12px}.signin,#navSearch,.navr .btn{display:none}
  #nav{gap:8px;padding-left:10px}.brand{font-size:19px;gap:6px}.brand svg{width:32px;height:32px}
  .search .btn{display:none}.search{padding-left:16px}
- .promo{grid-template-columns:1fr;text-align:center;gap:14px}.promo img{justify-self:center;width:180px;order:-1}
+ .promo{grid-template-columns:1fr;text-align:center;gap:14px;padding:28px 20px;min-height:auto}.p-3d{height:220px;order:-1}.p-tags,.promo-pills,.p-copy .actions{justify-content:center!important}.p-sat.s1{width:64px;height:64px}.p-sat.s2{width:58px;height:58px}
  .sgrid{grid-template-columns:minmax(0,1fr);gap:76px;max-width:340px;margin-inline:auto}.sc.b{translate:0 0}
  #signature{height:260vh}#signature .pin{grid-template-columns:minmax(0,1fr);align-content:center;gap:12px;padding:76px 22px 16px}
  .sigplate{order:-1;width:min(70vw,30vh)}#signature h2{font-size:30px}#steps{margin:14px 0}#steps li{padding:6px 0 6px 14px}#steps b{font-size:16px}#steps span{display:none}#steps li.on span{display:block;font-size:13px}
@@ -649,6 +675,10 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 </section>
 
 <section id="promos" class="wrap" aria-label="Featured collections" aria-roledescription="carousel">
+ <div class="promo-bar">
+  <div><p class="kicker">Signature 3D worlds</p><h2 class="rv" style="font-size:clamp(28px,3.6vw,48px)">Curated drops, <em>in depth.</em></h2></div>
+  <div class="promo-pills" id="promoPills"></div>
+ </div>
  <div class="promoview"><div id="promoTrack"></div></div>
  <div class="dots" id="dots"></div>
 </section>
@@ -4915,16 +4945,55 @@ function setMood(i){const m=D.moods[i];$$("button",ml).forEach((b,j)=>b.setAttri
 ml.onclick=e=>{const b=e.target.closest("button");if(b)setMood(+b.dataset.mood)};
 function showDish(n){const d=dish(n);modal(d.n,`<img src="${window.IMG[d.img]}" alt="${d.n}" style="width:100%;height:220px;object-fit:contain;margin-bottom:12px"><p>${d.d}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${esc(appUrl("/restaurants?q="+encodeURIComponent(d.n)))}">Order Live →</a><button class="btn ghost" data-add2="${d.n}">${list.includes(n)?"In your craving list":"Save to list"}</button></div>`)}
 
-/* ---------- promos carousel ---------- */
+/* ---------- promos 3D spatial deck ---------- */
 const pt=$("#promoTrack");let pi=0,paused=reduce,hold=false;
-pt.innerHTML=D.promos.map(p=>`<div class="promo" style="--bg:${p[4]};--fg:${p[5]}"><div><h3>${p[0]}</h3><p>${p[1]}</p><button class="btn ${p[5]==="#fff"?"white":""}" data-filter="${p[2]}">Explore ${p[2]}</button></div>${img(p[3])}</div>`).join("");
-$("#dots").innerHTML=D.promos.map((p,i)=>`<button data-slide="${i}" aria-label="Show ${p[0]}"><i></i></button>`).join("")+`<button class="pause" id="pause"></button>`;
-function slide(i){pi=(i+D.promos.length)%D.promos.length;pt.style.transform=`translateX(${-100*pi}%)`;$$("#dots [data-slide]").forEach((b,j)=>b.setAttribute("aria-current",j===pi));$$(".promo",pt).forEach((p,j)=>p.inert=j!==pi)}
-$("#dots").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="pause"){paused=!paused;b.textContent=paused?"Play":"Pause"}else slide(+b.dataset.slide)};
+const PROMO_META=[
+ {badge:"🔥 DROP 01 · NIGHT EDITION",tags:["Aged Basmati","24 Spices","19m Express"],sat1:"pot",sat2:"bowl-raita",price:"Starting ₹189 · ★ 4.8"},
+ {badge:"🍫 DROP 02 · SWEET CRAVING",tags:["Belgian Melt","Warm Jamun","Chilled Gelato"],sat1:"c-waffle",sat2:"gulab-jamun",price:"Starting ₹119 · ★ 4.8"},
+ {badge:"☀️ DROP 03 · DAWN CLASSIC",tags:["Ghee Roast Crisp","Fluffy Idli","Filter Coffee"],sat1:"idli",sat2:"c-bev",price:"Starting ₹109 · ★ 4.7"}
+];
+pt.innerHTML=D.promos.map((p,i)=>{
+ const m=PROMO_META[i%PROMO_META.length],light=p[5]!=="#fff";
+ return`<div class="promo${i===0?" on":""}" data-light="${light?1:0}" style="--bg:${p[4]};--fg:${p[5]}"><span class="p-shine"></span><div class="p-copy"><span class="p-badge">${m.badge}</span><h3>${p[0]}</h3><p>${p[1]}</p><div class="p-tags">${m.tags.map(t=>`<span>${t}</span>`).join("")}</div><div class="actions" style="justify-content:flex-start"><button class="btn ${light?"":"white"}" data-filter="${p[2]}">Explore ${p[2]}</button><a class="btn sm ${light?"ghost":"line"}" href="${esc(appUrl("/restaurants?q="+encodeURIComponent(p[2])))}">Order Live →</a></div></div><div class="p-3d"><div class="p-halo"></div><div class="p-main">${img(p[3],p[0])}</div><div class="p-sat s1">${img(m.sat1,"")}</div><div class="p-sat s2">${img(m.sat2,"")}</div><div class="p-price-tag">${m.price}</div></div></div>`;
+}).join("");
+if($("#promoPills"))$("#promoPills").innerHTML=D.promos.map((p,i)=>`<button type="button" data-slide="${i}" aria-current="${i===0}">${String(i+1).padStart(2,"0")} · ${p[0]}</button>`).join("");
+$("#dots").innerHTML=`<button type="button" class="round" id="pPrev" aria-label="Previous collection" style="width:36px;height:36px">←</button>`+D.promos.map((p,i)=>`<button data-slide="${i}" aria-label="Show ${p[0]}"><i></i></button>`).join("")+`<button type="button" class="round" id="pNext" aria-label="Next collection" style="width:36px;height:36px">→</button><button class="pause" id="pause"></button>`;
+function slide(i){
+ const prevIdx=pi;pi=(i+D.promos.length)%D.promos.length;
+ $$(".promo",pt).forEach((el,j)=>{
+  el.classList.toggle("on",j===pi);
+  el.classList.toggle("prev",j===prevIdx&&j!==pi);
+  el.inert=j!==pi;
+ });
+ $$("[data-slide]").forEach(b=>b.setAttribute("aria-current",+b.dataset.slide===pi));
+}
+$("#promos").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="pause"){paused=!paused;b.textContent=paused?"Play":"Pause"}
+ else if(b.id==="pPrev")slide(pi-1);
+ else if(b.id==="pNext")slide(pi+1);
+ else if(b.dataset.slide!==undefined)slide(+b.dataset.slide);
+});
 $("#pause").textContent=paused?"Play":"Pause";
-const pv=$("#promos");pv.onpointerenter=pv.onfocusin=()=>hold=true;pv.onpointerleave=pv.onfocusout=()=>hold=false;
+const pv=$("#promos"),pview=$(".promoview",pv);
+pv.onpointerenter=pv.onfocusin=()=>hold=true;
+pv.onpointerleave=pv.onfocusout=()=>{hold=false;const a=$(".promo.on",pt);if(a&&pview){pview.style.transform="";$$(".p-main,.p-sat,.p-price-tag",a).forEach(el=>el.style.transform="")}};
+if(fine&&!reduce&&pview){
+ pview.addEventListener("pointermove",e=>{
+  const r=pview.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  const a=$(".promo.on",pt);if(!a)return;
+  a.style.setProperty("--mx",x*100+"%");a.style.setProperty("--my",y*100+"%");
+  pview.style.transform=`perspective(1600px) rotateX(${(.5-y)*6}deg) rotateY(${(x-.5)*7}deg)`;
+  const ox=(x-.5)*28,oy=(y-.5)*24;
+  const m=$(".p-main",a),s1=$(".p-sat.s1",a),s2=$(".p-sat.s2",a),tg=$(".p-price-tag",a);
+  if(m)m.style.transform=`translate3d(${ox*.55}px,${oy*.55}px,64px)`;
+  if(s1)s1.style.transform=`translate3d(${ox*1.15}px,${oy*1.15}px,105px) rotate(-8deg)`;
+  if(s2)s2.style.transform=`translate3d(${-ox*1.25}px,${oy*1.25}px,125px) rotate(8deg)`;
+  if(tg)tg.style.transform=`translate3d(${ox*.9}px,${-oy*.7}px,135px)`;
+ });
+}
 let sx=null;pt.onpointerdown=e=>sx=e.clientX;pt.onpointerup=e=>{if(sx!=null&&Math.abs(e.clientX-sx)>45)slide(pi+(e.clientX<sx?1:-1));sx=null};
-setInterval(()=>{if(!paused&&!hold&&!document.hidden)slide(pi+1)},5000);slide(0);
+setInterval(()=>{if(!paused&&!hold&&!document.hidden)slide(pi+1)},5500);slide(0);
 
 /* ---------- categories ---------- */
 $("#cats").innerHTML=D.categories.map(c=>`<button class="cat" data-filter="${c[0]}"><span>${img(c[1],"",c[2]?"crop":"")}</span>${c[0]}</button>`).join("");
@@ -5171,7 +5240,7 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
   if(near(hero)){sy=clamp(y/hero.offsetHeight);heroLayers();spice&&spice.scroll(sy)}
   if(near(rail))cover();
   if(near($("#cinema"))){const cr=$("#cinema").getBoundingClientRect(),c=clamp((cr.top+cr.height/2)/innerHeight-.5,-.6,.6);if($("#cinemaStage"))$("#cinemaStage").style.transform=`perspective(1500px) rotateX(${c*-5.5}deg) rotateY(${px*5}deg) scale(${1-Math.abs(c)*.035})`}
-  if(near($("#promos"))){const pr=$("#promos").getBoundingClientRect(),c=((pr.top+pr.height/2)/innerHeight-.5);$(".promoview",$("#promos")).style.transform=`perspective(1400px) rotateX(${c*-6}deg) scale(${1-Math.abs(c)*.03})`}
+  if(!hold&&near($("#promos"))){const pr=$("#promos").getBoundingClientRect(),c=((pr.top+pr.height/2)/innerHeight-.5);$(".promoview",$("#promos")).style.transform=`perspective(1400px) rotateX(${c*-6}deg) scale(${1-Math.abs(c)*.03})`}
   if(near($("#restaurants"))){const rr=$("#rgrid").getBoundingClientRect(),c=clamp((rr.top+rr.height/2)/innerHeight-.5,-.6,.6);$("#rgrid").style.transform=`perspective(1500px) rotateX(${c*-5.5}deg)`}
   if(near($("#cats"))){$$("#cats .cat").forEach((el,i)=>{const cr=$("#cats").getBoundingClientRect(),p=clamp((innerHeight-cr.top)/(innerHeight+cr.height));el.style.transform=`translate3d(0,${Math.sin(p*Math.PI*2+i*.5)*6}px,0)`})}
   if(near($("#oracle"))&&$("#oracleCard")){const or=$("#oracle").getBoundingClientRect(),c=clamp((or.top+or.height/2)/innerHeight-.5,-.6,.6);$("#oracleCard").style.transform=`perspective(1300px) rotateX(${c*-6}deg) rotateY(${px*6}deg)`}
