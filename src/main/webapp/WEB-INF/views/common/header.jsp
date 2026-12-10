@@ -37,7 +37,7 @@
     <title><%= ValidationUtil.escapeHtml(pageTitle) %></title>
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="icon" type="image/svg+xml" href="<%= ctx %>/images/logo.svg">
+    <link rel="icon" type="image/svg+xml" href="<%= ctx %>/images/logo.svg?v=20261210a">
     <link rel="manifest" href="<%= ctx %>/manifest.json">
     <script>if (localStorage.getItem('cravekart_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
     <link rel="stylesheet" href="<%= ctx %>/css/style.css?v=20261209d">
@@ -99,7 +99,7 @@
     <div class="container cw-nav-inner">
         <div class="cw-brand-area">
             <a href="<%= ctx %>/restaurants" class="cw-brand">
-                <img src="<%= ctx %>/images/logo.svg" alt="CraveKart Logo" style="width:40px;height:40px;border-radius:12px;box-shadow:0 6px 16px rgba(255,82,0,0.28)">
+                <img src="<%= ctx %>/images/logo.svg?v=20261210a" alt="CraveKart Logo" style="width:40px;height:40px;border-radius:12px;box-shadow:0 6px 16px rgba(255,82,0,0.28)">
                 <span>Crave<span style="color:var(--brand)">Kart</span></span>
             </a>
 

@@ -83,7 +83,7 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px">
             <div>
                 <div style="display:flex;align-items:center;gap:10px;font-family:'Outfit',sans-serif;font-weight:800;font-size:1.35rem;color:#FFF;margin-bottom:10px">
-                    <img src="<%= fCtx %>/images/logo.svg" alt="CraveKart" style="width:36px;height:36px;border-radius:10px">
+                    <img src="<%= fCtx %>/images/logo.svg?v=20261210a" alt="CraveKart" style="width:36px;height:36px;border-radius:10px">
                     <span>Crave<span style="color:var(--brand)">Kart</span></span>
                 </div>
                 <p style="margin:0;opacity:0.78">Food you can almost taste. Real-time local kitchens delivered with live map telemetry.</p>

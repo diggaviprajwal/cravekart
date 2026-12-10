@@ -10,7 +10,7 @@
     <div class="auth-visual">
         <img class="auth-visual-photo" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80" alt="Artisan Pizza">
         <div class="auth-brand-float">
-            <img src="<%= ctx %>/images/logo.svg" alt="CraveKart" style="width:26px;height:26px;border-radius:7px">
+            <img src="<%= ctx %>/images/logo.svg?v=20261210a" alt="CraveKart" style="width:26px;height:26px;border-radius:7px">
             <span>Crave<span style="color:#FF8A4C">Kart</span></span>
         </div>
         <div class="auth-visual-content">
