@@ -375,7 +375,7 @@
 
 <!-- Combinable Sticky Filter Chips Bar + Sort -->
 <div class="sw-filter-bar" id="stickyFilterBar" style="justify-content:space-between">
-    <div class="sw-filter-scroll" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <div class="sw-filter-scroll" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0;max-width:100%">
         <button type="button" class="sw-chip" style="cursor:pointer;font-family:inherit;font-weight:800" onclick="openCkSheet('allFiltersSheet')">⚙ All Filters</button>
         <a href="<%= ckToggleUrl(ctx, baseFilterParams, "fast", "true") %>" class="sw-chip <%= fastOnly ? "active" : "" %>">⚡ Fast ≤25m</a>
         <a href="<%= ckToggleUrl(ctx, baseFilterParams, "offers", "true") %>" class="sw-chip <%= offersOnly ? "active" : "" %>">🏷 Offers</a>
@@ -384,7 +384,7 @@
         <a href="<%= ckToggleUrl(ctx, baseFilterParams, "rating", "4.6") %>" class="sw-chip <%= topRated ? "active" : "" %>">Ratings 4.6+</a>
         <a href="<%= ckToggleUrl(ctx, baseFilterParams, "openOnly", "true") %>" class="sw-chip <%= openOnly ? "active" : "" %>">Open Now</a>
         <a href="<%= ckToggleUrl(ctx, baseFilterParams, "saved", "true") %>" id="favFilterBtn" class="sw-chip <%= savedOnly ? "active" : "" %>">❤️ Saved</a>
-        <form action="<%= ctx %>/restaurants" method="get" style="display:inline-flex;align-items:center;gap:6px">
+        <form action="<%= ctx %>/restaurants" method="get" style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
             <% for (Map.Entry<String, String> pe : baseFilterParams.entrySet()) {
                 if ("sort".equals(pe.getKey())) continue; %>
                 <input type="hidden" name="<%= ValidationUtil.escapeHtml(pe.getKey()) %>" value="<%= ValidationUtil.escapeHtml(pe.getValue()) %>">
@@ -399,8 +399,8 @@
             </select>
         </form>
     </div>
-    <div style="min-width:210px">
-        <input type="text" id="liveRestFilter" class="input" style="padding:8px 14px;border-radius:999px;font-size:0.86rem" placeholder="Quick narrow list..." oninput="liveFilterRestaurants()">
+    <div class="sw-filter-search-wrap" style="min-width:190px;max-width:100%">
+        <input type="text" id="liveRestFilter" class="input" style="padding:8px 14px;border-radius:999px;font-size:0.86rem;width:100%" placeholder="Quick narrow list..." oninput="liveFilterRestaurants()">
     </div>
 </div>
 

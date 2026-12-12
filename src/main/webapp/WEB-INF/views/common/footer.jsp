@@ -160,11 +160,11 @@
     </a>
 </nav>
 
-<script src="<%= fCtx %>/js/motion.js?v=20261212b"></script>
-<script src="<%= fCtx %>/js/ui-kit.js?v=20261212b"></script>
-<script src="<%= fCtx %>/js/map-service.js?v=20261212b"></script>
-<script src="<%= fCtx %>/js/app.js?v=20261212b"></script>
-<script src="<%= fCtx %>/js/i18n.js?v=20261212b"></script>
+<script src="<%= fCtx %>/js/motion.js?v=20261212c"></script>
+<script src="<%= fCtx %>/js/ui-kit.js?v=20261212c"></script>
+<script src="<%= fCtx %>/js/map-service.js?v=20261212c"></script>
+<script src="<%= fCtx %>/js/app.js?v=20261212c"></script>
+<script src="<%= fCtx %>/js/i18n.js?v=20261212c"></script>
 <script>
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('<%= fCtx %>/sw.js').catch(function () {});

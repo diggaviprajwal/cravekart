@@ -47,31 +47,30 @@
 
     <div class="sw-menu-header-card">
         <div class="sw-menu-header-inner">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px">
-                <div>
-                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
-                        <h1 style="font-size:1.85rem;font-weight:800"><%= ValidationUtil.escapeHtml(r.getName()) %></h1>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+                <div style="min-width:0;flex:1">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">
+                        <h1 style="font-size:1.38rem;font-weight:800;line-height:1.2"><%= ValidationUtil.escapeHtml(r.getName()) %></h1>
                         <% if (Boolean.TRUE.equals(session.getAttribute("craveOneActive"))) { %>
-                            <span class="vip-badge">👑 CraveOne VIP</span>
+                            <span class="vip-badge">👑 VIP</span>
                         <% } %>
                     </div>
-                    <div style="color:var(--brand);font-weight:700;font-size:0.9rem"><%= ValidationUtil.escapeHtml(r.getCuisineType()) %></div>
+                    <div style="color:var(--brand);font-weight:700;font-size:0.82rem"><%= ValidationUtil.escapeHtml(r.getCuisineType()) %></div>
                 </div>
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                    <span class="rating-pill" style="font-size:0.92rem;padding:5px 11px"><%= r.getRating() %> ★</span>
-                    <span class="status-chip <%= r.isOpen() ? "status-DELIVERED" : "status-CANCELLED" %>"><%= r.isOpen() ? "OPEN NOW" : "CLOSED" %></span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <span class="rating-pill" style="font-size:0.82rem;padding:4px 9px"><%= r.getRating() %> ★</span>
+                    <span class="status-chip <%= r.isOpen() ? "status-DELIVERED" : "status-CANCELLED" %>" style="font-size:0.68rem;padding:3px 9px"><%= r.isOpen() ? "OPEN" : "CLOSED" %></span>
                     <form action="<%= ctx %>/group-cart" method="post" style="margin:0">
                         <input type="hidden" name="action" value="create">
                         <input type="hidden" name="restaurantId" value="<%= r.getRestaurantId() %>">
-                        <button type="submit" class="btn btn-outline btn-sm">👥 Start Group Order</button>
+                        <button type="submit" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.74rem;min-height:0">👥 Group Order</button>
                     </form>
                 </div>
             </div>
-            <p class="muted" style="margin:0 0 12px"><%= ValidationUtil.escapeHtml(r.getDescription()) %></p>
-            <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:0.86rem;font-weight:700;padding-top:10px;border-top:1px solid var(--border)">
-                <span>⏱ <%= realEta %>–<%= realEta + 5 %> mins (Prep + Travel)</span>
-                <span>🛣 <%= roadDist %> km (<%= routeProvider != null ? ValidationUtil.escapeHtml(routeProvider) : "Route" %>)</span>
-                <span>📍 <%= ValidationUtil.escapeHtml(r.getAddress()) %>, <%= ValidationUtil.escapeHtml(r.getCity()) %></span>
+            <p class="muted" style="margin:0 0 8px;font-size:0.8rem;line-height:1.4"><%= ValidationUtil.escapeHtml(r.getDescription()) %></p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.78rem;font-weight:700;padding-top:8px;border-top:1px solid var(--border);color:var(--ink-2)">
+                <span>⏱ <%= realEta %>–<%= realEta + 5 %> mins</span>
+                <span>📍 <%= roadDist %> km · <%= ValidationUtil.escapeHtml(r.getAddress()) %></span>
                 <span>💳 Min ₹<%= r.getMinOrderAmount() %></span>
                 <% if (Boolean.TRUE.equals(session.getAttribute("craveOneActive"))) { %>
                     <span style="color:#B45309">🎁 ₹0 Delivery + 10% Off</span>
@@ -83,23 +82,23 @@
     <div class="sw-offers-strip">
         <div class="sw-offer-box" style="cursor:pointer" onclick="if(navigator.clipboard)navigator.clipboard.writeText('CRAVE100').catch(function(){}); showToast('Copied CRAVE100 — ₹100 Off above ₹399','success');">
             <div class="sw-offer-icon">%</div>
-            <div>
-                <strong style="font-size:0.92rem">Flat ₹100 Off · CRAVE100</strong>
-                <div class="muted" style="font-size:0.78rem">ORDERS ABOVE ₹399 · TAP TO COPY</div>
+            <div style="min-width:0">
+                <strong style="font-size:0.82rem;display:block">Flat ₹100 Off · CRAVE100</strong>
+                <div class="muted" style="font-size:0.7rem">Orders above ₹399</div>
             </div>
         </div>
         <div class="sw-offer-box" style="cursor:pointer" onclick="if(navigator.clipboard)navigator.clipboard.writeText('WELCOME50').catch(function(){}); showToast('Copied WELCOME50 — 25% Off up to ₹125','success');">
             <div class="sw-offer-icon">⚡</div>
-            <div>
-                <strong style="font-size:0.92rem">25% Off · WELCOME50</strong>
-                <div class="muted" style="font-size:0.78rem">UP TO ₹125 OFF · TAP TO COPY</div>
+            <div style="min-width:0">
+                <strong style="font-size:0.82rem;display:block">25% Off · WELCOME50</strong>
+                <div class="muted" style="font-size:0.7rem">Up to ₹125 off</div>
             </div>
         </div>
         <div class="sw-offer-box" style="cursor:pointer" onclick="if(navigator.clipboard)navigator.clipboard.writeText('FREEDEL').catch(function(){}); showToast('Copied FREEDEL — Zero Delivery Fee','success');">
             <div class="sw-offer-icon">🛵</div>
-            <div>
-                <strong style="font-size:0.92rem">Free Delivery · FREEDEL</strong>
-                <div class="muted" style="font-size:0.78rem">NO MINIMUM · TAP TO COPY</div>
+            <div style="min-width:0">
+                <strong style="font-size:0.82rem;display:block">Free Delivery · FREEDEL</strong>
+                <div class="muted" style="font-size:0.7rem">No minimum order</div>
             </div>
         </div>
     </div>
@@ -126,14 +125,14 @@
         }
     %>
     <div class="sw-menu-toolbar">
-        <form action="<%= ctx %>/restaurant" method="get" id="menuFilterForm" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <form action="<%= ctx %>/restaurant" method="get" id="menuFilterForm" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;width:100%;max-width:100%;min-width:0">
             <input type="hidden" name="id" value="<%= r.getRestaurantId() %>">
-            <div style="flex:1;min-width:200px;display:flex;gap:6px">
-                <input type="text" name="q" id="menuSearchInput" class="input" style="border-radius:999px;padding:9px 16px" value="<%= ValidationUtil.escapeHtml(menuQ) %>" placeholder="Search dishes in <%= ValidationUtil.escapeHtml(r.getName()) %>..." oninput="filterMenu()">
-                <button type="submit" class="btn btn-outline btn-sm" title="Apply server filter">Go</button>
+            <div style="flex:1 1 200px;min-width:0;max-width:100%;display:flex;gap:6px">
+                <input type="text" name="q" id="menuSearchInput" class="input" style="border-radius:999px;padding:7px 14px;font-size:0.84rem;min-width:0;flex:1" value="<%= ValidationUtil.escapeHtml(menuQ) %>" placeholder="Search dishes..." oninput="filterMenu()">
+                <button type="submit" class="btn btn-outline btn-sm" style="padding:6px 12px;font-size:0.78rem;flex-shrink:0" title="Apply server filter">Go</button>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <select name="diet" id="menuDietSelect" class="sw-chip" style="cursor:pointer;font-family:inherit" onchange="this.form.submit()">
+            <div class="sw-menu-filter-controls" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%">
+                <select name="diet" id="menuDietSelect" class="sw-chip" style="cursor:pointer;font-family:inherit;padding:6px 11px;font-size:0.78rem" onchange="this.form.submit()">
                     <option value="all" <%= "all".equals(menuDiet) ? "selected" : "" %>>All Dishes</option>
                     <option value="veg" <%= "veg".equals(menuDiet) ? "selected" : "" %>>🟢 Veg Only</option>
                     <option value="nonveg" <%= "nonveg".equals(menuDiet) ? "selected" : "" %>>🔺 Non-Veg Only</option>
@@ -141,37 +140,37 @@
                     <option value="vegan" <%= "vegan".equals(menuDiet) ? "selected" : "" %>>🌱 Vegan</option>
                     <option value="jain" <%= "jain".equals(menuDiet) ? "selected" : "" %>>🙏 Jain</option>
                 </select>
-                <label class="sw-chip" style="cursor:pointer">
+                <label class="sw-chip" style="cursor:pointer;padding:6px 11px;font-size:0.78rem">
                     <input type="checkbox" name="bestseller" value="true" <%= bestsellerOnly ? "checked" : "" %> onchange="this.form.submit()"> ★ Bestsellers
                 </label>
-                <select name="spice" class="sw-chip" style="cursor:pointer;font-family:inherit" onchange="this.form.submit()">
+                <select name="spice" class="sw-chip" style="cursor:pointer;font-family:inherit;padding:6px 11px;font-size:0.78rem" onchange="this.form.submit()">
                     <option value="all" <%= "all".equalsIgnoreCase(menuSpice) ? "selected" : "" %>>Any Spice</option>
                     <option value="MILD" <%= "MILD".equalsIgnoreCase(menuSpice) ? "selected" : "" %>>Mild</option>
                     <option value="MEDIUM" <%= "MEDIUM".equalsIgnoreCase(menuSpice) ? "selected" : "" %>>Medium</option>
                     <option value="HOT" <%= "HOT".equalsIgnoreCase(menuSpice) ? "selected" : "" %>>🌶 Hot</option>
                 </select>
-                <select name="sort" class="sw-chip" style="cursor:pointer;font-family:inherit" onchange="this.form.submit()">
+                <select name="sort" class="sw-chip" style="cursor:pointer;font-family:inherit;padding:6px 11px;font-size:0.78rem" onchange="this.form.submit()">
                     <option value="default" <%= "default".equals(menuSort) ? "selected" : "" %>>Sort: Recommended</option>
                     <option value="popular" <%= "popular".equals(menuSort) ? "selected" : "" %>>Sort: Popular</option>
                     <option value="price_asc" <%= "price_asc".equals(menuSort) ? "selected" : "" %>>Price: Low to High</option>
                     <option value="price_desc" <%= "price_desc".equals(menuSort) ? "selected" : "" %>>Price: High to Low</option>
                 </select>
+                <label class="ck-switch sw-chip" style="padding:5px 10px;font-weight:700;font-size:0.76rem">
+                    <input type="checkbox" id="vegOnlyToggle" <%= "veg".equals(menuDiet) ? "checked" : "" %> onchange="document.getElementById('menuDietSelect').value=this.checked?'veg':'all';document.getElementById('menuFilterForm').submit();">
+                    <span class="ck-switch-track"><span class="ck-switch-thumb"></span></span>
+                    <span class="veg-mark" style="width:12px;height:12px"></span> Veg
+                </label>
+                <span class="muted" id="menuVisibleCount" style="font-size:0.76rem;font-weight:700;white-space:nowrap"><%= menuItems != null ? menuItems.size() : 0 %> items</span>
             </div>
-            <label class="ck-switch" style="background:var(--surface);padding:7px 14px;border-radius:999px;border:1.5px solid var(--border);font-weight:700;font-size:0.84rem">
-                <input type="checkbox" id="vegOnlyToggle" <%= "veg".equals(menuDiet) ? "checked" : "" %> onchange="document.getElementById('menuDietSelect').value=this.checked?'veg':'all';document.getElementById('menuFilterForm').submit();">
-                <span class="ck-switch-track"><span class="ck-switch-thumb"></span></span>
-                <span class="veg-mark"></span> Pure Veg
-            </label>
-            <span class="muted" id="menuVisibleCount" style="font-size:0.84rem;font-weight:700"><%= menuItems != null ? menuItems.size() : 0 %> dishes</span>
         </form>
 
         <% if (!menuCategories.isEmpty()) { %>
-        <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none">
-            <button type="button" class="sw-chip js-menu-cat-chip active" style="cursor:pointer;font-family:inherit;white-space:nowrap" onclick="setMenuCategory('ALL', this)">All Categories</button>
+        <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;width:100%;max-width:100%;min-width:0">
+            <button type="button" class="sw-chip js-menu-cat-chip active" style="cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0;padding:5px 11px;font-size:0.76rem" onclick="setMenuCategory('ALL', this)">All</button>
             <% for (String mCat : menuCategories) {
                 String jsCat = mCat.replace("\\", "\\\\").replace("'", "\\'");
             %>
-            <button type="button" class="sw-chip js-menu-cat-chip" style="cursor:pointer;font-family:inherit;white-space:nowrap" onclick="setMenuCategory('<%= jsCat %>', this)"><%= ValidationUtil.escapeHtml(mCat) %></button>
+            <button type="button" class="sw-chip js-menu-cat-chip" style="cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0;padding:5px 11px;font-size:0.76rem" onclick="setMenuCategory('<%= jsCat %>', this)"><%= ValidationUtil.escapeHtml(mCat) %></button>
             <% } %>
         </div>
         <% } %>
@@ -186,32 +185,30 @@
                 String safeJsName = item.getName().replace("\\", "\\\\").replace("'", "\\'");
                 boolean isHighlighted = (item.getItemId() == highlightItemId);
         %>
-        <div id="dish-<%= item.getItemId() %>" class="sw-dish-row js-menu-card" style="<%= isHighlighted ? "outline:2.5px solid var(--brand);border-radius:18px;padding:14px;background:var(--brand-soft)" : "" %>" data-veg="<%= item.isVeg() %>" data-name="<%= ValidationUtil.escapeHtml(item.getName()) %>" data-cat="<%= ValidationUtil.escapeHtml(item.getCategoryName() != null ? item.getCategoryName().trim() : "") %>">
+        <div id="dish-<%= item.getItemId() %>" class="sw-dish-row js-menu-card" style="<%= isHighlighted ? "outline:2px solid var(--brand);background:var(--brand-soft)" : "" %>" data-veg="<%= item.isVeg() %>" data-name="<%= ValidationUtil.escapeHtml(item.getName()) %>" data-cat="<%= ValidationUtil.escapeHtml(item.getCategoryName() != null ? item.getCategoryName().trim() : "") %>">
             <div class="sw-dish-info">
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
-                    <span class="veg-mark <%= item.isVeg() ? "" : "nonveg" %>"></span>
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap">
+                    <span class="veg-mark <%= item.isVeg() ? "" : "nonveg" %>" style="width:14px;height:14px"></span>
                     <% if (item.isBestseller()) { %>
-                        <span class="ribbon-shimmer">★ Bestseller</span>
+                        <span style="color:var(--brand);font-size:0.7rem;font-weight:800;letter-spacing:0.02em">★ Bestseller</span>
                     <% } %>
                     <% if (item.isVegan()) { %>
-                        <span class="status-chip status-DELIVERED" style="font-size:0.68rem">🌱 Vegan</span>
+                        <span style="color:var(--green-dark);font-size:0.68rem;font-weight:700">· 🌱 Vegan</span>
+                    <% } else if (item.isJain()) { %>
+                        <span style="color:var(--blue);font-size:0.68rem;font-weight:700">· 🙏 Jain</span>
                     <% } %>
-                    <% if (item.isJain()) { %>
-                        <span class="status-chip status-CONFIRMED" style="font-size:0.68rem">🙏 Jain</span>
-                    <% } %>
-                    <span class="muted" style="font-size:0.75rem;font-weight:700;text-transform:uppercase">· <%= ValidationUtil.escapeHtml(item.getCategoryName()) %></span>
-                    <span class="muted" style="font-size:0.72rem;background:var(--canvas);padding:2px 7px;border-radius:999px;border:1px solid var(--border)"><%= item.getCalories() > 0 ? item.getCalories() : (280 + (item.getItemId() % 4) * 65) %> kcal · <%= ValidationUtil.escapeHtml(item.getSpiceLevel() != null ? item.getSpiceLevel() : "MEDIUM") %></span>
+                    <span class="muted" style="font-size:0.7rem;font-weight:600"><%= ValidationUtil.escapeHtml(item.getCategoryName()) %></span>
                 </div>
-                <h3 style="font-size:1.12rem;font-weight:800;margin-bottom:4px"><%= ValidationUtil.escapeHtml(item.getName()) %></h3>
-                <div style="font-weight:800;font-size:1rem;margin-bottom:8px">₹<%= item.getPrice() %></div>
-                <p class="muted" style="margin:0;font-size:0.88rem"><%= ValidationUtil.escapeHtml(item.getDescription()) %></p>
+                <h3 class="sw-dish-title"><%= ValidationUtil.escapeHtml(item.getName()) %></h3>
+                <div class="sw-dish-price">₹<%= item.getPrice() %></div>
+                <p class="sw-dish-desc"><%= ValidationUtil.escapeHtml(item.getDescription()) %></p>
             </div>
 
             <div class="sw-dish-img-wrap">
                 <img src="<%= ValidationUtil.escapeHtml(itemImg) %>" alt="<%= ValidationUtil.escapeHtml(item.getName()) %>" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'">
                 <div class="sw-add-dock" id="menu-ctrl-<%= item.getItemId() %>">
                     <% if (!r.isOpen() || !item.isAvailable()) { %>
-                        <span class="status-chip status-CANCELLED">Unavailable</span>
+                        <span class="status-chip status-CANCELLED" style="font-size:0.68rem;padding:3px 8px">Unavailable</span>
                     <% } else if (qtyInCart > 0) { %>
                         <div class="qty-stepper">
                             <button type="button" onclick="changeMenuQty('<%= ctx %>', <%= item.getItemId() %>, '<%= safeJsName %>', -1, <%= qtyInCart %>)">-</button>
@@ -224,8 +221,8 @@
                 </div>
                 <% if (r.isOpen() && item.isAvailable()) { %>
                 <button type="button" onclick="openCustomizeModal('<%= ctx %>', <%= item.getItemId() %>, '<%= safeJsName %>', <%= item.getPrice() %>)"
-                        style="display:block;margin:18px auto 0;background:none;border:none;color:var(--brand);font-size:0.74rem;font-weight:800;cursor:pointer">
-                    ⚙ Customize
+                        style="display:block;margin:14px auto 0;background:none;border:none;color:var(--ink-muted);font-size:0.68rem;font-weight:700;cursor:pointer">
+                    Customisable
                 </button>
                 <% } %>
             </div>

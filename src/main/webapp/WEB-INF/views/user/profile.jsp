@@ -43,42 +43,52 @@
 .prof-hero {
     background: linear-gradient(135deg, #211109 0%, #3d1d0f 55%, #190d07 100%);
     color: #fff8f1;
-    border-radius: 24px;
-    padding: 26px 28px;
-    margin: 10px 0 24px;
+    border-radius: 22px;
+    padding: 22px 24px;
+    margin: 10px 0 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
     flex-wrap: wrap;
+    max-width: 100%;
+    overflow: hidden;
     box-shadow: var(--shadow-lg);
 }
-.prof-id-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.prof-id-wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-width: 0; flex: 1 1 260px; max-width: 100%; }
+.prof-id-wrap > div:last-child { min-width: 0; flex: 1; word-break: break-word; }
 .prof-avatar {
-    width: 72px; height: 72px; border-radius: 50%;
+    width: 64px; height: 64px; border-radius: 50%;
     background: var(--brand-grad);
-    color: #fff; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 1.55rem;
+    color: #fff; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 1.4rem;
     display: grid; place-items: center;
     box-shadow: 0 10px 26px rgba(255, 82, 0, 0.45);
     border: 3px solid rgba(255,255,255,0.22);
     flex-shrink: 0;
 }
-.prof-chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.prof-chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .prof-pill {
     display: inline-flex; align-items: center; gap: 5px;
-    padding: 4px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
     background: rgba(255,255,255,0.12); color: #fff8f1; border: 1px solid rgba(255,255,255,0.16);
 }
 .prof-pill.good { background: rgba(16,185,129,0.22); border-color: rgba(52,211,153,0.45); color: #a7f3d0; }
-.prof-stats-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.prof-stats-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; min-width: 0; max-width: 100%; }
 .prof-stat-box {
     background: rgba(255,255,255,0.08);
     border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 16px; padding: 10px 16px; min-width: 112px;
+    border-radius: 14px; padding: 9px 14px; min-width: 0; flex: 1 1 auto;
 }
-.prof-stat-box small { display: block; font-size: 0.7rem; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.04em; }
-.prof-stat-box strong { font-size: 1.05rem; color: #fff; }
-.prof-sec-title { font-size: 1.25rem; margin: 28px 0 14px; display: flex; align-items: center; gap: 8px; }
+.prof-stat-box small { display: block; font-size: 0.68rem; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.04em; }
+.prof-stat-box strong { font-size: 1rem; color: #fff; }
+.prof-sec-title { font-size: 1.15rem; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+@media (max-width: 680px) {
+    .prof-hero { padding: 16px; border-radius: 18px; margin: 4px 0 16px; gap: 12px; }
+    .prof-avatar { width: 52px; height: 52px; font-size: 1.15rem; }
+    .prof-hero h1 { font-size: 1.24rem !important; }
+    .prof-stats-row { width: 100%; }
+    .prof-stats-row .btn { width: 100%; }
+}
 </style>
 
 <!-- Unified Identity Hero Banner (All Roles) -->
@@ -528,6 +538,7 @@ function revealScratchReward(el) {
         </form>
     </div>
     <% if (!loginHistory.isEmpty()) { %>
+    <div class="table-wrap">
     <table class="data-table">
         <thead><tr><th>Method</th><th>IP</th><th>Status</th><th>Time</th></tr></thead>
         <tbody>
@@ -541,6 +552,7 @@ function revealScratchReward(el) {
             <% } %>
         </tbody>
     </table>
+    </div>
     <% } else { %>
         <div class="muted" style="font-size:0.84rem">Recent sign-in events will appear here automatically.</div>
     <% } %>
