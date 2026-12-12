@@ -13,7 +13,7 @@
 :root{--or:#ff6b0f;--or2:#e85500;--go:#ffb81f;--cream:#fff7ec;--ivory:#fffcf7;--peach:#ffe8d3;--ink:#2a1d17;--grey:#7a6a60;--white:#fff;
 --grad:linear-gradient(100deg,#ff5f0a,#ff8a12 55%,#ffb21f);--sh:0 18px 40px -18px rgba(160,70,10,.32);--sh2:0 34px 60px -24px rgba(160,70,10,.45);--r:26px;--ease:cubic-bezier(.2,.8,.2,1)}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
 body{font-family:"Jakarta",system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.55;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0)}
 main{display:block;overflow-x:clip}img{display:block;max-width:100%}button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid #1d5fd1;outline-offset:3px}
@@ -390,16 +390,16 @@ dialog .row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom
 dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3bc;background:#fff;padding:0 20px;margin-bottom:12px}
 .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.chiprow button{background:var(--peach);padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700}
 
-/* 3D cinema video showcase */
-#cinema{margin-top:96px;background:radial-gradient(circle at 18% 20%,rgba(255,107,15,.22),transparent 48%),radial-gradient(circle at 86% 80%,rgba(255,184,31,.16),transparent 45%),linear-gradient(160deg,#1a0c05 0%,#2d1206 52%,#110703 100%);color:#fff7ec;padding:84px 0;border-radius:44px;position:relative;overflow:hidden;box-shadow:0 40px 80px -30px rgba(42,16,5,.55)}
-.cinema-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
-.cinema-head .kicker{color:var(--go)}.cinema-head h2 em{color:var(--go)}
-.reel-tabs{display:flex;gap:10px;flex-wrap:wrap}
-.reel-tab{padding:11px 18px;border-radius:99px;background:rgba(255,255,255,.08);color:#fed7aa;font-size:13px;font-weight:700;border:1px solid rgba(255,255,255,.14);transition:all .28s var(--ease);display:inline-flex;align-items:center;gap:8px}
-.reel-tab:hover{background:rgba(255,255,255,.16);color:#fff;transform:translateY(-2px)}
-.reel-tab[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 12px 26px -10px rgba(255,95,10,.8)}
-.cinema-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:24px;align-items:stretch;perspective:1600px}
-.cinema-stage{position:relative;border-radius:28px;overflow:hidden;background:#090402;box-shadow:0 36px 70px -24px rgba(0,0,0,.85);border:1px solid rgba(255,184,31,.24);transform-style:preserve-3d;will-change:transform;aspect-ratio:16/9}
+/* 3D cinema video showcase — sleek compact studio scale */
+#cinema{margin-top:54px;background:radial-gradient(circle at 18% 20%,rgba(255,107,15,.22),transparent 48%),radial-gradient(circle at 86% 80%,rgba(255,184,31,.16),transparent 45%),linear-gradient(160deg,#1a0c05 0%,#2d1206 52%,#110703 100%);color:#fff7ec;padding:44px 0;border-radius:32px;position:relative;overflow:hidden;box-shadow:0 28px 56px -24px rgba(42,16,5,.45)}
+.cinema-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.cinema-head .kicker{color:var(--go);margin-bottom:6px;font-size:12.5px}.cinema-head h2{font-size:clamp(24px,3.1vw,40px)}.cinema-head h2 em{color:var(--go)}
+.reel-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.reel-tab{padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.08);color:#fed7aa;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.14);transition:all .24s var(--ease);display:inline-flex;align-items:center;gap:6px}
+.reel-tab:hover{background:rgba(255,255,255,.16);color:#fff;transform:translateY(-1px)}
+.reel-tab[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 10px 22px -10px rgba(255,95,10,.75)}
+.cinema-grid{display:grid;grid-template-columns:1.28fr .72fr;gap:18px;align-items:stretch;max-width:980px;margin-inline:auto}
+.cinema-stage{position:relative;border-radius:22px;overflow:hidden;background:#090402;box-shadow:0 24px 48px -20px rgba(0,0,0,.78);border:1px solid rgba(255,184,31,.22);aspect-ratio:16/9}
 .cinema-stage video{width:100%;height:100%;object-fit:cover;display:block}
 .cinema-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:4;pointer-events:none}
 .c-pill{background:rgba(16,8,4,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:12px;font-weight:700;padding:7px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.16);display:inline-flex;align-items:center;gap:7px;pointer-events:auto}
@@ -530,14 +530,11 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 <div id="cursorHalo" aria-hidden="true"></div>
 <aside id="chapterRail" aria-label="Page sections">
  <button type="button" class="on" data-jump="hero" data-label="Hero"></button>
- <button type="button" data-jump="moods" data-label="Moods"></button>
  <button type="button" data-jump="cinema" data-label="Brand Films"></button>
- <button type="button" data-jump="restaurants" data-label="Kitchens"></button>
+ <button type="button" data-jump="categories" data-label="Categories"></button>
+ <button type="button" data-jump="signature" data-label="Dum Biryani"></button>
  <button type="button" data-jump="table" data-label="3D Table"></button>
- <button type="button" data-jump="street" data-label="Street Bites"></button>
- <button type="button" data-jump="desserts" data-label="Desserts"></button>
- <button type="button" data-jump="oracle" data-label="Feast Oracle"></button>
- <button type="button" data-jump="app" data-label="App &amp; Live Map"></button>
+ <button type="button" data-jump="app" data-label="App Preview"></button>
  <button type="button" data-jump="book" data-label="Story Book"></button>
 </aside>
 <a class="skip" href="#main">Skip to content</a>
@@ -560,8 +557,8 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  <button class="loc" id="locBtn" aria-haspopup="dialog"><svg class="ic"><use href="#i-pin"/></svg><span><small>Delivery location</small><b id="locName">Bengaluru</b></span></button>
  <nav id="links" aria-label="Main">
   <a href="restaurants" data-live-href="/restaurants">Order Food</a>
-  <a href="#moods" data-spy="moods">Explore</a>
-  <a href="#restaurants" data-spy="restaurants">Restaurants</a>
+  <a href="#categories" data-spy="categories">Explore</a>
+  <a href="restaurants" data-live-href="/restaurants">Restaurants</a>
   <div class="dd"><button id="catBtn" aria-expanded="false" aria-controls="catMenu" data-spy="categories">Food Categories <em>▾</em></button><div id="catMenu" class="menu"></div></div>
   <a href="#app" data-spy="app">Our App</a>
   <button data-info="craveone">CraveOne</button>
@@ -616,11 +613,6 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
    <canvas id="gl" aria-hidden="true"></canvas>
   </div>
  </div>
-</section>
-
-<section id="moods" aria-labelledby="moodH">
- <div class="moodbar"><h2 id="moodH">What’s your food mood right now?</h2><div class="moods" id="moodList" role="group"></div></div>
- <div class="moodout wrap"><p id="moodLine" aria-live="polite"></p><div id="moodCards" class="minis"></div></div>
 </section>
 
 <section id="cinema" aria-labelledby="cinemaH">
@@ -679,55 +671,6 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  <div id="cats"></div>
 </section>
 
-<section id="dishes" class="wrap" aria-labelledby="dishH">
- <div class="shead"><div><p class="kicker">Near you, tonight</p><h2 id="dishH" class="rv">Find your next plate</h2></div>
-  <div class="arrows"><button class="round" data-scroll="-1" aria-label="Previous dishes"><svg class="ic flip"><use href="#i-arrow"/></svg></button><button class="round" data-scroll="1" aria-label="Next dishes"><svg class="ic"><use href="#i-arrow"/></svg></button></div></div>
- <div class="dish-controls">
-  <div class="tabs" role="tablist" id="tabs">
-   <button role="tab" data-tab="trending" aria-selected="true">Trending dishes</button>
-   <button role="tab" data-tab="top" aria-selected="false">Top-rated</button>
-   <button role="tab" data-tab="budget" aria-selected="false">Under ₹200</button>
-  </div>
-  <div class="flavors" id="flavorBar" role="group" aria-label="Flavour filters">
-   <button type="button" data-flav="" aria-pressed="true">✨ All Flavours</button>
-   <button type="button" data-flav="spicy" aria-pressed="false">🔥 Spicy</button>
-   <button type="button" data-flav="cheesy" aria-pressed="false">🧀 Cheesy &amp; Creamy</button>
-   <button type="button" data-flav="veg" aria-pressed="false">🌱 Pure Veg</button>
-   <button type="button" data-flav="sweet" aria-pressed="false">🍰 Sweet</button>
-   <button type="button" data-flav="quick" aria-pressed="false">⚡ Quick Bites</button>
-  </div>
- </div>
- <p class="hint" id="filterMsg" role="status"></p>
- <div id="rail" class="rail" tabindex="0" aria-label="Dishes"></div>
-</section>
-
-<section id="restaurants" class="wrap" aria-labelledby="resH">
- <div class="shead" style="margin-bottom:18px"><div><p class="kicker">Featured restaurants</p><h2 id="resH" class="rv">The city’s favourite tables</h2></div><a class="btn ghost" href="restaurants" data-live-href="/restaurants">Browse live kitchens <svg class="ic"><use href="#i-arrow"/></svg></a></div>
- <div class="crave-ticker" aria-hidden="true">
-  <div class="crave-ticker-track">
-   <span class="crave-ticker-item">🔥 <b>Meghana Biryani</b> · 42 orders in last hour · 22m avg ETA</span>
-   <span class="crave-ticker-item">🧇 <b>Polar Bear</b> · Warm Belgian Waffles trending #1 near Koramangala</span>
-   <span class="crave-ticker-item">🥞 <b>Vishnu Park Hotel</b> · Fresh filter coffee &amp; ghee roast hot off tawa</span>
-   <span class="crave-ticker-item">🍔 <b>Truffle Craft Kitchen</b> · Flame-grilled brioche combos · Express &lt;22m</span>
-   <span class="crave-ticker-item">🔥 <b>Meghana Biryani</b> · 42 orders in last hour · 22m avg ETA</span>
-   <span class="crave-ticker-item">🧇 <b>Polar Bear</b> · Warm Belgian Waffles trending #1 near Koramangala</span>
-   <span class="crave-ticker-item">🥞 <b>Vishnu Park Hotel</b> · Fresh filter coffee &amp; ghee roast hot off tawa</span>
-   <span class="crave-ticker-item">🍔 <b>Truffle Craft Kitchen</b> · Flame-grilled brioche combos · Express &lt;22m</span>
-  </div>
- </div>
- <div class="res-controls">
-  <div class="res-tabs" id="resFilterBar" role="group" aria-label="Filter featured restaurants">
-   <button type="button" data-rescat="" aria-pressed="true">✨ All Kitchens</button>
-   <button type="button" data-rescat="Biryani" aria-pressed="false">🍛 Biryani</button>
-   <button type="button" data-rescat="Indian Meals" aria-pressed="false">🥘 Indian Meals</button>
-   <button type="button" data-rescat="South Indian" aria-pressed="false">🥞 South Indian</button>
-   <button type="button" data-rescat="Burgers" aria-pressed="false">🍔 Burgers</button>
-   <button type="button" data-rescat="Desserts" aria-pressed="false">🍨 Desserts</button>
-  </div>
- </div>
- <div class="rgrid" id="rgrid"></div>
-</section>
-
 <section id="signature" class="wrap" aria-labelledby="sigH">
  <div>
   <p class="kicker">Royal dum specialities</p>
@@ -769,220 +712,8 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  </div>
 </section>
 
-<section id="street" aria-labelledby="strH">
- <div class="wrap tgrid wheel-left">
-  <div class="tstage" id="streetSt"><div class="lazy-susan chaat" id="streetTb"></div></div>
-  <div>
-   <p class="kicker">Street food &amp; late nights</p>
-   <h2 id="strH" class="rv">Spin the<br>chaat &amp; rolls wheel</h2>
-   <h3 class="spin-name" id="streetN" aria-live="polite"></h3>
-   <p class="spin-desc" id="streetD"></p>
-   <div class="wheel-tabs" id="streetPills" role="group" aria-label="Street food picks">
-    <button type="button" data-widx="0" aria-pressed="true">🥟 Momos</button>
-    <button type="button" data-widx="1" aria-pressed="false">🍜 Noodles</button>
-    <button type="button" data-widx="2" aria-pressed="false">🍢 Paneer Tikka</button>
-    <button type="button" data-widx="3" aria-pressed="false">🫧 Pani Puri</button>
-    <button type="button" data-widx="4" aria-pressed="false">🥟 Samosa Chaat</button>
-    <button type="button" data-widx="5" aria-pressed="false">🌯 Kathi Roll</button>
-   </div>
-   <div class="arrows spin-arrows">
-    <button class="round" id="streetPv" aria-label="Previous street dish"><svg class="ic flip"><use href="#i-arrow"/></svg></button>
-    <button class="round" id="streetNx" aria-label="Next street dish"><svg class="ic"><use href="#i-arrow"/></svg></button>
-    <button type="button" class="btn sm mag" id="streetSpin">🎲 Surprise Me</button>
-    <small class="spin-count" id="streetCi"></small>
-   </div>
-   <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <a class="btn sm ghost" id="streetOrderBtn" href="restaurants?q=Momos" data-app="/restaurants?q=Momos">Order Momos →</a>
-    <button type="button" class="btn sm ghost" data-filter="Street Food">All Street Food</button>
-    <span class="hint">Drag the 3D table, spin roulette, or use arrows.</span>
-   </div>
-  </div>
- </div>
-</section>
-
-<section id="desserts" aria-labelledby="desH">
- <div class="wrap tgrid">
-  <div>
-   <p class="kicker">Desserts, waffles and ice cream</p>
-   <h2 id="desH" class="rv">Spin the<br>sweet cravings wheel</h2>
-   <h3 class="spin-name" id="desN" aria-live="polite"></h3>
-   <p class="spin-desc" id="desD"></p>
-   <div class="wheel-tabs" id="desPills" role="group" aria-label="Dessert picks">
-    <button type="button" data-widx="0" aria-pressed="true">🍫 Chocolate Cake</button>
-    <button type="button" data-widx="1" aria-pressed="false">🧇 Belgian Waffles</button>
-    <button type="button" data-widx="2" aria-pressed="false">🍨 Ice Cream</button>
-    <button type="button" data-widx="3" aria-pressed="false">🍫 Sundae</button>
-    <button type="button" data-widx="4" aria-pressed="false">✨ Gulab Jamun</button>
-    <button type="button" data-widx="5" aria-pressed="false">👑 Rasmalai</button>
-    <button type="button" data-widx="6" aria-pressed="false">☕ Tiramisu</button>
-   </div>
-   <div class="arrows spin-arrows">
-    <button class="round" id="desPv" aria-label="Previous dessert"><svg class="ic flip"><use href="#i-arrow"/></svg></button>
-    <button class="round" id="desNx" aria-label="Next dessert"><svg class="ic"><use href="#i-arrow"/></svg></button>
-    <button type="button" class="btn sm mag" id="desSpin">🎲 Surprise Me</button>
-    <small class="spin-count" id="desCi"></small>
-   </div>
-   <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <a class="btn sm ghost" id="desOrderBtn" href="restaurants?q=Chocolate+Dessert" data-app="/restaurants?q=Chocolate+Dessert">Order Chocolate Dessert →</a>
-    <button type="button" class="btn sm ghost" data-filter="Desserts">All Sweet Picks</button>
-    <span class="hint">Drag the 3D table, spin roulette, or use arrows.</span>
-   </div>
-  </div>
-  <div class="tstage desart" id="desSt"><div class="lazy-susan cocoa" id="desTb"></div></div>
- </div>
-</section>
-
 <section id="reel" aria-labelledby="reelH">
  <div class="pin"><h2 id="reelH">Endlessly. Incredibly. <em>Deliciously.</em></h2><div id="trkview"><div id="trk"></div></div><div class="bar"><i id="pb"></i></div></div>
-</section>
-
-<section id="oracle" class="wrap" aria-labelledby="oracleH">
- <div class="shead" style="margin-bottom:22px">
-  <div><p class="kicker">Smart 3D feast builder</p><h2 id="oracleH" class="rv">The Craving Oracle.<br><em>Built around your mood.</em></h2></div>
-  <span class="hint">Pick spice, occasion &amp; budget — unlock your trio in 1 click.</span>
- </div>
- <div class="oracle-box">
-  <div>
-   <div class="oracle-step">
-    <label>1 · Spice Intensity</label>
-    <div class="oracle-pills" id="oHeat">
-     <button type="button" data-val="mild" aria-pressed="false">🌿 Mild &amp; Comfort</button>
-     <button type="button" data-val="med" aria-pressed="true">🌶 Balanced Kick</button>
-     <button type="button" data-val="hot" aria-pressed="false">🔥 Ghost Chilli</button>
-    </div>
-   </div>
-   <div class="oracle-step">
-    <label>2 · Vibe Right Now</label>
-    <div class="oracle-pills" id="oVibe">
-     <button type="button" data-val="solo" aria-pressed="true">🎬 Movie Night</button>
-     <button type="button" data-val="rush" aria-pressed="false">⚡ 15m Quick</button>
-     <button type="button" data-val="party" aria-pressed="false">🎉 Squad Feast</button>
-    </div>
-   </div>
-   <div class="oracle-step" style="margin-bottom:0">
-    <label>3 · Pocket Range</label>
-    <div class="oracle-pills" id="oBudget">
-     <button type="button" data-val="saver" aria-pressed="false">🪙 Value Trio</button>
-     <button type="button" data-val="sweet" aria-pressed="true">✨ Sweet Spot</button>
-     <button type="button" data-val="royal" aria-pressed="false">👑 Royal Indulgence</button>
-    </div>
-   </div>
-  </div>
-  <div class="oracle-result" id="oracleCard">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-    <span class="kicker" style="color:var(--go);margin:0" id="oracleBadge">CURATED TRIO · 20M ETA</span>
-    <strong style="font-size:13px;color:#4ade80" id="oracleVip">VIP Save ₹92</strong>
-   </div>
-   <h3 id="oracleTitle" style="font-size:22px;margin-top:6px">Smoky Biryani + Crisper + Choco Treat</h3>
-   <div class="oracle-trio" id="oracleTrio"></div>
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px">
-    <div><span style="font-size:12px;color:#fed7aa">Combo Subtotal:</span> <strong id="oracleTotal" style="font-size:19px;color:#fff">₹0</strong></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-     <button type="button" class="btn sm white" id="oracleSaveTrio">+ Save Whole Trio</button>
-     <a class="btn sm" id="oracleOrderBtn" href="restaurants" data-live-href="/restaurants">Order Trio →</a>
-    </div>
-   </div>
-  </div>
- </div>
-</section>
-
-<section class="wrap feat-wrap" aria-labelledby="featH">
- <div class="shead" style="margin-bottom:24px"><div><p class="kicker">Built for real-time speed</p><h2 id="featH" class="rv">Smarter from kitchen<br><em>to your doorstep.</em></h2></div><a class="btn ghost" href="restaurants" data-live-href="/restaurants">Try it live <svg class="ic"><use href="#i-arrow"/></svg></a></div>
- <div class="featgrid">
-  <article class="feat-card"><div class="ficon">📍</div><h3>Exact Doorstep GPS</h3><p>Tap once at checkout to pin your live phone GPS or drag the map pin right to your gate.</p></article>
-  <article class="feat-card"><div class="ficon">🛵</div><h3>Live Rider Telemetry</h3><p>Watch your delivery partner move smoothly in real time with street routing and bearing updates.</p></article>
-  <article class="feat-card"><div class="ficon">⚡</div><h3>30s Auto-Dispatch</h3><p>Smart nearest-rider cascade ensures hot orders leave kitchens fast without waiting.</p></article>
-  <article class="feat-card"><div class="ficon">👑</div><h3>CraveOne ₹0 Fee VIP</h3><p>Zero delivery fee plus 10% extra VIP savings and instant UPI, Card, NetBanking, or COD.</p></article>
- </div>
- <div class="theatre-shell" id="liveTheatre">
-  <div>
-   <p class="kicker" style="color:var(--go)">Interactive Telemetry Preview</p>
-   <h3 style="font-size:clamp(24px,3vw,36px);margin-bottom:8px">Watch every step from <em>wok to gate.</em></h3>
-   <p id="theatreDesc" style="color:#f3d9c4;font-size:14.5px">Real-time WebSocket tracking pairs customer doorstep coordinates with the rider’s live mobile GPS.</p>
-   <div class="theatre-stages" id="theatreStages">
-    <button type="button" data-stage="0" aria-pressed="true">1. Kitchen Firing</button>
-    <button type="button" data-stage="1" aria-pressed="false">2. Picked Up</button>
-    <button type="button" data-stage="2" aria-pressed="false">3. On the Way</button>
-    <button type="button" data-stage="3" aria-pressed="false">4. At Doorstep</button>
-   </div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <a class="btn sm" href="restaurants" data-live-href="/restaurants">Place a Live Order →</a>
-    <a class="btn sm line" href="login" data-live-href="/login">Rider / Kitchen Login</a>
-   </div>
-  </div>
-  <div class="theatre-map">
-   <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#fed7aa;font-weight:700">
-    <span id="theatreStatusPill">🟢 LIVE TELEMETRY · WSS</span>
-    <span id="theatreEtaBadge">⏱ ~16 mins left</span>
-   </div>
-   <div class="t-arc-wrap">
-    <div class="t-pin" title="Kitchen">🍳</div>
-    <div class="t-track">
-     <div class="t-fill" id="theatreFill"></div>
-     <div class="t-rider" id="theatreRider">🛵</div>
-    </div>
-    <div class="t-pin" title="Exact Customer Pin">🏠</div>
-   </div>
-   <div class="t-meta">
-    <div class="t-kpi">Rider Speed<b id="theatreSpeed">28 km/h</b></div>
-    <div class="t-kpi">Distance Left<b id="theatreDist">2.1 km</b></div>
-    <div class="t-kpi">Exact Pin<b id="theatreCoords">GPS Locked ✓</b></div>
-   </div>
-  </div>
- </div>
- <div class="vault-card" id="vault">
-  <div>
-   <p class="kicker" style="color:#7c2d12;margin-bottom:6px">Scratch &amp; Unlock Mystery VIP</p>
-   <h3 style="font-size:clamp(22px,2.8vw,32px);margin-bottom:6px">Crack your Golden CravePass.</h3>
-   <p style="font-size:14px;color:#5c240a;margin-bottom:14px">Scratch the brushed gold foil on the right with your cursor or finger to uncover an instant VIP delivery perk.</p>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-    <button type="button" class="btn sm dark" id="revealVaultBtn">✨ Scratch Instant</button>
-    <button type="button" class="btn sm white" id="copyVaultBtn" hidden>Copy Code: CRAVEVIP20</button>
-   </div>
-  </div>
-  <div class="scratch-pad" id="scratchPad">
-   <div class="scratch-secret">
-    <small style="color:#fed7aa;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Unlocked CraveOne Reward</small>
-    <div><code>CRAVEVIP20</code></div>
-    <p style="font-size:12px;color:#f3d9c4;margin-top:6px">₹0 Delivery Fee + Extra 10% Off First 3 Orders</p>
-   </div>
-   <canvas id="scratchCanvas" aria-label="Scratch off golden foil to reveal promo code"></canvas>
-  </div>
- </div>
-</section>
-
-<section id="duel" class="wrap" aria-labelledby="duelH">
- <div class="duel-wrap">
-  <div class="shead" style="margin-bottom:10px">
-   <div><p class="kicker">Before &amp; after telemetry</p><h2 id="duelH" class="rv">Drag to see why CraveKart <em>wins the clock.</em></h2></div>
-   <span class="hint">Drag handle left or right to compare the experience.</span>
-  </div>
-  <div class="duel-slider" id="duelSlider" style="--split:50%" tabindex="0" role="slider" aria-valuemin="8" aria-valuemax="92" aria-valuenow="50" aria-label="Compare standard delivery vs CraveKart Express">
-   <div class="duel-pane old">
-    <div style="max-width:44ch">
-     <span class="rpill" style="margin-bottom:10px">⏳ TYPICAL DELIVERY APPS</span>
-     <h3 style="font-size:clamp(20px,2.4vw,30px);margin-bottom:6px">45+ min waits &amp; vague pins.</h3>
-     <p style="font-size:13.5px;margin:0">Stacked driver routes, cold packaging, and endless calls asking for landmarks near your gate.</p>
-    </div>
-    <img data-img="burger" alt="Standard delayed burger" loading="lazy">
-   </div>
-   <div class="duel-pane crave">
-    <div style="max-width:44ch">
-     <span class="rpill star" style="margin-bottom:10px">⚡ CRAVEKART EXPRESS · LIVE</span>
-     <h3 style="font-size:clamp(20px,2.4vw,30px);margin-bottom:6px">19-min hot doorstep lock.</h3>
-     <p style="font-size:13.5px;color:#fed7aa;margin:0">Copper-sealed warmth, 30s nearest-rider dispatch, and exact checkout GPS telemetry right to your door.</p>
-    </div>
-    <video id="duelVid" muted loop playsinline preload="none"></video>
-   </div>
-   <div class="duel-handle"><div class="duel-knob">↔</div></div>
-  </div>
-  <div class="kpi-strip" id="kpiStrip">
-   <div class="kpi-card"><div class="kpi-num" data-count="19" data-suf="m">19m</div><span>Avg Express Arrival</span></div>
-   <div class="kpi-card"><div class="kpi-num" data-count="99" data-suf=".4%">99.4%</div><span>Thermal Seal Freshness</span></div>
-   <div class="kpi-card"><div class="kpi-num" data-count="2400" data-suf="+">2400+</div><span>Kitchens &amp; Daily Drops</span></div>
-   <div class="kpi-card"><div class="kpi-num" data-count="0" data-pre="₹">₹0</div><span>Delivery Fee on CraveOne</span></div>
-  </div>
- </div>
 </section>
 
 <section id="metalSec" class="wrap" aria-labelledby="metalH">
@@ -1067,7 +798,7 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 <footer>
  <div class="wrap fgrid">
   <div><a class="brand" href="#hero"><svg><use href="#logo"/></svg><b>Crave<i>Kart</i></b></a><p>Every craving has a destination.</p></div>
-  <div><h4>Discover</h4><a href="#moods">Food moods</a><a href="#categories">Categories</a><a href="#restaurants">Restaurants</a></div>
+  <div><h4>Discover</h4><a href="#categories">Categories</a><a href="#table">Craving table</a><a href="restaurants" data-live-href="/restaurants">Live Kitchens</a></div>
   <div><h4>CraveKart</h4><a href="#app">Our app</a><button data-info="craveone">CraveOne</button><button data-info="express">Express</button></div>
   <div><h4>Follow</h4><span id="social"></span></div>
  </div>
@@ -4911,7 +4642,7 @@ function showList(){
   ?list.map(n=>{const d=dish(n);return`<div class="row">${img(d.img)}<span>${n}${d.price?` <small style="display:inline;color:var(--grey);font-weight:600">· ₹${d.price}</small>`:""}</span><button data-remove="${n}">Remove</button></div>`}).join("")
    +`<div style="margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--cream);font-size:13px;display:flex;justify-content:space-between;align-items:center"><span>Est. Total: <strong>₹${subtotal}</strong></span><strong style="color:#15803d">👑 Save ₹${vipSave} with CraveOne</strong></div>`
    +`<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${esc(appUrl("/restaurants?q="+encodeURIComponent(list[0])))}">Order on CraveKart →</a><button class="btn ghost" data-close>Keep browsing</button></div>`
-  :`<p>Nothing here yet. Tap + on any dish to save it.</p><button class="btn" data-goto="dishes">Browse dishes</button>`);
+  :`<p>Nothing here yet. Tap + on any dish to save it.</p><button class="btn" data-goto="categories">Browse dishes</button>`);
 }
 $("#listBtn").onclick=showList;
 
@@ -4926,6 +4657,7 @@ let tab="trending",filter="",flavour="";
 const rail=$("#rail");
 const card=d=>`<article class="card"><div class="im">${d.badge?`<span class="tag">${esc(d.badge)}</span>`:""}${img(d.img,d.n,d.photo?"":"cut")}</div><div class="tx"><div style="min-width:0;cursor:pointer" data-dish="${esc(d.n)}"><h3>${d.n}</h3><small>${d.c}${d.price!=null?" · ₹"+d.price:""}${d.rating!=null?" · ★ "+d.rating:""}</small></div><button class="add" data-add="${d.n}"></button></div></article>`;
 function paintDishes(){
+ if(!rail)return;
  let l=D.dishes;
  if(tab==="trending")l=filter?l.filter(d=>d.c===filter):l.filter(d=>d.t);
  else{l=tab==="top"?l.filter(d=>d.rating!=null).sort((a,b)=>b.rating-a.rating):l.filter(d=>d.price!=null&&d.price<=200);if(filter)l=l.filter(d=>d.c===filter)}
@@ -4933,33 +4665,34 @@ function paintDishes(){
  const activeParts=[];
  if(filter)activeParts.push(esc(filter));
  if(flavour)activeParts.push(esc(flavour.toUpperCase()));
- $("#filterMsg").innerHTML=activeParts.length?`Showing ${activeParts.join(" · ")}. <button data-filter="">Clear filters</button>`:"";
+ if($("#filterMsg"))$("#filterMsg").innerHTML=activeParts.length?`Showing ${activeParts.join(" · ")}. <button data-filter="">Clear filters</button>`:"";
  const why=tab==="top"?["Explore top-rated kitchens","See top-rated restaurants and dishes live near you.",appUrl("/restaurants?topRated=true"),"Open Top-Rated Live →"]:tab==="budget"?["Explore dishes under ₹200","Browse pocket-friendly picks available live on CraveKart right now.",appUrl("/restaurants?under200=true"),"Open Under ₹200 Live →"]:["Nothing here yet","No dishes matched this exact combination.",appUrl("/restaurants"),"Browse Live Kitchens →"];
  rail.innerHTML=l.length?l.map(card).join(""):`<div class="empty"><h3>${why[0]}</h3><p>${why[1]}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn sm" href="${esc(why[2])}">${why[3]}</a><button class="btn sm ghost" data-tabgo="trending">Reset preview</button></div></div>`;
  rail.scrollLeft=0;paintList();
- if(window.gsap&&!reduce&&l.length)gsap.from(rail.children,{y:24,opacity:0,stagger:.05,duration:.5,clearProps:"all",onComplete:cover});
- else cover();
+ cover();
 }
 function setTab(t){tab=t;$$("#tabs button").forEach(b=>{b.setAttribute("aria-selected",b.dataset.tab===t);b.tabIndex=b.dataset.tab===t?0:-1});paintDishes()}
 $$("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-$("#flavorBar").onclick=e=>{const b=e.target.closest("[data-flav]");if(!b)return;flavour=b.dataset.flav||"";$$("#flavorBar button").forEach(x=>x.setAttribute("aria-pressed",x===b));paintDishes()};
-$("#tabs").onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const b=$$("#tabs button"),i=(b.indexOf(document.activeElement)+(e.key==="ArrowRight"?1:2))%3;b[i].focus();setTab(b[i].dataset.tab)};
-$$("[data-scroll]").forEach(b=>b.onclick=()=>rail.scrollBy({left:b.dataset.scroll*rail.clientWidth*.8,behavior:reduce?"auto":"smooth"}));
-function applyFilter(c){filter=c;if(!c){flavour="";$$("#flavorBar button").forEach((x,i)=>x.setAttribute("aria-pressed",i===0))}setTab("trending");go("dishes")}
+if($("#flavorBar"))$("#flavorBar").onclick=e=>{const b=e.target.closest("[data-flav]");if(!b)return;flavour=b.dataset.flav||"";$$("#flavorBar button").forEach(x=>x.setAttribute("aria-pressed",x===b));paintDishes()};
+if($("#tabs"))$("#tabs").onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const b=$$("#tabs button"),i=(b.indexOf(document.activeElement)+(e.key==="ArrowRight"?1:2))%3;b[i].focus();setTab(b[i].dataset.tab)};
+$$("[data-scroll]").forEach(b=>b.onclick=()=>{if(rail)rail.scrollBy({left:b.dataset.scroll*rail.clientWidth*.8,behavior:reduce?"auto":"smooth"})});
+function applyFilter(c){location.href=c?appUrl("/restaurants?cuisine="+encodeURIComponent(c)):appUrl("/restaurants")}
 
 /* 3D coverflow on the dish rail */
-function cover(){if(reduce)return;const r=rail.getBoundingClientRect(),mid=r.left+r.width/2;
+function cover(){if(reduce||!rail)return;const r=rail.getBoundingClientRect(),mid=r.left+r.width/2;
  $$(".card",rail).forEach(c=>{const b=c.getBoundingClientRect(),d=clamp((b.left+b.width/2-mid)/r.width,-.7,.7);c.style.transform=`rotateY(${d*-30}deg) translateZ(${-Math.abs(d)*70}px)`})}
-rail.addEventListener("scroll",()=>requestAnimationFrame(cover),{passive:true});
+if(rail)rail.addEventListener("scroll",()=>requestAnimationFrame(cover),{passive:true});
 
 /* ---------- moods ---------- */
 const ml=$("#moodList");
-ml.innerHTML=D.moods.map((m,i)=>`<button data-mood="${i}" aria-pressed="false"><span aria-hidden="true">${m[0]}</span> ${m[1]}</button>`).join("");
-function setMood(i){const m=D.moods[i];$$("button",ml).forEach((b,j)=>b.setAttribute("aria-pressed",i===j));$("#moodLine").textContent=m[2];
+if(ml){
+ ml.innerHTML=D.moods.map((m,i)=>`<button data-mood="${i}" aria-pressed="false"><span aria-hidden="true">${m[0]}</span> ${m[1]}</button>`).join("");
+ ml.onclick=e=>{const b=e.target.closest("button");if(b)setMood(+b.dataset.mood)};
+}
+function setMood(i){if(!ml)return;const m=D.moods[i];$$("button",ml).forEach((b,j)=>b.setAttribute("aria-pressed",i===j));$("#moodLine").textContent=m[2];
  $("#moodCards").innerHTML=m[3].map(n=>{const d=dish(n);return`<button class="mini" data-dish="${n}">${img(d.img,"")}<span>${n}<small>${d.c}${d.price?" · ₹"+d.price:""}${d.rating?" · ★ "+d.rating:""}</small></span></button>`}).join("");
  bind3dTilt("#moodCards .mini");
  if(window.gsap&&!reduce)gsap.from("#moodCards>*",{y:18,opacity:0,stagger:.06,duration:.45,clearProps:"all"})}
-ml.onclick=e=>{const b=e.target.closest("button");if(b)setMood(+b.dataset.mood)};
 function showDish(n){const d=dish(n);modal(d.n,`<img src="${window.IMG[d.img]}" alt="${d.n}" style="width:100%;height:220px;object-fit:contain;margin-bottom:12px"><p>${d.d}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${esc(appUrl("/restaurants?q="+encodeURIComponent(d.n)))}">Order Live →</a><button class="btn ghost" data-add2="${d.n}">${list.includes(n)?"In your craving list":"Save to list"}</button></div>`)}
 
 /* ---------- promos 3D spatial deck ---------- */
@@ -5018,13 +4751,13 @@ $("#cats").innerHTML=D.categories.map(c=>`<button class="cat" data-filter="${c[0
 /* ---------- restaurants ---------- */
 let activeResCat="";
 function renderFeaturedRestaurants(){
+ if(!$("#rgrid"))return;
  const list=D.restaurants.map((r,idx)=>({...r,idx})).filter(r=>!activeResCat||r.c===activeResCat);
  $("#rgrid").innerHTML=list.map(r=>`<button class="res r${r.idx}" data-res="${r.idx}"><img class="bg" src="${window.IMG[r.img]}" alt="" loading="lazy"><span class="glow"></span><span class="rtop"><span class="rpill"><i class="rdot"></i>${r.tag||r.c} · ${r.eta||"25m"}</span><span class="rpill star">★ ${r.rating||"4.7"}</span></span><span class="tx" style="display:block"><h3>${r.n}</h3><p>${r.d}</p><span class="rfoot"><span class="rcost">${r.cost||"₹300 for two"}</span><span class="go">Order <svg class="ic"><use href="#i-arrow"/></svg></span></span></span></button>`).join("");
  bind3dTilt("#rgrid .res");
- if(window.gsap&&!reduce)gsap.from("#rgrid .res",{y:24,opacity:0,scale:.96,duration:.48,stagger:.05,ease:"power3.out",clearProps:"all"});
 }
 renderFeaturedRestaurants();
-$("#resFilterBar").onclick=e=>{
+if($("#resFilterBar"))$("#resFilterBar").onclick=e=>{
  const b=e.target.closest("[data-rescat]");if(!b)return;
  activeResCat=b.dataset.rescat||"";
  $$("#resFilterBar button").forEach(x=>x.setAttribute("aria-pressed",x===b));
@@ -5262,39 +4995,31 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
  nav.classList.toggle("solid",y>30);$("#top").classList.toggle("show",y>innerHeight*1.5);
  if(!reduce){
   if(near(hero)){sy=clamp(y/hero.offsetHeight);heroLayers();spice&&spice.scroll(sy)}
-  if(near(rail))cover();
-  if(near($("#cinema"))){const cr=$("#cinema").getBoundingClientRect(),c=clamp((cr.top+cr.height/2)/innerHeight-.5,-.6,.6);if($("#cinemaStage"))$("#cinemaStage").style.transform=`perspective(1500px) rotateX(${c*-5.5}deg) rotateY(${px*5}deg) scale(${1-Math.abs(c)*.035})`}
-  if(!hold&&near($("#promos"))){const pr=$("#promos").getBoundingClientRect(),c=((pr.top+pr.height/2)/innerHeight-.5);$(".promoview",$("#promos")).style.transform=`perspective(1400px) rotateX(${c*-6}deg) scale(${1-Math.abs(c)*.03})`}
-  if(near($("#street"))&&streetWheel){const tr=$("#street").getBoundingClientRect();streetWheel.scroll(clamp((innerHeight-tr.top)/(innerHeight+tr.height)))}
-  if(near($("#desserts"))&&desWheel){const dr=$("#desserts").getBoundingClientRect();desWheel.scroll(clamp((innerHeight-dr.top)/(innerHeight+dr.height)))}
-  if(near($("#oracle"))&&$("#oracleCard")){const or=$("#oracle").getBoundingClientRect(),c=clamp((or.top+or.height/2)/innerHeight-.5,-.6,.6);$("#oracleCard").style.transform=`perspective(1300px) rotateX(${c*-6}deg) rotateY(${px*6}deg)`}
-  if(near($("#table"))&&cravingWheel){const tr=$("#table").getBoundingClientRect();cravingWheel.scroll(clamp((innerHeight-tr.top)/(innerHeight+tr.height)))}
-  if(near($("#metalSec"))&&$("#mcard")&&!$("#mcard").classList.contains("flipped")&&!$("#mcard").dataset.hovering){const mr=$("#metalSec").getBoundingClientRect(),c=clamp((mr.top+mr.height/2)/innerHeight-.5,-.6,.6);$("#mcard").style.transform=`rotateX(${c*-14}deg) rotateY(${px*16}deg)`}
-  if(near($("#liveTheatre"))){const lr=$("#liveTheatre").getBoundingClientRect(),c=((lr.top+lr.height/2)/innerHeight-.5);$("#liveTheatre").style.transform=`perspective(1500px) rotateX(${c*-5}deg) rotateY(${px*4}deg)`}
-  if(near($("#end"))){const r=$("#end").getBoundingClientRect(),k=clamp((innerHeight-r.top)/innerHeight);$("#endH").style.transform=`perspective(900px) rotateX(${(1-k)*42+py*-6}deg) rotateY(${px*8}deg)`}
-  if(near(sig)){
+  if(rail&&near(rail))cover();
+  if($("#table")&&near($("#table"))&&cravingWheel){const tr=$("#table").getBoundingClientRect();cravingWheel.scroll(clamp((innerHeight-tr.top)/(innerHeight+tr.height)))}
+  if($("#metalSec")&&near($("#metalSec"))&&$("#mcard")&&!$("#mcard").classList.contains("flipped")&&!$("#mcard").dataset.hovering){const mr=$("#metalSec").getBoundingClientRect(),c=clamp((mr.top+mr.height/2)/innerHeight-.5,-.6,.6);$("#mcard").style.transform=`rotateX(${c*-12}deg) rotateY(${px*14}deg)`}
+  if(sig&&near(sig)){
    const br=sig.getBoundingClientRect(),p=clamp((innerHeight-br.top)/(innerHeight+br.height));
    const bm=$("#biryaniMain"),sh=$("#sigHalo"),sr=$("#sigRing");
-   if(bm)bm.style.transform=`perspective(1100px) rotateX(${16*(1-clamp(p*1.5))}deg) rotateY(${px*10}deg) rotate(${-65+p*215}deg) scale(${.76+Math.sin(clamp(p*1.15)*Math.PI*.5)*.26})`;
+   if(bm)bm.style.transform=`perspective(1100px) rotateX(${14*(1-clamp(p*1.5))}deg) rotateY(${px*8}deg) rotate(${-65+p*215}deg) scale(${.78+Math.sin(clamp(p*1.15)*Math.PI*.5)*.24})`;
    if(sh)sh.style.transform=`rotate(${-20+p*40}deg) scale(${.95+p*.06})`;
    if(sr)sr.style.transform=`rotate(${18-p*36}deg) scale(${.97+p*.05})`;
   }
-  if(near($("#south"))){
+  if($("#south")&&near($("#south"))){
    const sr=$("#south").getBoundingClientRect(),p=clamp((innerHeight-sr.top)/(innerHeight+sr.height));
    const dm=$("#dosaMain"),lf=$("#southLeaf");
-   if(dm)dm.style.transform=`perspective(1100px) rotateX(${16*(1-clamp(p*1.5))}deg) rotateY(${px*10}deg) rotate(${-65+p*215}deg) scale(${.76+Math.sin(clamp(p*1.15)*Math.PI*.5)*.26})`;
+   if(dm)dm.style.transform=`perspective(1100px) rotateX(${14*(1-clamp(p*1.5))}deg) rotateY(${px*8}deg) rotate(${-65+p*215}deg) scale(${.78+Math.sin(clamp(p*1.15)*Math.PI*.5)*.24})`;
    if(lf)lf.style.transform=`rotate(${-14+p*14}deg) scale(${.96+p*.05})`;
   }
-  if(near(app)){if(innerWidth>700){const p=prog(app);phone.style.transform=`rotateY(${-28+p*52}deg) rotateX(${9-p*9}deg) rotateZ(${-3+p*6}deg)`;showScr(Math.min(shots.length-1,Math.floor(p*shots.length)))}
+  if(app&&near(app)){if(innerWidth>700){const p=prog(app);phone.style.transform=`rotateY(${-28+p*52}deg) rotateX(${9-p*9}deg) rotateZ(${-3+p*6}deg)`;showScr(Math.min(shots.length-1,Math.floor(p*shots.length)))}
     else{const r=phone.parentNode.getBoundingClientRect(),p=clamp((innerHeight-r.top)/(innerHeight+r.height));phone.style.transform=`rotateY(${-20+p*40}deg) rotateX(4deg)`}}
-  $$(".par").forEach(el=>{if(near(el.parentNode)){const r=el.parentNode.getBoundingClientRect();el.style.translate=`0 ${((r.top+r.height/2)/innerHeight-.5)*-40}px`}});
  }
- if(!flat&&near(reel)){const p=prog(reel);trk.style.transform=`translate3d(${-p*(trk.scrollWidth-innerWidth)}px,0,0)`;$("#pb").style.transform=`scaleX(${p})`;curve()}
- if(!flat&&near(book)){const p=prog(book);bk.style.transform=`rotateX(8deg) translateX(${-25*(1-clamp(p*4.4))}%)`;
+ if(!flat&&reel&&near(reel)){const p=prog(reel);trk.style.transform=`translate3d(${-p*(trk.scrollWidth-innerWidth)}px,0,0)`;$("#pb").style.transform=`scaleX(${p})`;curve()}
+ if(!flat&&book&&near(book)){const p=prog(book);bk.style.transform=`rotateX(8deg) translateX(${-25*(1-clamp(p*4.4))}%)`;
   leaves.forEach((l,i)=>{const t=clamp(p*4.4-i);l.style.transform=`translateZ(${t>.5?i:leaves.length-i}px) rotateY(${-180*t}deg)`;l.style.zIndex=t>.5?i+1:10-i})}
- const spy=["moods","categories","restaurants","app"];let act="";spy.forEach(id=>{const r=document.getElementById(id).getBoundingClientRect();if(r.top<innerHeight*.45&&r.bottom>innerHeight*.3)act=id});
+ const spy=["categories","app"];let act="";spy.forEach(id=>{const el=document.getElementById(id);if(!el)return;const r=el.getBoundingClientRect();if(r.top<innerHeight*.45&&r.bottom>innerHeight*.3)act=id});
  $$("[data-spy]").forEach(a=>a.classList.toggle("active",a.dataset.spy===act));
- const chapIds=["hero","moods","cinema","restaurants","table","street","desserts","oracle","app","book"];let activeJump="hero";
+ const chapIds=["hero","cinema","categories","signature","table","app","book"];let activeJump="hero";
  chapIds.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=innerHeight*.45)activeJump=id});
  $$("#chapterRail button").forEach(b=>b.classList.toggle("on",b.dataset.jump===activeJump));
 }
@@ -5502,10 +5227,8 @@ renderOracle();
  function openSpotlight(){
   const items=[
    ["🔥 Watch Brand Films","#cinema"],
-   ["🥘 Explore Featured Kitchens","#restaurants"],
    ["🍲 3D Royal Dum Biryani","#signature"],
    ["🎲 Spin Craving Roulette","#table"],
-   ["✨ AI Craving Trio Oracle","#oracle"],
    ["💳 Craft 3D Metal VIP Card","#metalSec"],
    ["📜 Read The Book of Cravings","#book"]
   ];
@@ -5561,11 +5284,11 @@ function intro(){$("#loader").classList.add("done");
  gsap.from(".hero-pedestal",{y:40,scale:.92,opacity:0,duration:1.05,ease:"expo.out",clearProps:"all"});
 }
 if(window.gsap&&window.ScrollTrigger&&!reduce){gsap.registerPlugin(ScrollTrigger);
- const once=el=>({trigger:el,start:"top 86%",once:true});
- $$(".rv").forEach(el=>gsap.from(el,{y:44,opacity:0,duration:.9,ease:"power3.out",scrollTrigger:once(el),clearProps:"all"}));
- [["#cats",".cat"],["#rgrid",".res"],[".featgrid",".feat-card"]].forEach(([p,c])=>gsap.from($$(c,$(p)),{y:36,opacity:0,duration:.72,stagger:.06,ease:"power3.out",scrollTrigger:once(p),clearProps:"all"}));
- ["#cinemaStage",".oracle-box","#vault"].forEach(s=>{if($(s))gsap.from($(s),{y:70,opacity:0,rotationX:-18,transformPerspective:1100,duration:.95,ease:"power3.out",scrollTrigger:once(s),clearProps:"opacity,transform"})});
- $$(".reveal").forEach(el=>gsap.from(el,{clipPath:"inset(100% 0 0 0 round 22px)",duration:1.1,ease:"power4.out",scrollTrigger:once(el),clearProps:"all"}));
+ const once=el=>({trigger:el,start:"top 88%",once:true});
+ $$(".rv").forEach(el=>gsap.from(el,{y:24,opacity:0,duration:.6,ease:"power2.out",scrollTrigger:once(el),clearProps:"opacity,transform"}));
+ [["#cats",".cat"]].forEach(([p,c])=>{if($(p))gsap.from($$(c,$(p)),{y:22,opacity:0,duration:.5,stagger:.04,ease:"power2.out",scrollTrigger:once(p),clearProps:"opacity,transform"})});
+ if($("#cinemaStage"))gsap.from($("#cinemaStage"),{y:26,opacity:0,duration:.65,ease:"power2.out",scrollTrigger:once("#cinemaStage"),clearProps:"opacity,transform"});
+ $$(".reveal").forEach(el=>gsap.from(el,{y:22,opacity:0,duration:.6,ease:"power2.out",scrollTrigger:once(el),clearProps:"opacity,transform"}));
  addEventListener("load",()=>ScrollTrigger.refresh());
 }
 Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,900))]).then(()=>setTimeout(()=>{intro();size();request()},350));
