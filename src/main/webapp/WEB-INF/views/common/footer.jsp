@@ -69,37 +69,26 @@
 <% } else { %>
 <footer class="cw-footer">
     <div class="container">
-        <div style="background:linear-gradient(135deg,#261812 0%,#14100E 100%);border:1px solid rgba(255,255,255,0.1);border-radius:22px;padding:22px 26px;margin-bottom:32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
-            <div>
-                <div style="font-size:0.74rem;font-weight:800;color:var(--brand-3);text-transform:uppercase;letter-spacing:0.06em">📱 CraveKart App &amp; PWA</div>
-                <strong style="font-size:1.25rem;display:block;margin-top:2px">Install CraveKart on your home screen — instant 60fps ordering</strong>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <a href="<%= fCtx %>/restaurants" class="btn btn-primary btn-sm">Open Web App</a>
-                <a href="<%= fCtx %>/styleguide" class="btn btn-outline btn-sm" style="color:#FFF;border-color:rgba(255,255,255,0.25)">Design System</a>
-            </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px">
-            <div>
-                <div style="display:flex;align-items:center;gap:10px;font-family:'Outfit',sans-serif;font-weight:800;font-size:1.35rem;color:#FFF;margin-bottom:10px">
-                    <img src="<%= fCtx %>/images/logo.svg?v=20261210a" alt="CraveKart" style="width:36px;height:36px;border-radius:10px">
+        <div class="cw-footer-grid">
+            <div class="cw-footer-brand">
+                <div style="display:flex;align-items:center;gap:9px;font-family:'Outfit',sans-serif;font-weight:800;font-size:1.22rem;color:#FFF;margin-bottom:6px">
+                    <img src="<%= fCtx %>/images/logo.svg?v=20261210a" alt="CraveKart" style="width:30px;height:30px;border-radius:8px">
                     <span>Crave<span style="color:var(--brand)">Kart</span></span>
                 </div>
-                <p style="margin:0;opacity:0.78">Food you can almost taste. Real-time local kitchens delivered with live map telemetry.</p>
+                <p style="margin:0;opacity:0.74;font-size:0.8rem;line-height:1.45">Hot local kitchens delivered fresh with live map tracking &amp; OTP security.</p>
             </div>
             <div>
-                <strong style="display:block;margin-bottom:10px">Discover</strong>
-                <div style="display:flex;flex-direction:column;gap:6px;opacity:0.8">
+                <strong style="display:block;margin-bottom:7px;font-size:0.86rem">Discover</strong>
+                <div class="cw-footer-links">
                     <a href="<%= fCtx %>/restaurants">All Restaurants</a>
                     <a href="<%= fCtx %>/restaurants?fast=true">Express Delivery</a>
-                    <a href="<%= fCtx %>/restaurants?topRated=true">Top Rated Kitchens</a>
+                    <a href="<%= fCtx %>/restaurants?topRated=true">Top Rated</a>
                     <a href="<%= fCtx %>/restaurants?offers=true">Deals &amp; Offers</a>
                 </div>
             </div>
             <div>
-                <strong style="display:block;margin-bottom:10px">Cities We Serve</strong>
-                <div style="display:flex;flex-direction:column;gap:6px;opacity:0.8">
+                <strong style="display:block;margin-bottom:7px;font-size:0.86rem">Cities</strong>
+                <div class="cw-footer-links">
                     <a href="<%= fCtx %>/restaurants?city=Bengaluru">Bengaluru</a>
                     <a href="<%= fCtx %>/restaurants?city=Mumbai">Mumbai</a>
                     <a href="<%= fCtx %>/restaurants?city=Hyderabad">Hyderabad</a>
@@ -107,17 +96,16 @@
                 </div>
             </div>
             <div>
-                <strong style="display:block;margin-bottom:10px">Portals &amp; Studio</strong>
-                <div style="display:flex;flex-direction:column;gap:6px;opacity:0.8">
-                    <a href="<%= fCtx %>/orders">Track Your Order</a>
+                <strong style="display:block;margin-bottom:7px;font-size:0.86rem">Portals</strong>
+                <div class="cw-footer-links">
+                    <a href="<%= fCtx %>/orders">Track Order</a>
                     <a href="<%= fCtx %>/partner-with-us">Partner With Us</a>
                     <a href="<%= fCtx %>/ride-with-us">Ride With Us</a>
-                    <a href="<%= fCtx %>/login">Sign In &amp; Operations</a>
-                    <a href="<%= fCtx %>/styleguide">Styleguide &amp; Motion</a>
+                    <a href="<%= fCtx %>/login">Sign In</a>
                 </div>
             </div>
         </div>
-        <div style="margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.12);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:0.82rem;opacity:0.74">
+        <div class="cw-footer-bottom">
             <span>© 2026 CraveKart Technologies Pvt. Ltd. · EN / हिं / ಕನ್</span>
             <span>24/7 Live Support · Instant Razorpay Refunds</span>
         </div>
@@ -172,11 +160,11 @@
     </a>
 </nav>
 
-<script src="<%= fCtx %>/js/motion.js?v=20261212a"></script>
-<script src="<%= fCtx %>/js/ui-kit.js?v=20261212a"></script>
-<script src="<%= fCtx %>/js/map-service.js?v=20261212a"></script>
-<script src="<%= fCtx %>/js/app.js?v=20261212a"></script>
-<script src="<%= fCtx %>/js/i18n.js?v=20261212a"></script>
+<script src="<%= fCtx %>/js/motion.js?v=20261212b"></script>
+<script src="<%= fCtx %>/js/ui-kit.js?v=20261212b"></script>
+<script src="<%= fCtx %>/js/map-service.js?v=20261212b"></script>
+<script src="<%= fCtx %>/js/app.js?v=20261212b"></script>
+<script src="<%= fCtx %>/js/i18n.js?v=20261212b"></script>
 <script>
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('<%= fCtx %>/sw.js').catch(function () {});
