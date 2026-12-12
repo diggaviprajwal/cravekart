@@ -536,10 +536,10 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  footer{padding:36px 0 22px}.fgrid{gap:20px;grid-template-columns:1fr 1fr}.legal{margin-top:24px}
 }
 /* flat layouts for small screens, short screens and reduced motion */
-.flat #reel .pin{position:static;height:auto;padding:40px 0}.flat #trkview{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.flat .pn{scroll-snap-align:center;height:380px;width:min(76vw,340px)}.flat .bar{display:none}
-.flat #book{height:auto;padding-top:60px}.flat #book .pin{position:static;height:auto;padding:30px 0}.flat .bw{width:100%;height:auto;perspective:none}.flat .bk{position:static;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 20px 30px;transform:none}
-.flat .fc{position:static;flex:0 0 min(74vw,300px);height:380px;transform:none;border-radius:24px;backface-visibility:visible;scroll-snap-align:center}.flat .chips{margin-top:0;padding:0 16px}
-.calm #app .pin{position:static;height:auto;min-height:100svh}.calm #app{height:auto}
+.flat #reel .pin{position:static;height:auto;padding:40px 0}.flat #trkview{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;perspective:1100px}.flat .pn{scroll-snap-align:center;height:380px;width:min(76vw,340px);will-change:transform}.flat .bar{display:none}
+.flat #book{height:auto;padding-top:60px}.flat #book .pin{position:static;height:auto;padding:30px 0}.flat .bw{width:100%;height:auto;perspective:1400px}.flat .bk{position:static;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 20px 30px;transform:none;transform-style:preserve-3d}
+.flat .fc{position:static;flex:0 0 min(74vw,300px);height:380px;border-radius:24px;backface-visibility:visible;scroll-snap-align:center;will-change:transform}.flat .chips{margin-top:0;padding:0 16px}
+.calm #app .pin{position:static;height:auto;min-height:100svh}.calm #app,.calm .flat .fc{transform:none!important}.calm #app{height:auto}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -4899,7 +4899,7 @@ function createSpinWheel(cfg){
  st.onpointercancel=()=>{if(drag){drag=null;pickPlate(Math.round(-rot/step))}};
  pickPlate(0);
  return{
-  scroll:p=>{if(!drag&&!raf){tb.style.transform=`rotateX(${52+(p-.5)*8}deg) rotateY(${(p-.5)*(cfg.tiltY||8)}deg)`;srot=(p-.5)*(cfg.spinRange||140);lay()}},
+  scroll:p=>{if(!drag&&!raf){tb.style.transform=`rotateX(${52+(p-.5)*14}deg) rotateY(${(p-.5)*(cfg.tiltY||12)}deg)`;srot=(p-.5)*(cfg.spinRange||165);lay()}},
   relayout:lay
  };
 }
@@ -4914,9 +4914,10 @@ const trk=$("#trk"),tints=["#ffe3c4","#fff1dc","#ffd9b8","#fdeecb"];
 trk.innerHTML=D.reel.map((r,i)=>`<div class="pn" style="--c:${tints[i%4]}"><b>${String(i+1).padStart(2,"0")}</b>${img(r[1],r[0])}<h3>${r[0]}</h3></div>`).join("");
 
 /* curve the reel around the viewer */
-function curve(){if(reduce)return;const mid=innerWidth/2,view=trk.parentNode.scrollLeft,m=new DOMMatrix(getComputedStyle(trk).transform).m41;
- [...trk.children].forEach(c=>{const d=clamp((c.offsetLeft+c.offsetWidth/2+m-view-mid)/innerWidth,-.8,.8);c.style.transform=`perspective(1100px) rotateY(${d*-42}deg) translateZ(${Math.abs(d)*90}px)`})}
-$("#trkview").addEventListener("scroll",curve,{passive:true});
+function curve(vp=.5){if(reduce)return;const mid=innerWidth/2,view=trk.parentNode.scrollLeft,tr=getComputedStyle(trk).transform,m=tr&&tr!=="none"?new DOMMatrix(tr).m41:0,rx=(vp-.5)*-10;
+ [...trk.children].forEach(c=>{const d=clamp((c.offsetLeft+c.offsetWidth/2+m-view-mid)/innerWidth,-.8,.8);c.style.transform=`perspective(1100px) rotateX(${rx}deg) rotateY(${d*-42}deg) translateZ(${Math.abs(d)*90}px)`})}
+$("#trkview").addEventListener("scroll",()=>requestAnimationFrame(()=>curve()),{passive:true});
+curve();
 
 /* ---------- phone ---------- */
 const phone=$("#phone"),screen=$("#screen");
@@ -4952,15 +4953,24 @@ const desWheel=createSpinWheel({
 
 /* ---------- book ---------- */
 const bk=$("#bk");let leaves=[];
+function bookCurve(vp=.5){
+ if(reduce||!document.documentElement.classList.contains("flat")||!bk)return;
+ const mid=bk.scrollLeft+bk.clientWidth/2;
+ [...bk.children].forEach(c=>{
+  const d=clamp((c.offsetLeft-bk.offsetLeft+c.offsetWidth/2-mid)/Math.max(1,bk.clientWidth),-.85,.85);
+  c.style.transform=`perspective(1100px) rotateY(${d*-30+(vp-.5)*16}deg) rotateX(${(vp-.5)*-10}deg) translateZ(${-Math.abs(d)*36}px) scale(${1-Math.abs(d)*.06})`;
+ });
+}
 function buildBook(){
  const cover=`<div class="fc cov"><p class="script">The Book<br>of Cravings</p><p style="margin-top:18px;font-weight:800">CraveKart</p></div>`;
  const faces=[cover,...D.book.map(c=>`<div class="fc"><div class="im">${img(c[2],c[0])}</div><div class="tx"><h3>${c[0]}</h3>${c[1]}</div></div>`)];
  leaves=[];
- if(document.documentElement.classList.contains("flat")){bk.style.transform="";bk.innerHTML=faces.join("");return}
+ if(document.documentElement.classList.contains("flat")){bk.style.transform="";bk.innerHTML=faces.join("");bookCurve();return}
  bk.innerHTML=`<div class="base"><div><h3 style="color:var(--or2);font-size:30px">Hungry yet?</h3><p style="margin:10px 0 16px;font-size:14px">Every chapter starts with a craving.</p><button class="btn sm" data-filter="">Find yours</button></div></div>`;
  for(let k=0;k<faces.length/2;k++){const l=document.createElement("div");l.className="lf";l.innerHTML=faces[2*k]+faces[2*k+1].replace('class="fc','class="fc back');bk.appendChild(l);leaves.push(l)}
 }
 buildBook();
+if(bk)bk.addEventListener("scroll",()=>requestAnimationFrame(()=>bookCurve()),{passive:true});
 $("#ch").innerHTML=D.book.map((c,i)=>`<button data-ch="${i}">${c[0]}</button>`).join("");
 $("#ch").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.ch;
  if(!leaves.length){const f=bk.children[i+1];bk.scrollTo({left:f.offsetLeft-bk.offsetLeft-(bk.clientWidth-f.clientWidth)/2,behavior:reduce?"auto":"smooth"});return}
@@ -4977,7 +4987,10 @@ function size(){const flat=document.documentElement.classList.contains("flat");t
  reel.style.height=flat?"auto":(trk.scrollWidth-innerWidth+innerHeight*1.2)+"px"}
 /* tilt the sculptural hero dish pedestal smoothly in 3D */
 function heroLayers(){
- if(world&&!reduce)world.style.transform=`rotateX(${-py*6+sy*8}deg) rotateY(${px*9}deg) translate3d(0,${sy*18}px,0)`;
+ if(world&&!reduce){
+  const ry=fine?px*9:Math.sin(sy*Math.PI)*12;
+  world.style.transform=`rotateX(${-py*6+sy*14}deg) rotateY(${ry}deg) translate3d(0,${sy*18}px,0) scale(${1-sy*.05})`;
+ }
 }
 
 /* dishes circling around the copper pot inside the pedestal */
@@ -5012,28 +5025,38 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
  nav.classList.toggle("solid",y>30);$("#top").classList.toggle("show",y>innerHeight*1.5);
  if(!reduce){
   if(near(hero)){sy=clamp(y/hero.offsetHeight);heroLayers();spice&&spice.scroll(sy)}
+  if(!fine&&$("#promos")&&near($("#promos"))&&pview){
+   const pr=$("#promos").getBoundingClientRect(),pp=clamp((innerHeight-pr.top)/(innerHeight+pr.height));
+   pview.style.transform=`perspective(1400px) rotateX(${(pp-.5)*-10}deg) rotateY(${Math.sin(pp*Math.PI)*6}deg)`;
+  }
   if(rail&&near(rail))cover();
-  if($("#table")&&near($("#table"))&&cravingWheel){const tr=$("#table").getBoundingClientRect();cravingWheel.scroll(clamp((innerHeight-tr.top)/(innerHeight+tr.height)))}
-  if($("#metalSec")&&near($("#metalSec"))&&$("#mcard")&&!$("#mcard").classList.contains("flipped")&&!$("#mcard").dataset.hovering){const mr=$("#metalSec").getBoundingClientRect(),c=clamp((mr.top+mr.height/2)/innerHeight-.5,-.6,.6);$("#mcard").style.transform=`rotateX(${c*-12}deg) rotateY(${px*14}deg)`}
+  if($("#table")&&near($("#table"))&&cravingWheel){const stEl=$("#st")||$("#table"),tr=stEl.getBoundingClientRect();cravingWheel.scroll(clamp((innerHeight-tr.top)/(innerHeight+tr.height)))}
+  if($("#metalSec")&&near($("#metalSec"))&&$("#mcard")&&!$("#mcard").classList.contains("flipped")&&!$("#mcard").dataset.hovering){
+   const mr=$("#metalSec").getBoundingClientRect(),mp=clamp((innerHeight-mr.top)/(innerHeight+mr.height)),mc=$("#mcard");
+   if(fine){const c=clamp((mr.top+mr.height/2)/innerHeight-.5,-.6,.6);mc.style.transform=`rotateX(${c*-12}deg) rotateY(${px*14}deg)`}
+   else{mc.style.transform=`rotateX(${(mp-.5)*-22}deg) rotateY(${Math.sin(mp*Math.PI)*20-10}deg)`;mc.style.setProperty("--mx",mp*100+"%");mc.style.setProperty("--my",(1-mp)*100+"%")}
+  }
   if(sig&&near(sig)){
-   const br=sig.getBoundingClientRect(),p=clamp((innerHeight-br.top)/(innerHeight+br.height));
+   const stEl=$("#sigStage")||sig,br=stEl.getBoundingClientRect(),p=clamp((innerHeight-br.top)/(innerHeight+br.height));
    const bm=$("#biryaniMain"),sh=$("#sigHalo"),sr=$("#sigRing");
-   if(bm)bm.style.transform=`perspective(1100px) rotateX(${14*(1-clamp(p*1.5))}deg) rotateY(${px*8}deg) rotate(${-65+p*215}deg) scale(${.78+Math.sin(clamp(p*1.15)*Math.PI*.5)*.24})`;
-   if(sh)sh.style.transform=`rotate(${-20+p*40}deg) scale(${.95+p*.06})`;
-   if(sr)sr.style.transform=`rotate(${18-p*36}deg) scale(${.97+p*.05})`;
+   const ry=fine?px*10:Math.sin(p*Math.PI*2)*16;
+   if(bm)bm.style.transform=`perspective(1100px) rotateX(${22-p*32}deg) rotateY(${ry}deg) rotate(${-65+p*215}deg) scale(${.8+Math.sin(clamp(p*1.15)*Math.PI*.5)*.22})`;
+   if(sh)sh.style.transform=`rotate(${-24+p*48}deg) scale(${.94+p*.08})`;
+   if(sr)sr.style.transform=`rotate(${20-p*40}deg) scale(${.96+p*.06})`;
   }
   if($("#south")&&near($("#south"))){
-   const sr=$("#south").getBoundingClientRect(),p=clamp((innerHeight-sr.top)/(innerHeight+sr.height));
+   const stEl=$("#southStage")||$("#south"),sr=stEl.getBoundingClientRect(),p=clamp((innerHeight-sr.top)/(innerHeight+sr.height));
    const dm=$("#dosaMain"),lf=$("#southLeaf");
-   if(dm)dm.style.transform=`perspective(1100px) rotateX(${14*(1-clamp(p*1.5))}deg) rotateY(${px*8}deg) rotate(${-65+p*215}deg) scale(${.78+Math.sin(clamp(p*1.15)*Math.PI*.5)*.24})`;
-   if(lf)lf.style.transform=`rotate(${-14+p*14}deg) scale(${.96+p*.05})`;
+   const ry=fine?px*10:Math.sin(p*Math.PI*2)*-16;
+   if(dm)dm.style.transform=`perspective(1100px) rotateX(${22-p*32}deg) rotateY(${ry}deg) rotate(${-65+p*215}deg) scale(${.8+Math.sin(clamp(p*1.15)*Math.PI*.5)*.22})`;
+   if(lf)lf.style.transform=`perspective(1100px) rotateX(${(p-.5)*-14}deg) rotate(${-14+p*16}deg) scale(${.95+p*.06})`;
   }
   if(app&&near(app)){if(innerWidth>700){const p=prog(app);phone.style.transform=`rotateY(${-28+p*52}deg) rotateX(${9-p*9}deg) rotateZ(${-3+p*6}deg)`;showScr(Math.min(shots.length-1,Math.floor(p*shots.length)))}
-    else{const r=phone.parentNode.getBoundingClientRect(),p=clamp((innerHeight-r.top)/(innerHeight+r.height));phone.style.transform=`rotateY(${-20+p*40}deg) rotateX(4deg)`}}
+    else{const r=phone.parentNode.getBoundingClientRect(),p=clamp((innerHeight-r.top)/(innerHeight+r.height));phone.style.transform=`rotateY(${-26+p*52}deg) rotateX(${10-p*14}deg) rotateZ(${-3+p*6}deg)`;showScr(Math.min(shots.length-1,Math.floor(clamp((p-.15)/.68)*shots.length)))}}
  }
- if(!flat&&reel&&near(reel)){const p=prog(reel);trk.style.transform=`translate3d(${-p*(trk.scrollWidth-innerWidth)}px,0,0)`;$("#pb").style.transform=`scaleX(${p})`;curve()}
- if(!flat&&book&&near(book)){const p=prog(book);bk.style.transform=`rotateX(8deg) translateX(${-25*(1-clamp(p*4.4))}%)`;
-  leaves.forEach((l,i)=>{const t=clamp(p*4.4-i);l.style.transform=`translateZ(${t>.5?i:leaves.length-i}px) rotateY(${-180*t}deg)`;l.style.zIndex=t>.5?i+1:10-i})}
+ if(reel&&near(reel)){if(!flat){const p=prog(reel);trk.style.transform=`translate3d(${-p*(trk.scrollWidth-innerWidth)}px,0,0)`;$("#pb").style.transform=`scaleX(${p})`;curve()}else{const rr=reel.getBoundingClientRect();curve(clamp((innerHeight-rr.top)/(innerHeight+rr.height)))}}
+ if(book&&near(book)){if(!flat){const p=prog(book);bk.style.transform=`rotateX(8deg) translateX(${-25*(1-clamp(p*4.4))}%)`;
+  leaves.forEach((l,i)=>{const t=clamp(p*4.4-i);l.style.transform=`translateZ(${t>.5?i:leaves.length-i}px) rotateY(${-180*t}deg)`;l.style.zIndex=t>.5?i+1:10-i})}else{const br=book.getBoundingClientRect();bookCurve(clamp((innerHeight-br.top)/(innerHeight+br.height)))}}
  const spy=["categories","app"];let act="";spy.forEach(id=>{const el=document.getElementById(id);if(!el)return;const r=el.getBoundingClientRect();if(r.top<innerHeight*.45&&r.bottom>innerHeight*.3)act=id});
  $$("[data-spy]").forEach(a=>a.classList.toggle("active",a.dataset.spy===act));
  const chapIds=["hero","cinema","categories","signature","table","app","book"];let activeJump="hero";
@@ -5042,6 +5065,7 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
 }
 const request=()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}};
 addEventListener("scroll",request,{passive:true});
+addEventListener("touchmove",request,{passive:true});
 let wasFlat=document.documentElement.classList.contains("flat"),rt;
 addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{setFlat();const f=document.documentElement.classList.contains("flat");if(f!==wasFlat){wasFlat=f;buildBook()}size();cravingWheel&&cravingWheel.relayout();streetWheel&&streetWheel.relayout();desWheel&&desWheel.relayout();request()},120)});
 
