@@ -390,34 +390,36 @@ dialog .row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom
 dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3bc;background:#fff;padding:0 20px;margin-bottom:12px}
 .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.chiprow button{background:var(--peach);padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700}
 
-/* 3D cinema video showcase — sleek compact studio scale */
-#cinema{margin-top:54px;background:radial-gradient(circle at 18% 20%,rgba(255,107,15,.22),transparent 48%),radial-gradient(circle at 86% 80%,rgba(255,184,31,.16),transparent 45%),linear-gradient(160deg,#1a0c05 0%,#2d1206 52%,#110703 100%);color:#fff7ec;padding:44px 0;border-radius:32px;position:relative;overflow:hidden;box-shadow:0 28px 56px -24px rgba(42,16,5,.45)}
-.cinema-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-.cinema-head .kicker{color:var(--go);margin-bottom:6px;font-size:12.5px}.cinema-head h2{font-size:clamp(24px,3.1vw,40px)}.cinema-head h2 em{color:var(--go)}
+/* 3D cinema video showcase — sleek light-ivory editorial card, zero overlap */
+#cinema{margin-top:44px;padding:0 20px}
+.cinema-card{max-width:1020px;margin-inline:auto;background:linear-gradient(155deg,#fffdf9 0%,#fff3e5 100%);color:var(--ink);padding:26px clamp(16px,3vw,30px);border-radius:26px;border:1px solid rgba(42,29,23,.08);box-shadow:0 22px 48px -24px rgba(138,58,11,.16)}
+.cinema-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.cinema-head .kicker{color:var(--or2);margin-bottom:4px;font-size:12px}.cinema-head h2{font-size:clamp(22px,2.8vw,34px);color:var(--ink)}.cinema-head h2 em{color:var(--or)}
 .reel-tabs{display:flex;gap:8px;flex-wrap:wrap}
-.reel-tab{padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.08);color:#fed7aa;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.14);transition:all .24s var(--ease);display:inline-flex;align-items:center;gap:6px}
-.reel-tab:hover{background:rgba(255,255,255,.16);color:#fff;transform:translateY(-1px)}
-.reel-tab[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 10px 22px -10px rgba(255,95,10,.75)}
-.cinema-grid{display:grid;grid-template-columns:1.28fr .72fr;gap:18px;align-items:stretch;max-width:980px;margin-inline:auto}
-.cinema-stage{position:relative;border-radius:22px;overflow:hidden;background:#090402;box-shadow:0 24px 48px -20px rgba(0,0,0,.78);border:1px solid rgba(255,184,31,.22);aspect-ratio:16/9}
+.reel-tab{padding:8px 14px;border-radius:99px;background:#fff;color:var(--ink);font-size:12px;font-weight:700;border:1px solid rgba(42,29,23,.1);transition:all .24s var(--ease);display:inline-flex;align-items:center;gap:6px;box-shadow:var(--sh)}
+.reel-tab:hover{border-color:var(--or);color:var(--or2)}
+.reel-tab[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 10px 22px -10px rgba(255,95,10,.65)}
+.cinema-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:18px;align-items:start}
+.cinema-grid>*{min-width:0;max-width:100%}
+.cinema-stage{position:relative;width:100%;max-width:100%;border-radius:18px;overflow:hidden;background:#090402;box-shadow:0 18px 36px -18px rgba(42,16,5,.35);border:1px solid rgba(42,29,23,.1);aspect-ratio:16/9}
 .cinema-stage video{width:100%;height:100%;object-fit:cover;display:block}
-.cinema-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:4;pointer-events:none}
-.c-pill{background:rgba(16,8,4,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:12px;font-weight:700;padding:7px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.16);display:inline-flex;align-items:center;gap:7px;pointer-events:auto}
+.cinema-top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:4;pointer-events:none}
+.c-pill{background:rgba(16,8,4,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.16);display:inline-flex;align-items:center;gap:6px;pointer-events:auto}
 .c-pill .cdot{width:7px;height:7px;border-radius:50%;background:#ff6b0f;box-shadow:0 0 10px #ff6b0f;animation:pulseDot 1.4s infinite}
-.c-scene-btn{background:rgba(255,107,15,.92);color:#fff;font-size:12px;font-weight:800;padding:7px 14px;border-radius:99px;box-shadow:0 10px 22px -8px rgba(255,95,10,.85);pointer-events:auto;transition:transform .25s var(--ease);text-decoration:none}
-.c-scene-btn:hover{transform:translateY(-2px) scale(1.03)}
-.cinema-hud{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(18,9,5,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:12px;z-index:4}
-.c-icon{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;font-size:14px;flex:none;transition:background .2s}
+.c-scene-btn{background:rgba(255,107,15,.94);color:#fff;font-size:11px;font-weight:800;padding:5px 12px;border-radius:99px;box-shadow:0 8px 18px -6px rgba(255,95,10,.7);pointer-events:auto;transition:transform .2s var(--ease);text-decoration:none}
+.c-scene-btn:hover{transform:translateY(-1px)}
+.cinema-hud{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(18,9,5,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:7px 11px;display:flex;align-items:center;gap:10px;z-index:4}
+.c-icon{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;font-size:12px;flex:none;transition:background .2s}
 .c-icon:hover{background:var(--or)}
-.c-prog{flex:1;height:6px;background:rgba(255,255,255,.18);border-radius:99px;cursor:pointer;position:relative;overflow:hidden}
+.c-prog{flex:1;height:5px;background:rgba(255,255,255,.22);border-radius:99px;cursor:pointer;position:relative;overflow:hidden}
 .c-prog i{display:block;height:100%;width:0%;background:var(--grad);border-radius:99px;pointer-events:none}
-.c-time{font-size:11.5px;font-weight:700;color:#fed7aa;min-width:68px;text-align:right}
-.cinema-side{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;backdrop-filter:blur(10px)}
-.cinema-chaps{display:flex;flex-direction:column;gap:8px}
-.chap-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 13px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#f3d9c4;font-size:13px;font-weight:600;transition:.25s var(--ease)}
-.chap-btn:hover{background:rgba(255,255,255,.12);color:#fff;transform:translateX(3px)}
-.chap-btn[aria-current=true]{background:rgba(255,107,15,.22);border-color:rgba(255,184,31,.5);color:#fff}
-.chap-btn small{color:var(--go);font-weight:800;font-size:11.5px}
+.c-time{font-size:11px;font-weight:700;color:#fed7aa;min-width:60px;text-align:right}
+.cinema-side{background:#fff;border:1px solid rgba(42,29,23,.08);border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:var(--sh);color:var(--ink)}
+.cinema-chaps{display:flex;flex-direction:column;gap:6px}
+.chap-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:8px 11px;border-radius:11px;background:#fffaf3;border:1px solid rgba(42,29,23,.08);color:var(--ink);font-size:12.5px;font-weight:700;transition:.2s var(--ease)}
+.chap-btn:hover{background:var(--peach);color:var(--or2)}
+.chap-btn[aria-current=true]{background:rgba(255,107,15,.12);border-color:var(--or);color:var(--or2)}
+.chap-btn small{color:var(--or2);font-weight:800;font-size:11px;flex-shrink:0}
 
 /* live city cravings marquee inside restaurants */
 .crave-ticker{overflow:hidden;border-radius:16px;background:#fff;border:1px solid rgba(255,107,15,.14);box-shadow:var(--sh);margin-bottom:18px;padding:10px 0}
@@ -511,7 +513,9 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
  .mob-auth{display:block}
  .loc small{display:none}.loc{padding:8px 10px}.loc b{max-width:62px;font-size:12px}.signin,#navSearch,.navr .btn{display:none}
  #nav{gap:8px;padding-left:10px}.brand{font-size:19px;gap:6px}.brand svg{width:32px;height:32px}
- .search .btn{display:none}.search{padding-left:16px}
+ #hero{padding:90px 14px 40px}.hero-pedestal{width:min(76vw,310px)}.hero-visual{min-height:280px;padding:10px 0}
+ .search{padding:5px 5px 5px 14px}.search .btn{padding:0 14px;min-height:38px;font-size:13px}
+ #cinema{padding:0 12px;margin-top:26px}.cinema-card{padding:18px 14px;border-radius:20px}.cinema-side{padding:12px}.util-dock{display:none}
  .promo{grid-template-columns:1fr;text-align:center;gap:14px;padding:28px 20px;min-height:auto}.p-3d{height:220px;order:-1}.p-tags,.promo-pills,.p-copy .actions{justify-content:center!important}.p-sat.s1{width:64px;height:64px}.p-sat.s2{width:58px;height:58px}
  .sgrid{grid-template-columns:minmax(0,1fr);gap:24px;max-width:360px;margin-inline:auto}
  #app{height:auto;padding:20px 0 40px}#app .pin{position:static;height:auto;grid-template-columns:minmax(0,1fr);text-align:center;padding:40px 22px}
@@ -616,22 +620,22 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
 </section>
 
 <section id="cinema" aria-labelledby="cinemaH">
- <div class="wrap">
+ <div class="cinema-card">
   <div class="cinema-head">
    <div>
-    <p class="kicker">CraveKart brand films · 3D cinema</p>
-    <h2 id="cinemaH" class="rv">From sizzling wok<br><em>to your doorstep.</em></h2>
+    <p class="kicker">CraveKart brand films</p>
+    <h2 id="cinemaH" class="rv">From sizzling wok <em>to your doorstep.</em></h2>
    </div>
    <div class="reel-tabs" id="reelTabs" role="group" aria-label="Select brand film">
-    <button type="button" class="reel-tab" data-film="0" aria-pressed="true">🔥 Film 01 · Kitchen Flame to App</button>
-    <button type="button" class="reel-tab" data-film="1" aria-pressed="false">🛵 Film 02 · Tap to Table in 22m</button>
+    <button type="button" class="reel-tab" data-film="0" aria-pressed="true">🔥 Film 01 · Kitchen</button>
+    <button type="button" class="reel-tab" data-film="1" aria-pressed="false">🛵 Film 02 · Delivery</button>
    </div>
   </div>
   <div class="cinema-grid">
    <div class="cinema-stage" id="cinemaStage">
     <div class="cinema-top">
      <span class="c-pill"><i class="cdot"></i><span id="cinemaFilmTag">NOW STREAMING · FILM 01</span></span>
-     <a class="c-scene-btn" id="cinemaOrderCue" href="restaurants" data-live-href="/restaurants">Order Scene Dish →</a>
+     <a class="c-scene-btn" id="cinemaOrderCue" href="restaurants" data-live-href="/restaurants">Order Dish →</a>
     </div>
     <video id="cinemaVid" playsinline muted loop preload="metadata"></video>
     <div class="cinema-hud">
@@ -643,14 +647,13 @@ dialog input{width:100%;height:50px;border-radius:99px;border:1.5px solid #ecd3b
    </div>
    <aside class="cinema-side">
     <div>
-     <p class="kicker" style="color:var(--go);margin-bottom:6px">Synced Story Chapters</p>
-     <h3 id="cinemaSideTitle" style="font-size:21px;margin-bottom:6px">Wok Fire &amp; Trending Plates</h3>
-     <p id="cinemaSideDesc" style="font-size:13px;color:#f3d9c4;line-height:1.45">Tap any beat below to scrub straight to that frame — or order what is on screen right now.</p>
+     <h3 id="cinemaSideTitle" style="font-size:17px;margin-bottom:4px">Wok Fire &amp; Trending Plates</h3>
+     <p id="cinemaSideDesc" style="font-size:12.5px;color:var(--grey);line-height:1.4">Tap any chapter to jump to a dish.</p>
     </div>
     <div class="cinema-chaps" id="cinemaChaps"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px">
-     <button type="button" class="btn sm" id="cinemaSwitchNext">Switch to Film 02 ↻</button>
-     <a class="btn sm line" href="restaurants" data-live-href="/restaurants">Live Kitchens →</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:2px">
+     <button type="button" class="btn sm" id="cinemaSwitchNext">Switch Film ↻</button>
+     <a class="btn sm ghost" href="restaurants" data-live-href="/restaurants">Live Kitchens →</a>
     </div>
    </aside>
   </div>

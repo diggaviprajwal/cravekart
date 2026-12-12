@@ -16,20 +16,20 @@
 
 <style>
 .ck-login-wrap {
-    max-width: 900px;
-    margin: 22px auto 34px;
+    max-width: 820px;
+    margin: 10px auto 16px;
     background: var(--surface, #FFFFFF);
-    border-radius: 26px;
+    border-radius: 22px;
     border: 1px solid rgba(26, 18, 14, 0.08);
-    box-shadow: 0 22px 54px -20px rgba(26, 18, 14, 0.14);
+    box-shadow: 0 18px 46px -20px rgba(26, 18, 14, 0.14);
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 0.9fr 1.1fr;
     overflow: hidden;
     align-items: stretch;
 }
 .ck-login-art {
     background: radial-gradient(circle at 50% 48%, #FFFBF5 0%, #FDF2E6 100%);
-    padding: 28px 24px;
+    padding: 18px 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -37,14 +37,14 @@
     border-right: 1px solid rgba(26, 18, 14, 0.06);
 }
 .ck-login-art img {
-    width: min(100%, 340px);
+    width: min(100%, 245px);
     aspect-ratio: 1 / 1;
     object-fit: cover;
-    border-radius: 24px;
-    box-shadow: 0 18px 38px -18px rgba(176, 72, 10, 0.28);
+    border-radius: 20px;
+    box-shadow: 0 14px 32px -16px rgba(176, 72, 10, 0.25);
 }
 .ck-login-form-pane {
-    padding: 32px 34px;
+    padding: 20px 26px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -52,17 +52,17 @@
 .ck-login-brand {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 16px;
+    gap: 8px;
+    margin-bottom: 10px;
 }
 .ck-login-brand img {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
 }
 .ck-login-brand span {
     font-family: 'Outfit', sans-serif;
-    font-size: 1.35rem;
+    font-size: 1.18rem;
     font-weight: 800;
     color: var(--ink);
 }
@@ -71,8 +71,8 @@
     color: var(--brand);
 }
 .ck-login-sub {
-    margin: 2px 0 18px;
-    font-size: 0.85rem;
+    margin: 2px 0 12px;
+    font-size: 0.8rem;
     color: var(--ink-muted);
 }
 .ck-pill-switch {
@@ -80,31 +80,31 @@
     grid-template-columns: 1fr 1fr;
     width: 100%;
     padding: 3px;
-    margin-bottom: 18px;
+    margin-bottom: 12px;
 }
 .ck-pill-switch .view-toggle-btn {
-    padding: 8px 10px;
+    padding: 6px 10px;
     justify-content: center;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
 }
 .ck-field-grp {
-    margin-bottom: 14px;
+    margin-bottom: 10px;
 }
 .ck-field-lbl {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--ink-2);
-    margin-bottom: 5px;
+    margin-bottom: 4px;
 }
 .ck-clean-input {
     width: 100%;
-    padding: 11px 14px;
-    border-radius: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
     border: 1.5px solid var(--border);
     background: #FFF;
     font-family: inherit;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     color: var(--ink);
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
@@ -121,34 +121,34 @@
     position: relative;
 }
 .ck-pw-wrap .ck-clean-input {
-    padding-right: 60px;
+    padding-right: 54px;
 }
 .ck-pw-btn {
     position: absolute;
-    right: 12px;
+    right: 10px;
     top: 50%;
     transform: translateY(-50%);
     border: none;
     background: none;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
     color: var(--brand);
     cursor: pointer;
 }
 .ck-submit-btn {
     width: 100%;
-    padding: 12px 18px;
-    border-radius: 12px;
-    font-size: 0.94rem;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
     font-weight: 800;
 }
 .ck-or-line {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 16px 0;
+    gap: 10px;
+    margin: 10px 0;
     color: var(--ink-muted);
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 600;
 }
 .ck-or-line::before, .ck-or-line::after {
@@ -162,14 +162,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 11px 16px;
-    border-radius: 12px;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 10px;
     border: 1.5px solid var(--border);
     background: var(--surface);
     color: var(--ink);
     font-weight: 700;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     cursor: pointer;
     transition: border-color 0.2s, background 0.2s;
 }
@@ -178,11 +178,11 @@
     background: var(--canvas);
 }
 .ck-login-foot {
-    margin-top: 18px;
-    padding-top: 14px;
+    margin-top: 12px;
+    padding-top: 10px;
     border-top: 1px solid var(--border);
     text-align: center;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     color: var(--ink-muted);
 }
 .ck-login-foot a {
@@ -190,23 +190,23 @@
     font-weight: 700;
 }
 .ck-demo-strip {
-    margin-top: 14px;
-    padding-top: 12px;
+    margin-top: 10px;
+    padding-top: 8px;
     border-top: 1px dashed var(--border);
 }
 .ck-demo-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 6px;
+    gap: 5px;
+    margin-top: 5px;
 }
 .ck-demo-pill {
     border: 1px solid var(--border);
     background: var(--canvas);
     color: var(--ink-2);
-    padding: 5px 10px;
+    padding: 4px 9px;
     border-radius: 999px;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 700;
     cursor: pointer;
 }
@@ -218,20 +218,20 @@
 @media (max-width: 780px) {
     .ck-login-wrap {
         grid-template-columns: 1fr;
-        margin: 8px auto 20px;
-        border-radius: 20px;
+        margin: 6px auto 14px;
+        border-radius: 18px;
     }
     .ck-login-art {
-        padding: 16px;
+        padding: 10px 14px;
         border-right: none;
         border-bottom: 1px solid var(--border);
     }
     .ck-login-art img {
-        width: 150px;
-        border-radius: 18px;
+        width: 96px;
+        border-radius: 50%;
     }
     .ck-login-form-pane {
-        padding: 22px 18px;
+        padding: 16px;
     }
 }
 </style>
@@ -249,7 +249,7 @@
             <span>Crave<em>Kart</em></span>
         </div>
 
-        <h1 style="font-size:1.35rem;margin:0"><%= partnerPortal ? "Partner & Ops Sign In" : "Sign in to order" %></h1>
+        <h1 style="font-size:1.22rem;margin:0"><%= partnerPortal ? "Partner & Ops Sign In" : "Sign in to order" %></h1>
         <p class="ck-login-sub">Quick OTP or password login to continue.</p>
 
         <% if (admin2faPending) { %>
