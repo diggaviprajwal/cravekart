@@ -4924,7 +4924,7 @@ function createSpinWheel(cfg){
  st.onpointercancel=()=>{if(drag){drag=null;pickPlate(Math.round(-rot/step))}};
  pickPlate(0);
  return{
-  scroll:p=>{if(!drag&&!raf){tb.style.transform=`rotateX(${50+(p-.5)*16}deg) rotateY(${(p-.5)*(cfg.tiltY||18)}deg)`;srot=(p-.5)*(cfg.spinRange||200);lay()}},
+  scroll:p=>{if(!drag&&!raf){tb.style.transform=`rotateX(${52+(p-.5)*8}deg) rotateY(${(p-.5)*(cfg.tiltY||8)}deg)`;srot=(p-.5)*(cfg.spinRange||140);lay()}},
   relayout:lay
  };
 }
@@ -5050,31 +5050,25 @@ function frame(){ticking=false;const y=scrollY,flat=document.documentElement.cla
  nav.classList.toggle("solid",y>30);$("#top").classList.toggle("show",y>innerHeight*1.5);
  if(!reduce){
   if(near(hero)){sy=clamp(y/hero.offsetHeight);heroLayers();spice&&spice.scroll(sy)}
-  if(!fine&&$("#promos")&&near($("#promos"))&&pview){
-   const pr=$("#promos").getBoundingClientRect(),pp=clamp((innerHeight-pr.top)/(innerHeight+pr.height));
-   pview.style.transform=`perspective(1400px) rotateX(${8-pp*16}deg) rotateY(${Math.cos(pp*Math.PI)*10}deg) scale(${.96+Math.sin(pp*Math.PI)*.04})`;
-  }
   if(rail&&near(rail))cover();
-  if($("#table")&&near($("#table"))&&cravingWheel){const stEl=$("#st")||$("#table"),tr=stEl.getBoundingClientRect();cravingWheel.scroll(clamp((innerHeight-tr.top)/(innerHeight+tr.height)))}
+  if($("#table")&&near($("#table"))&&cravingWheel){const tr=$("#table").getBoundingClientRect();cravingWheel.scroll(clamp((innerHeight-tr.top)/(innerHeight+tr.height)))}
   if($("#metalSec")&&near($("#metalSec"))&&$("#mcard")&&!$("#mcard").classList.contains("flipped")&&!$("#mcard").dataset.hovering){
    const mr=$("#metalSec").getBoundingClientRect(),mp=clamp((innerHeight-mr.top)/(innerHeight+mr.height)),mc=$("#mcard");
    if(fine){const c=clamp((mr.top+mr.height/2)/innerHeight-.5,-.6,.6);mc.style.transform=`rotateX(${c*-12}deg) rotateY(${px*14}deg)`}
    else{mc.style.transform=`rotateX(${14-mp*28}deg) rotateY(${Math.sin(mp*Math.PI)*22-8}deg)`;mc.style.setProperty("--mx",mp*100+"%");mc.style.setProperty("--my",(1-mp)*100+"%")}
   }
   if(sig&&near(sig)){
-   const stEl=$("#sigStage")||sig,br=stEl.getBoundingClientRect(),p=clamp((innerHeight-br.top)/(innerHeight+br.height));
+   const br=sig.getBoundingClientRect(),p=clamp((innerHeight-br.top)/(innerHeight+br.height));
    const bm=$("#biryaniMain"),sh=$("#sigHalo"),sr=$("#sigRing");
-   const ry=fine?px*10:Math.sin(p*Math.PI*1.5)*22;
-   if(bm)bm.style.transform=`perspective(1100px) rotateX(${32-p*18}deg) rotateY(${ry}deg) rotate(${-60+p*260}deg) translateZ(${Math.sin(p*Math.PI)*38}px) scale(${.86+Math.sin(p*Math.PI)*.18})`;
-   if(sh)sh.style.transform=`perspective(1100px) rotateY(${-ry*.55}deg) rotate(${-24+p*48}deg) scale(${.94+Math.sin(p*Math.PI)*.08})`;
-   if(sr)sr.style.transform=`rotate(${20-p*40}deg) scale(${.96+p*.06})`;
+   if(bm)bm.style.transform=`perspective(1100px) rotateX(${14*(1-clamp(p*1.5))}deg) rotateY(${px*8}deg) rotate(${-65+p*215}deg) scale(${.78+Math.sin(clamp(p*1.15)*Math.PI*.5)*.24})`;
+   if(sh)sh.style.transform=`rotate(${-20+p*40}deg) scale(${.95+p*.06})`;
+   if(sr)sr.style.transform=`rotate(${18-p*36}deg) scale(${.97+p*.05})`;
   }
   if($("#south")&&near($("#south"))){
-   const stEl=$("#southStage")||$("#south"),sr=stEl.getBoundingClientRect(),p=clamp((innerHeight-sr.top)/(innerHeight+sr.height));
+   const sr=$("#south").getBoundingClientRect(),p=clamp((innerHeight-sr.top)/(innerHeight+sr.height));
    const dm=$("#dosaMain"),lf=$("#southLeaf");
-   const ry=fine?px*10:Math.sin(p*Math.PI*1.5)*-22;
-   if(dm)dm.style.transform=`perspective(1100px) rotateX(${32-p*18}deg) rotateY(${ry}deg) rotate(${-60+p*260}deg) translateZ(${Math.sin(p*Math.PI)*38}px) scale(${.86+Math.sin(p*Math.PI)*.18})`;
-   if(lf)lf.style.transform=`perspective(1100px) rotateX(${16-p*12}deg) rotateY(${-ry*.55}deg) rotate(${-14+p*16}deg) scale(${.95+p*.06})`;
+   if(dm)dm.style.transform=`perspective(1100px) rotateX(${14*(1-clamp(p*1.5))}deg) rotateY(${px*8}deg) rotate(${-65+p*215}deg) scale(${.78+Math.sin(clamp(p*1.15)*Math.PI*.5)*.24})`;
+   if(lf)lf.style.transform=`rotate(${-14+p*14}deg) scale(${.96+p*.05})`;
   }
   if(app&&near(app)){if(innerWidth>700){const p=prog(app);phone.style.transform=`rotateY(${-28+p*52}deg) rotateX(${9-p*9}deg) rotateZ(${-3+p*6}deg)`;showScr(Math.min(shots.length-1,Math.floor(p*shots.length)))}
     else{const r=phone.parentNode.getBoundingClientRect(),p=clamp((innerHeight-r.top)/(innerHeight+r.height));phone.style.transform=`rotateY(${-34+p*52}deg) rotateX(${12-p*14}deg) rotateZ(${-4+p*6}deg)`;showScr(Math.min(shots.length-1,Math.floor(clamp((p-.12)/.72)*shots.length)))}}
