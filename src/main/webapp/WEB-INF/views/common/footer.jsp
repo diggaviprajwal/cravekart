@@ -69,45 +69,31 @@
 <% } else { %>
 <footer class="cw-footer">
     <div class="container">
-        <div class="cw-footer-grid">
-            <div class="cw-footer-brand">
-                <div style="display:flex;align-items:center;gap:9px;font-family:'Outfit',sans-serif;font-weight:800;font-size:1.22rem;color:#FFF;margin-bottom:6px">
-                    <img src="<%= fCtx %>/images/logo.svg?v=20261210a" alt="CraveKart" style="width:30px;height:30px;border-radius:8px">
-                    <span>Crave<span style="color:var(--brand)">Kart</span></span>
-                </div>
-                <p style="margin:0;opacity:0.74;font-size:0.8rem;line-height:1.45">Hot local kitchens delivered fresh with live map tracking &amp; OTP security.</p>
+        <div class="cw-footer-top">
+            <div class="cw-footer-brand-inline">
+                <img src="<%= fCtx %>/images/logo.svg?v=20261210a" alt="CraveKart" style="width:26px;height:26px;border-radius:7px">
+                <span style="font-family:'Outfit',sans-serif;font-weight:800;font-size:1.08rem;color:#FFF">Crave<span style="color:var(--brand)">Kart</span></span>
+                <span class="cw-footer-tag">Fresh hyperlocal delivery</span>
             </div>
-            <div>
-                <strong style="display:block;margin-bottom:7px;font-size:0.86rem">Discover</strong>
-                <div class="cw-footer-links">
-                    <a href="<%= fCtx %>/restaurants">All Restaurants</a>
-                    <a href="<%= fCtx %>/restaurants?fast=true">Express Delivery</a>
-                    <a href="<%= fCtx %>/restaurants?topRated=true">Top Rated</a>
-                    <a href="<%= fCtx %>/restaurants?offers=true">Deals &amp; Offers</a>
-                </div>
+            <div class="cw-footer-nav">
+                <a href="<%= fCtx %>/restaurants">Explore</a>
+                <a href="<%= fCtx %>/restaurants?fast=true">Express</a>
+                <a href="<%= fCtx %>/restaurants?offers=true">Offers</a>
+                <a href="<%= fCtx %>/orders">Orders</a>
+                <a href="<%= fCtx %>/partner-with-us">Partner</a>
+                <a href="<%= fCtx %>/ride-with-us">Ride</a>
+                <a href="<%= fCtx %>/login">Account</a>
             </div>
-            <div>
-                <strong style="display:block;margin-bottom:7px;font-size:0.86rem">Cities</strong>
-                <div class="cw-footer-links">
-                    <a href="<%= fCtx %>/restaurants?city=Bengaluru">Bengaluru</a>
-                    <a href="<%= fCtx %>/restaurants?city=Mumbai">Mumbai</a>
-                    <a href="<%= fCtx %>/restaurants?city=Hyderabad">Hyderabad</a>
-                    <a href="<%= fCtx %>/restaurants?city=Delhi+NCR">Delhi NCR</a>
-                </div>
-            </div>
-            <div>
-                <strong style="display:block;margin-bottom:7px;font-size:0.86rem">Portals</strong>
-                <div class="cw-footer-links">
-                    <a href="<%= fCtx %>/orders">Track Order</a>
-                    <a href="<%= fCtx %>/partner-with-us">Partner With Us</a>
-                    <a href="<%= fCtx %>/ride-with-us">Ride With Us</a>
-                    <a href="<%= fCtx %>/login">Sign In</a>
-                </div>
+            <div class="cw-footer-cities">
+                <a href="<%= fCtx %>/restaurants?city=Bengaluru">Bengaluru</a> ·
+                <a href="<%= fCtx %>/restaurants?city=Mumbai">Mumbai</a> ·
+                <a href="<%= fCtx %>/restaurants?city=Hyderabad">Hyderabad</a> ·
+                <a href="<%= fCtx %>/restaurants?city=Delhi+NCR">Delhi NCR</a>
             </div>
         </div>
         <div class="cw-footer-bottom">
-            <span>© 2026 CraveKart Technologies Pvt. Ltd. · EN / हिं / ಕನ್</span>
-            <span>24/7 Live Support · Instant Razorpay Refunds</span>
+            <span>© 2026 CraveKart · EN / हिं / ಕನ್</span>
+            <span>24/7 Care · Instant Razorpay Refunds</span>
         </div>
     </div>
 </footer>
@@ -160,11 +146,11 @@
     </a>
 </nav>
 
-<script src="<%= fCtx %>/js/motion.js?v=20261212c"></script>
-<script src="<%= fCtx %>/js/ui-kit.js?v=20261212c"></script>
-<script src="<%= fCtx %>/js/map-service.js?v=20261212c"></script>
-<script src="<%= fCtx %>/js/app.js?v=20261212c"></script>
-<script src="<%= fCtx %>/js/i18n.js?v=20261212c"></script>
+<script src="<%= fCtx %>/js/motion.js?v=20261213a"></script>
+<script src="<%= fCtx %>/js/ui-kit.js?v=20261213a"></script>
+<script src="<%= fCtx %>/js/map-service.js?v=20261213a"></script>
+<script src="<%= fCtx %>/js/app.js?v=20261213a"></script>
+<script src="<%= fCtx %>/js/i18n.js?v=20261213a"></script>
 <script>
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('<%= fCtx %>/sw.js').catch(function () {});

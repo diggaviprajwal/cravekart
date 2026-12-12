@@ -47,34 +47,28 @@
 
     <div class="sw-menu-header-card">
         <div class="sw-menu-header-inner">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px">
-                <div style="min-width:0;flex:1">
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">
-                        <h1 style="font-size:1.38rem;font-weight:800;line-height:1.2"><%= ValidationUtil.escapeHtml(r.getName()) %></h1>
-                        <% if (Boolean.TRUE.equals(session.getAttribute("craveOneActive"))) { %>
-                            <span class="vip-badge">👑 VIP</span>
-                        <% } %>
-                    </div>
-                    <div style="color:var(--brand);font-weight:700;font-size:0.82rem"><%= ValidationUtil.escapeHtml(r.getCuisineType()) %></div>
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                    <span class="rating-pill" style="font-size:0.82rem;padding:4px 9px"><%= r.getRating() %> ★</span>
-                    <span class="status-chip <%= r.isOpen() ? "status-DELIVERED" : "status-CANCELLED" %>" style="font-size:0.68rem;padding:3px 9px"><%= r.isOpen() ? "OPEN" : "CLOSED" %></span>
-                    <form action="<%= ctx %>/group-cart" method="post" style="margin:0">
-                        <input type="hidden" name="action" value="create">
-                        <input type="hidden" name="restaurantId" value="<%= r.getRestaurantId() %>">
-                        <button type="submit" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.74rem;min-height:0">👥 Group Order</button>
-                    </form>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+                <h1 style="font-size:1.28rem;font-weight:800;line-height:1.2;margin:0;min-width:0;flex:1"><%= ValidationUtil.escapeHtml(r.getName()) %></h1>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                    <% if (Boolean.TRUE.equals(session.getAttribute("craveOneActive"))) { %><span class="vip-badge" style="padding:2px 7px;font-size:0.68rem">👑 VIP</span><% } %>
+                    <span class="rating-pill" style="font-size:0.78rem;padding:3px 8px"><%= r.getRating() %> ★</span>
+                    <span class="status-chip <%= r.isOpen() ? "status-DELIVERED" : "status-CANCELLED" %>" style="font-size:0.65rem;padding:2px 8px"><%= r.isOpen() ? "OPEN" : "CLOSED" %></span>
                 </div>
             </div>
-            <p class="muted" style="margin:0 0 8px;font-size:0.8rem;line-height:1.4"><%= ValidationUtil.escapeHtml(r.getDescription()) %></p>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.78rem;font-weight:700;padding-top:8px;border-top:1px solid var(--border);color:var(--ink-2)">
-                <span>⏱ <%= realEta %>–<%= realEta + 5 %> mins</span>
-                <span>📍 <%= roadDist %> km · <%= ValidationUtil.escapeHtml(r.getAddress()) %></span>
-                <span>💳 Min ₹<%= r.getMinOrderAmount() %></span>
-                <% if (Boolean.TRUE.equals(session.getAttribute("craveOneActive"))) { %>
-                    <span style="color:#B45309">🎁 ₹0 Delivery + 10% Off</span>
-                <% } %>
+            <div style="color:var(--brand);font-weight:700;font-size:0.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px">
+                <%= ValidationUtil.escapeHtml(r.getCuisineType()) %> · <span style="color:var(--ink-muted);font-weight:500"><%= ValidationUtil.escapeHtml(r.getAddress()) %></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.76rem;font-weight:700;padding-top:7px;border-top:1px solid var(--border);color:var(--ink-2)">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                    <span>⏱ <%= realEta %>–<%= realEta + 5 %>m</span>
+                    <span>📍 <%= roadDist %> km</span>
+                    <span>💳 Min ₹<%= r.getMinOrderAmount() != null ? r.getMinOrderAmount().intValue() : 149 %></span>
+                </div>
+                <form action="<%= ctx %>/group-cart" method="post" style="margin:0">
+                    <input type="hidden" name="action" value="create">
+                    <input type="hidden" name="restaurantId" value="<%= r.getRestaurantId() %>">
+                    <button type="submit" class="btn btn-outline btn-sm" style="padding:3px 10px;font-size:0.72rem;min-height:0">👥 Group Order</button>
+                </form>
             </div>
         </div>
     </div>

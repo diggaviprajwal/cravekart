@@ -107,7 +107,7 @@
             <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#FFF" onclick="toggleFullMap()">⛶ Expand</button>
         </div>
     </div>
-    <div id="liveOrderMap" style="height:430px;width:100%;z-index:1"></div>
+    <div id="liveOrderMap" class="tracking-live-map"></div>
 </div>
 
 <div class="route-track-card">
@@ -235,7 +235,12 @@
 function toggleFullMap() {
     var mapEl = document.getElementById('liveOrderMap');
     if (!mapEl) return;
-    mapEl.style.height = (mapEl.style.height === '72vh') ? '430px' : '72vh';
+    var defaultH = window.innerWidth <= 680 ? '220px' : '300px';
+    if (mapEl.style.height === '68vh') {
+        mapEl.style.height = defaultH;
+    } else {
+        mapEl.style.height = '68vh';
+    }
     if (window._activeTrackMap) setTimeout(function () { window._activeTrackMap.invalidateSize(); }, 180);
 }
 document.addEventListener('DOMContentLoaded', function () {

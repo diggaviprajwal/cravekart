@@ -39,7 +39,7 @@
 </aside>
 <div>
 <!-- Live Operations KPIs -->
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-bottom:22px">
+<div class="admin-kpi-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:14px;margin-bottom:18px">
     <div class="card card-pad ck-kpi-card"><div class="muted">Gross Revenue</div><strong style="font-size:1.45rem">₹<%= totalRevenue != null ? totalRevenue : "0.00" %></strong><svg width="86" height="22" viewBox="0 0 86 22" style="margin-top:6px"><polyline fill="none" stroke="var(--brand)" stroke-width="2" points="2,18 20,12 40,14 60,7 84,3"/></svg></div>
     <div class="card card-pad ck-kpi-card"><div class="muted">Active Orders</div><strong style="font-size:1.45rem;color:var(--brand)"><%= activeOrders != null ? activeOrders : 0 %> Live</strong></div>
     <div class="card card-pad ck-kpi-card"><div class="muted">Orders / Hour</div><strong style="font-size:1.45rem"><%= ordersLastHour != null ? ordersLastHour : 0 %> / hr</strong></div>
@@ -48,12 +48,12 @@
 </div>
 
 <!-- Live Heat Map of Orders & Online Partners -->
-<div class="card" style="margin-bottom:24px;overflow:hidden">
-    <div style="padding:12px 18px;background:#0F172A;color:#FFF;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <strong>🔥 Live Demand Heat Map &amp; Fleet Tracker</strong>
-        <span class="muted" style="color:rgba(255,255,255,0.75);font-size:0.8rem">Orange glow = Order hotspots · 🛵 = Delivery partners</span>
+<div class="card" style="margin-bottom:20px;overflow:hidden">
+    <div style="padding:10px 16px;background:#0F172A;color:#FFF;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <strong style="font-size:0.95rem">🔥 Live Demand Heat Map &amp; Fleet Tracker</strong>
+        <span class="muted" style="color:rgba(255,255,255,0.75);font-size:0.76rem">Hotspots · 🛵 Partners</span>
     </div>
-    <div id="adminOpsMap" style="height:290px;width:100%;z-index:1"></div>
+    <div id="adminOpsMap" class="admin-ops-map"></div>
 </div>
 
 <%
@@ -148,6 +148,7 @@
         <h2 style="font-size:1.25rem">Live Orders Queue</h2>
         <input type="text" id="adminOrderFilter" class="input" style="max-width:280px;padding:8px 14px;border-radius:999px" placeholder="Filter by order #, customer, kitchen..." oninput="filterAdminOrders()">
     </div>
+    <div class="ck-swipe-hint">← Swipe table horizontally for Amount, Status &amp; Rider Assignment →</div>
     <div class="table-wrap">
         <table class="cw-table">
             <thead>
@@ -326,6 +327,7 @@
     </div>
     <% } %>
 
+    <div class="ck-swipe-hint">← Swipe table horizontally for Kitchen Location, Rating &amp; Actions →</div>
     <div class="table-wrap">
         <table class="cw-table">
             <thead><tr><th>Name</th><th>Cuisine</th><th>Location &amp; Radius</th><th>City</th><th>Rating</th><th>Approval &amp; Status</th><th>Action</th></tr></thead>
@@ -449,6 +451,7 @@
 <!-- Tab 5: Users & Riders Directory -->
 <div id="tab-users" class="card card-pad" style="display:none;margin-bottom:28px">
     <h3 style="margin-bottom:12px">🛵 Delivery Partner KYC Approvals (<%= partners != null ? partners.size() : 0 %>)</h3>
+    <div class="ck-swipe-hint">← Swipe table horizontally for Vehicle, License, Status &amp; Approve Actions →</div>
     <div class="table-wrap" style="margin-bottom:24px">
         <table class="cw-table">
             <thead><tr><th>Partner</th><th>Vehicle &amp; Plate</th><th>License / City</th><th>KYC Status</th><th>Action</th></tr></thead>

@@ -333,7 +333,7 @@
     <a href="<%= ctx %>/restaurant?id=<%= r.getRestaurantId() %>" class="sw-rest-card sw-chain-card">
         <div class="sw-rest-img-box">
             <img src="<%= ValidationUtil.escapeHtml(img) %>" alt="<%= ValidationUtil.escapeHtml(r.getName()) %>" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'">
-            <span class="sw-eta-pill"><%= dynEta %>–<%= dynEta + 5 %> mins · <%= dynDist %> km</span>
+            <span class="sw-eta-pill"><%= dynEta %>–<%= dynEta + 5 %>m</span>
             <% if (offerLabel != null && !offerLabel.isBlank()) { %><span class="sw-offer-text"><%= ValidationUtil.escapeHtml(offerLabel) %></span><% } %>
             <% if (!r.isOpen()) { %><span class="sw-closed-overlay">CLOSED</span><% } %>
         </div>
@@ -343,7 +343,7 @@
                 <span class="sw-star-circle">★</span>
                 <span><%= r.getRating() %></span>
                 <span>•</span>
-                <span>Min ₹<%= r.getMinOrderAmount() %></span>
+                <span><%= dynDist %> km</span>
             </div>
             <div class="sw-rest-cuisine"><%= ValidationUtil.escapeHtml(r.getCuisineType()) %></div>
             <div class="sw-rest-locality"><%= ValidationUtil.escapeHtml(r.getAddress()) %>, <%= ValidationUtil.escapeHtml(r.getCity()) %></div>
@@ -524,7 +524,7 @@
            data-search="<%= ValidationUtil.escapeHtml((r.getName() + " " + r.getCuisineType() + " " + r.getAddress() + (r.isPureVeg() ? " pure veg" : "")).toLowerCase()) %>">
             <div class="sw-rest-img-box">
                 <img src="<%= ValidationUtil.escapeHtml(img) %>" alt="<%= ValidationUtil.escapeHtml(r.getName()) %>" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'">
-                <span class="sw-eta-pill"><%= dynEta %>–<%= dynEta + 5 %> mins · <%= distBadge %></span>
+                <span class="sw-eta-pill"><%= dynEta %>–<%= dynEta + 5 %>m · <%= dynDist %> km</span>
                 <button type="button" class="fav-heart-btn js-fav-btn" data-id="<%= r.getRestaurantId() %>" onclick="toggleFav(event, <%= r.getRestaurantId() %>, this)" title="Save Favorite">🤍</button>
                 <% if (offerLabel != null && !offerLabel.isBlank()) { %><span class="sw-offer-text"><%= ValidationUtil.escapeHtml(offerLabel) %></span><% } %>
                 <% if (!r.isOpen()) { %>
