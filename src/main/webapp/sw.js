@@ -2,14 +2,14 @@
  * CraveKart Offline App Shell Service Worker
  * Uses network-first for CSS/JS so updated styles & scripts always take effect immediately.
  */
-var CACHE_NAME = 'cravekart-shell-v13';
+var CACHE_NAME = 'cravekart-shell-v14';
 var SHELL_ASSETS = [
-  './css/style.css?v=20261209d',
-  './js/motion.js?v=20261209d',
-  './js/ui-kit.js?v=20261209d',
-  './js/app.js?v=20261209d',
-  './js/map-service.js?v=20261209d',
-  './js/i18n.js?v=20261209d',
+  './css/style.css?v=20261212a',
+  './js/motion.js?v=20261212a',
+  './js/ui-kit.js?v=20261212a',
+  './js/app.js?v=20261212a',
+  './js/map-service.js?v=20261212a',
+  './js/i18n.js?v=20261212a',
   './images/logo.svg?v=20261210a',
   './manifest.json'
 ];

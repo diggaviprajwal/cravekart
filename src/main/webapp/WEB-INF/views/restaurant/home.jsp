@@ -239,79 +239,10 @@
     </div>
 </section>
 
-<!-- 7-Mood Engine (Retints Page Accent & FLIP Reorders Kitchens) -->
-<section style="margin-bottom:20px" aria-label="Mood Engine">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
-        <strong style="font-size:0.9rem">🎭 What's your food mood right now?</strong>
-        <button type="button" class="btn btn-outline btn-sm" style="min-height:34px;padding:4px 12px;font-size:0.78rem" onclick="document.getElementById('tasteProfileCard').style.display=document.getElementById('tasteProfileCard').style.display==='none'?'block':'none'">🎛️ Tune Taste Profile</button>
-    </div>
-    <div class="mood-rail">
-        <button type="button" class="mood-pill active" onclick="selectMood('', this)">🔥 Comfort</button>
-        <button type="button" class="mood-pill" onclick="selectMood('hurry', this)">⚡ In a Hurry</button>
-        <button type="button" class="mood-pill" onclick="selectMood('sweet', this)">🍰 Sweet Tooth</button>
-        <button type="button" class="mood-pill" onclick="selectMood('light', this)">🥗 Clean &amp; Light</button>
-        <button type="button" class="mood-pill" onclick="selectMood('budget', this)">🪙 Pocket Friendly</button>
-        <button type="button" class="mood-pill" onclick="selectMood('latenight', this)">🌙 Midnight Feast</button>
-        <button type="button" class="mood-pill" onclick="selectMood('party', this)">🎉 Group Party</button>
-    </div>
-
-    <!-- Collapsible Taste Profile Tuner -->
-    <div id="tasteProfileCard" class="card card-pad" style="display:none;margin-top:8px">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;align-items:center">
-            <div>
-                <label class="form-label" style="font-size:0.8rem">🌶️ Spice Tolerance: <strong id="tpSpiceLabel">Medium</strong></label>
-                <input type="range" min="1" max="3" value="2" id="tpSpiceRange" style="width:100%" oninput="updateTasteProfile()">
-            </div>
-            <div>
-                <label class="form-label" style="font-size:0.8rem">💰 Target Meal Min: <strong>₹<span id="tpBudgetLabel">200</span></strong></label>
-                <input type="range" min="100" max="400" step="50" value="200" id="tpBudgetRange" style="width:100%" oninput="updateTasteProfile()">
-            </div>
-            <div>
-                <label class="ck-switch"><input type="checkbox" id="tpVegCheck" onchange="updateTasteProfile()"><span class="ck-switch-track"><span class="ck-switch-thumb"></span></span> <strong>Pure Veg Match Boost</strong></label>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Order Again Strip -->
 <%
     List<Map<String, Object>> orderAgainOrders = (List<Map<String, Object>>) request.getAttribute("orderAgainOrders");
     List<MenuItem> under200Dishes = (List<MenuItem>) request.getAttribute("under200Dishes");
-    if (orderAgainOrders != null && !orderAgainOrders.isEmpty()) {
 %>
-<div class="sw-section-head" style="margin-top:8px">
-    <h2 class="sw-section-title">🔁 Order Again (One-Tap Reorder)</h2>
-</div>
-<div class="trending-row" style="margin-bottom:24px">
-    <% for (Map<String, Object> oa : orderAgainOrders) { %>
-    <div class="trending-card" style="width:230px">
-        <div class="trending-card-body">
-            <div>
-                <div class="muted" style="font-size:0.74rem;font-weight:700">Order #<%= oa.get("orderId") %></div>
-                <strong style="font-size:0.96rem"><%= ValidationUtil.escapeHtml(String.valueOf(oa.get("restaurantName"))) %></strong>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center">
-                <strong>₹<%= oa.get("grandTotal") %></strong>
-                <form action="<%= ctx %>/orders" method="post" style="margin:0">
-                    <input type="hidden" name="action" value="reorder">
-                    <input type="hidden" name="orderId" value="<%= oa.get("orderId") %>">
-                    <button type="submit" class="btn btn-primary btn-sm">↻ Reorder</button>
-                </form>
-            </div>
-        </div>
-    </div>
-    <% } %>
-</div>
-<% } %>
-
-<!-- Craving Circles -->
-<div class="sw-section-head">
-    <h2 class="sw-section-title">What's on your mind?</h2>
-    <div class="sw-carousel-controls">
-        <button type="button" class="sw-scroll-btn" onclick="scrollRow('mindRow', -380)" aria-label="Scroll left">←</button>
-        <button type="button" class="sw-scroll-btn" onclick="scrollRow('mindRow', 380)" aria-label="Scroll right">→</button>
-    </div>
-</div>
 
 <%!
     private String ckFilterUrl(String ctx, Map<String, String> base, String overrideKey, String overrideVal) {
@@ -342,6 +273,24 @@
     }
 %>
 
+<!-- Quick Discovery Tabs + What's on your mind -->
+<nav class="sw-quick-tabs" aria-label="Quick kitchen tabs">
+    <a href="<%= ctx %>/restaurants" class="sw-quick-tab <%= baseFilterParams.isEmpty() ? "active" : "" %>">All</a>
+    <a href="<%= ckToggleUrl(ctx, baseFilterParams, "under200", "true") %>" class="sw-quick-tab <%= under200 ? "active" : "" %>">₹199 Store</a>
+    <a href="<%= ckToggleUrl(ctx, baseFilterParams, "offers", "true") %>" class="sw-quick-tab <%= offersOnly ? "active" : "" %>">Offers</a>
+    <a href="<%= ckToggleUrl(ctx, baseFilterParams, "fast", "true") %>" class="sw-quick-tab <%= fastOnly ? "active" : "" %>">⚡ Bolt Fast</a>
+    <a href="<%= ckToggleUrl(ctx, baseFilterParams, "diet", "veg") %>" class="sw-quick-tab <%= "veg".equalsIgnoreCase(selectedDiet) ? "active" : "" %>">Pure Veg</a>
+    <a href="<%= ckToggleUrl(ctx, baseFilterParams, "rating", "4.6") %>" class="sw-quick-tab <%= topRated ? "active" : "" %>">Top Rated ★</a>
+</nav>
+
+<div class="sw-section-head">
+    <h2 class="sw-section-title">What's on your mind?</h2>
+    <div class="sw-carousel-controls">
+        <button type="button" class="sw-scroll-btn" onclick="scrollRow('mindRow', -380)" aria-label="Scroll left">←</button>
+        <button type="button" class="sw-scroll-btn" onclick="scrollRow('mindRow', 380)" aria-label="Scroll right">→</button>
+    </div>
+</div>
+
 <div class="sw-mind-row" id="mindRow">
     <% for (String[] cat : mindCategories) {
         boolean isActive = cat[0].equalsIgnoreCase(selectedCuisine);
@@ -356,139 +305,14 @@
     <% } %>
 </div>
 
-<!-- Trending Dishes + Live Popular Now Ticker -->
-<% if (trendingDishes != null && !trendingDishes.isEmpty()) { %>
-<div class="ck-marquee" aria-label="Popular dishes right now">
-    <div class="ck-marquee-track">
-        <% for (int pass = 0; pass < 2; pass++) {
-            for (MenuItem mt : trendingDishes) { %>
-                <a href="<%= ctx %>/restaurant?id=<%= mt.getRestaurantId() %>#dish-<%= mt.getItemId() %>" style="color:inherit;text-decoration:none">🔥 <strong><%= ValidationUtil.escapeHtml(mt.getName()) %></strong> · ₹<%= mt.getPrice() %></a>
-        <%  }
-        } %>
-    </div>
-</div>
-
-<div class="sw-section-head">
-    <h2 class="sw-section-title">🔥 Trending Dishes Near You</h2>
-    <div class="sw-carousel-controls">
-        <button type="button" class="sw-scroll-btn" onclick="scrollRow('trendingDishRow', -360)" aria-label="Scroll left">←</button>
-        <button type="button" class="sw-scroll-btn" onclick="scrollRow('trendingDishRow', 360)" aria-label="Scroll right">→</button>
-    </div>
-</div>
-<div class="trending-row" id="trendingDishRow">
-    <% int tRank = 1;
-       for (MenuItem td : trendingDishes) {
-        String dImg = (td.getImageUrl() != null && !td.getImageUrl().isBlank()) ? td.getImageUrl() : "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80";
-        if (!dImg.startsWith("http") && !dImg.startsWith("/")) dImg = ctx + "/" + dImg;
-        String jsSafeDishName = td.getName() != null ? td.getName().replace("\\", "\\\\").replace("'", "\\'") : "Dish";
-    %>
-    <div class="trending-card shine-sweep" style="position:relative">
-        <span class="ribbon-shimmer" style="position:absolute;top:8px;left:8px;z-index:2">#<%= tRank++ %> Trending</span>
-        <a href="<%= ctx %>/restaurant?id=<%= td.getRestaurantId() %>#dish-<%= td.getItemId() %>">
-            <img src="<%= ValidationUtil.escapeHtml(dImg) %>" alt="<%= ValidationUtil.escapeHtml(td.getName()) %>" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'">
-        </a>
-        <div class="trending-card-body">
-            <div>
-                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
-                    <span class="veg-mark <%= td.isVeg() ? "" : "nonveg" %>"></span>
-                    <span class="muted" style="font-size:0.74rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= ValidationUtil.escapeHtml(td.getCategoryName()) %></span>
-                </div>
-                <a href="<%= ctx %>/restaurant?id=<%= td.getRestaurantId() %>#dish-<%= td.getItemId() %>" style="font-weight:800;font-size:0.95rem;color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                    <%= ValidationUtil.escapeHtml(td.getName()) %>
-                </a>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                <strong style="font-size:0.98rem;color:var(--ink)">₹<%= td.getPrice() %></strong>
-                <button type="button" class="sw-add-btn" style="padding:6px 14px;font-size:0.8rem" onclick="addToCartAjax('<%= ctx %>', <%= td.getItemId() %>, '<%= jsSafeDishName %>', this)">+ ADD</button>
-            </div>
-        </div>
-    </div>
-    <% } %>
-</div>
-<% } %>
-
-<!-- Under ₹200 Strip -->
-<% if (under200Dishes != null && !under200Dishes.isEmpty()) { %>
-<div class="sw-section-head">
-    <h2 class="sw-section-title">💎 Top Rated Dishes Under ₹200</h2>
-    <div class="sw-carousel-controls">
-        <button type="button" class="sw-scroll-btn" onclick="scrollRow('under200Row', -360)" aria-label="Scroll left">←</button>
-        <button type="button" class="sw-scroll-btn" onclick="scrollRow('under200Row', 360)" aria-label="Scroll right">→</button>
-    </div>
-</div>
-<div class="trending-row" id="under200Row">
-    <% for (MenuItem u2 : under200Dishes) {
-        String dImg = (u2.getImageUrl() != null && !u2.getImageUrl().isBlank()) ? u2.getImageUrl() : "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80";
-        if (!dImg.startsWith("http") && !dImg.startsWith("/")) dImg = ctx + "/" + dImg;
-        String jsSafeName = u2.getName() != null ? u2.getName().replace("\\", "\\\\").replace("'", "\\'") : "Dish";
-    %>
-    <div class="trending-card shine-sweep">
-        <a href="<%= ctx %>/restaurant?id=<%= u2.getRestaurantId() %>#dish-<%= u2.getItemId() %>">
-            <img src="<%= ValidationUtil.escapeHtml(dImg) %>" alt="<%= ValidationUtil.escapeHtml(u2.getName()) %>" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'">
-        </a>
-        <div class="trending-card-body">
-            <div>
-                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
-                    <span class="veg-mark <%= u2.isVeg() ? "" : "nonveg" %>"></span>
-                    <span class="muted" style="font-size:0.74rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= ValidationUtil.escapeHtml(u2.getCategoryName()) %></span>
-                </div>
-                <a href="<%= ctx %>/restaurant?id=<%= u2.getRestaurantId() %>#dish-<%= u2.getItemId() %>" style="font-weight:800;font-size:0.95rem;color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                    <%= ValidationUtil.escapeHtml(u2.getName()) %>
-                </a>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                <strong style="font-size:0.98rem;color:var(--green-dark)">₹<%= u2.getPrice() %></strong>
-                <button type="button" class="sw-add-btn" style="padding:6px 14px;font-size:0.8rem" onclick="addToCartAjax('<%= ctx %>', <%= u2.getItemId() %>, '<%= jsSafeName %>', this)">+ ADD</button>
-            </div>
-        </div>
-    </div>
-    <% } %>
-</div>
-<% } %>
-
-<% if (baseFilterParams.isEmpty()) { %>
-<!-- Bento Deals Grid (CraveOne VIP + Clickable Ticket Coupons) -->
-<section class="bento-grid" aria-label="Deals and CraveOne VIP">
-    <div class="card card-pad bento-span-6" style="background:linear-gradient(135deg,#1F140E 0%,#3A1B0D 100%);color:#FFF;border:none;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-        <div>
-            <span class="vip-badge">👑 CRAVEONE VIP PASS</span>
-            <h3 style="color:#FFF;margin:8px 0 4px;font-size:1.25rem"><%= craveOneActive ? "VIP Benefits Active!" : "Zero Delivery Fee + 10% Off" %></h3>
-            <p style="margin:0;color:rgba(255,248,241,0.8);font-size:0.84rem">Free hyperlocal scooter delivery + extra VIP discount on every feast.</p>
-        </div>
-        <form method="post" action="<%= ctx %>/membership" style="margin:0">
-            <input type="hidden" name="redirect" value="<%= ctx %>/restaurants">
-            <button type="submit" class="btn btn-primary" style="background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#1A120E"><%= craveOneActive ? "Manage VIP" : "Try Free →" %></button>
-        </form>
-    </div>
-
-    <div class="promo-card bento-span-3" onclick="tearCouponCard(this,'CRAVE100')" style="cursor:pointer">
-        <div><strong>Flat ₹100 Off</strong><div class="muted" style="font-size:0.78rem">Min ₹399 · Tap to apply</div></div>
-        <span class="promo-code-badge">CRAVE100</span>
-    </div>
-    <div class="promo-card bento-span-3" onclick="tearCouponCard(this,'WELCOME50')" style="cursor:pointer">
-        <div><strong>25% Off · ₹125 Cap</strong><div class="muted" style="font-size:0.78rem">Min ₹199 · Tap to apply</div></div>
-        <span class="promo-code-badge">WELCOME50</span>
-    </div>
-</section>
-
-<!-- Curated Collections -->
-<div class="sw-section-head"><h2 class="sw-section-title">✨ Curated For This Moment</h2></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;margin-bottom:26px">
-    <a href="<%= ctx %>/restaurants?cuisine=Biryani" class="card card-pad ck-curated-card" style="background:linear-gradient(135deg,#FFF0E5,#FFE2CE);border-color:rgba(255,82,0,0.2);color:#1A120E !important"><strong>☔ Rainy Day Comfort</strong><div style="font-size:0.78rem;color:#4A3B33">Warm biryani &amp; soups</div></a>
-    <a href="<%= ctx %>/restaurants?under200=true" class="card card-pad ck-curated-card" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-color:rgba(217,119,6,0.2);color:#1A120E !important"><strong>💎 Feast Under ₹200</strong><div style="font-size:0.78rem;color:#4A3B33">Top rated budget hits</div></a>
-    <a href="<%= ctx %>/restaurants?diet=veg" class="card card-pad ck-curated-card" style="background:linear-gradient(135deg,#DCFCE7,#BBF7D0);border-color:rgba(22,163,74,0.2);color:#1A120E !important"><strong>🟢 100% Pure Veg Kitchens</strong><div style="font-size:0.78rem;color:#15803D"><%= pureVegCount %> certified pure-veg places</div></a>
-    <a href="<%= ctx %>/restaurants?fast=true" class="card card-pad ck-curated-card" style="background:linear-gradient(135deg,#E0F2FE,#BAE6FD);border-color:rgba(2,132,199,0.2);color:#1A120E !important"><strong>⚡ Late-Night &amp; Express</strong><div style="font-size:0.78rem;color:#0369A1">Hot bowls in ≤25 mins</div></a>
-</div>
-<% } %>
-
-<!-- Band 2: Top restaurant chains -->
+<!-- Best Restaurants Near You -->
 <%
     List<Restaurant> chainsList = (List<Restaurant>) request.getAttribute("chainShowcase");
     if (chainsList == null || chainsList.isEmpty()) chainsList = restaurants;
     if (baseFilterParams.isEmpty() && chainsList != null && !chainsList.isEmpty()) {
 %>
 <div class="sw-section-head">
-    <h2 class="sw-section-title">Top restaurant chains</h2>
+    <h2 class="sw-section-title">Best restaurants near you</h2>
     <div class="sw-carousel-controls">
         <button type="button" class="sw-scroll-btn" onclick="scrollRow('chainsRow', -580)" aria-label="Scroll left">←</button>
         <button type="button" class="sw-scroll-btn" onclick="scrollRow('chainsRow', 580)" aria-label="Scroll right">→</button>
@@ -551,7 +375,7 @@
 
 <!-- Combinable Sticky Filter Chips Bar + Sort -->
 <div class="sw-filter-bar" id="stickyFilterBar" style="justify-content:space-between">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <div class="sw-filter-scroll" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <button type="button" class="sw-chip" style="cursor:pointer;font-family:inherit;font-weight:800" onclick="openCkSheet('allFiltersSheet')">⚙ All Filters</button>
         <a href="<%= ckToggleUrl(ctx, baseFilterParams, "fast", "true") %>" class="sw-chip <%= fastOnly ? "active" : "" %>">⚡ Fast ≤25m</a>
         <a href="<%= ckToggleUrl(ctx, baseFilterParams, "offers", "true") %>" class="sw-chip <%= offersOnly ? "active" : "" %>">🏷 Offers</a>
@@ -710,24 +534,34 @@
                 <% } %>
             </div>
             <div class="sw-rest-meta">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                    <div class="sw-rest-name" style="margin:0"><%= ValidationUtil.escapeHtml(r.getName()) %></div>
-                    <% if (r.isPureVeg()) { %>
-                        <span class="status-chip status-DELIVERED" style="font-size:0.66rem;padding:2px 7px">🟢 Pure Veg</span>
-                    <% } else { %>
-                        <span class="ribbon-shimmer js-taste-match" style="font-size:0.68rem;padding:2px 8px">94% Match</span>
-                    <% } %>
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                        <div class="sw-rest-name" style="margin:0"><%= ValidationUtil.escapeHtml(r.getName()) %></div>
+                        <% if (r.isPureVeg()) { %>
+                            <span class="status-chip status-DELIVERED" style="font-size:0.65rem;padding:2px 7px;flex-shrink:0">🟢 Pure Veg</span>
+                        <% } %>
+                    </div>
+                    <div class="sw-rating-eta">
+                        <span class="sw-star-circle">★</span>
+                        <span><%= r.getRating() %> (<%= r.getRatingCount() %>+)</span>
+                        <span>•</span>
+                        <span><%= dynEta %>–<%= dynEta + 5 %> mins</span>
+                    </div>
+                    <div class="sw-rest-cuisine"><%= ValidationUtil.escapeHtml(r.getCuisineType()) %></div>
+                    <div class="sw-rest-locality"><%= ValidationUtil.escapeHtml(r.getAddress()) %> · <%= distBadge %></div>
                 </div>
-                <div class="sw-rating-eta">
-                    <span class="sw-star-circle">★</span>
-                    <span><%= r.getRating() %> (<%= r.getRatingCount() %>+)</span>
-                    <span>•</span>
-                    <span>₹<%= r.getCostForTwo().intValue() %> for two</span>
-                </div>
-                <div class="sw-rest-cuisine"><%= ValidationUtil.escapeHtml(r.getCuisineType()) %></div>
-                <div class="sw-rest-locality"><%= ValidationUtil.escapeHtml(r.getAddress()) %>, <%= ValidationUtil.escapeHtml(r.getCity()) %></div>
                 <% if (!isServiceable) { %>
                     <span class="out-of-range-pill">📍 <%= dynDist %> km &gt; <%= r.getDeliveryRadiusKm() %> km limit</span>
+                <% } else if (craveOneActive || r.getMinOrderAmount().intValue() <= 199) { %>
+                    <div class="sw-benefit-pill">
+                        <span>FREE DELIVERY</span>
+                        <span><%= craveOneActive ? "CRAVEONE" : ("Min ₹" + r.getMinOrderAmount().intValue()) %></span>
+                    </div>
+                <% } else { %>
+                    <div class="sw-benefit-pill">
+                        <span>₹<%= r.getCostForTwo().intValue() %> FOR TWO</span>
+                        <span>Min ₹<%= r.getMinOrderAmount().intValue() %></span>
+                    </div>
                 <% } %>
             </div>
         </a>
@@ -759,6 +593,112 @@
     </div>
     <span class="muted" style="font-size:0.78rem;font-weight:700">Page <strong><%= currentPage %></strong> of <strong><%= totalPages %></strong> · <strong><%= totalCount %></strong> matching kitchens</span>
 </nav>
+<% } %>
+
+<!-- Trending Dishes Near You (Moved cleanly below main restaurant list) -->
+<% if (trendingDishes != null && !trendingDishes.isEmpty()) { %>
+<div class="sw-section-head" style="margin-top:24px">
+    <h2 class="sw-section-title">🔥 Trending Dishes Near You</h2>
+    <div class="sw-carousel-controls">
+        <button type="button" class="sw-scroll-btn" onclick="scrollRow('trendingDishRow', -360)" aria-label="Scroll left">←</button>
+        <button type="button" class="sw-scroll-btn" onclick="scrollRow('trendingDishRow', 360)" aria-label="Scroll right">→</button>
+    </div>
+</div>
+<div class="trending-row" id="trendingDishRow">
+    <% int tRank = 1;
+       for (MenuItem td : trendingDishes) {
+        String dImg = (td.getImageUrl() != null && !td.getImageUrl().isBlank()) ? td.getImageUrl() : "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80";
+        if (!dImg.startsWith("http") && !dImg.startsWith("/")) dImg = ctx + "/" + dImg;
+        String jsSafeDishName = td.getName() != null ? td.getName().replace("\\", "\\\\").replace("'", "\\'") : "Dish";
+    %>
+    <div class="trending-card shine-sweep" style="position:relative">
+        <span class="ribbon-shimmer" style="position:absolute;top:8px;left:8px;z-index:2">#<%= tRank++ %> Trending</span>
+        <a href="<%= ctx %>/restaurant?id=<%= td.getRestaurantId() %>#dish-<%= td.getItemId() %>">
+            <img src="<%= ValidationUtil.escapeHtml(dImg) %>" alt="<%= ValidationUtil.escapeHtml(td.getName()) %>" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'">
+        </a>
+        <div class="trending-card-body">
+            <div>
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+                    <span class="veg-mark <%= td.isVeg() ? "" : "nonveg" %>"></span>
+                    <span class="muted" style="font-size:0.74rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= ValidationUtil.escapeHtml(td.getCategoryName()) %></span>
+                </div>
+                <a href="<%= ctx %>/restaurant?id=<%= td.getRestaurantId() %>#dish-<%= td.getItemId() %>" style="font-weight:800;font-size:0.95rem;color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                    <%= ValidationUtil.escapeHtml(td.getName()) %>
+                </a>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <strong style="font-size:0.98rem;color:var(--ink)">₹<%= td.getPrice() %></strong>
+                <button type="button" class="sw-add-btn" style="padding:6px 14px;font-size:0.8rem" onclick="addToCartAjax('<%= ctx %>', <%= td.getItemId() %>, '<%= jsSafeDishName %>', this)">+ ADD</button>
+            </div>
+        </div>
+    </div>
+    <% } %>
+</div>
+<% } %>
+
+<!-- Top Rated Dishes Under ₹200 (Moved downward right after Trending Dishes) -->
+<% if (under200Dishes != null && !under200Dishes.isEmpty()) { %>
+<div class="sw-section-head">
+    <h2 class="sw-section-title">💎 Top Rated Dishes Under ₹200</h2>
+    <div class="sw-carousel-controls">
+        <button type="button" class="sw-scroll-btn" onclick="scrollRow('under200Row', -360)" aria-label="Scroll left">←</button>
+        <button type="button" class="sw-scroll-btn" onclick="scrollRow('under200Row', 360)" aria-label="Scroll right">→</button>
+    </div>
+</div>
+<div class="trending-row" id="under200Row">
+    <% for (MenuItem u2 : under200Dishes) {
+        String dImg = (u2.getImageUrl() != null && !u2.getImageUrl().isBlank()) ? u2.getImageUrl() : "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80";
+        if (!dImg.startsWith("http") && !dImg.startsWith("/")) dImg = ctx + "/" + dImg;
+        String jsSafeName = u2.getName() != null ? u2.getName().replace("\\", "\\\\").replace("'", "\\'") : "Dish";
+    %>
+    <div class="trending-card shine-sweep">
+        <a href="<%= ctx %>/restaurant?id=<%= u2.getRestaurantId() %>#dish-<%= u2.getItemId() %>">
+            <img src="<%= ValidationUtil.escapeHtml(dImg) %>" alt="<%= ValidationUtil.escapeHtml(u2.getName()) %>" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'">
+        </a>
+        <div class="trending-card-body">
+            <div>
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+                    <span class="veg-mark <%= u2.isVeg() ? "" : "nonveg" %>"></span>
+                    <span class="muted" style="font-size:0.74rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= ValidationUtil.escapeHtml(u2.getCategoryName()) %></span>
+                </div>
+                <a href="<%= ctx %>/restaurant?id=<%= u2.getRestaurantId() %>#dish-<%= u2.getItemId() %>" style="font-weight:800;font-size:0.95rem;color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                    <%= ValidationUtil.escapeHtml(u2.getName()) %>
+                </a>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <strong style="font-size:0.98rem;color:var(--green-dark)">₹<%= u2.getPrice() %></strong>
+                <button type="button" class="sw-add-btn" style="padding:6px 14px;font-size:0.8rem" onclick="addToCartAjax('<%= ctx %>', <%= u2.getItemId() %>, '<%= jsSafeName %>', this)">+ ADD</button>
+            </div>
+        </div>
+    </div>
+    <% } %>
+</div>
+<% } %>
+
+<% if (orderAgainOrders != null && !orderAgainOrders.isEmpty()) { %>
+<div class="sw-section-head" style="margin-top:8px">
+    <h2 class="sw-section-title">🔁 Order Again</h2>
+</div>
+<div class="trending-row" style="margin-bottom:24px">
+    <% for (Map<String, Object> oa : orderAgainOrders) { %>
+    <div class="trending-card" style="width:230px">
+        <div class="trending-card-body">
+            <div>
+                <div class="muted" style="font-size:0.74rem;font-weight:700">Order #<%= oa.get("orderId") %></div>
+                <strong style="font-size:0.96rem"><%= ValidationUtil.escapeHtml(String.valueOf(oa.get("restaurantName"))) %></strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong>₹<%= oa.get("grandTotal") %></strong>
+                <form action="<%= ctx %>/orders" method="post" style="margin:0">
+                    <input type="hidden" name="action" value="reorder">
+                    <input type="hidden" name="orderId" value="<%= oa.get("orderId") %>">
+                    <button type="submit" class="btn btn-primary btn-sm">↻ Reorder</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <% } %>
+</div>
 <% } %>
 
 <!-- How It Works: Rich 3-Step Culinary Pipeline -->
@@ -990,51 +930,8 @@ function liveFilterRestaurants() {
     var label = document.getElementById('visibleRestCount');
     if (label) label.textContent = count + ' restaurants';
 }
-function selectMood(mood, btn) {
-    if (mood) document.documentElement.setAttribute('data-mood', mood);
-    else document.documentElement.removeAttribute('data-mood');
-    document.querySelectorAll('.mood-pill').forEach(function (b) { b.classList.remove('active'); });
-    if (btn) btn.classList.add('active');
-    if (typeof ckFeedback === 'function') ckFeedback('tap');
-
-    var grid = document.getElementById('mainRestGrid');
-    if (grid && typeof flipReorder === 'function') {
-        flipReorder(grid, function (a, b) {
-            if (mood === 'hurry') return Number(a.dataset.eta || 25) - Number(b.dataset.eta || 25);
-            if (mood === 'budget') return Number(a.dataset.min || 200) - Number(b.dataset.min || 200);
-            if (mood === 'sweet') return ((b.dataset.search || '').match(/cake|waffle|ice cream|bakery|brownie/) ? 1 : 0) - ((a.dataset.search || '').match(/cake|waffle|ice cream|bakery|brownie/) ? 1 : 0);
-            if (mood === 'light') return ((b.dataset.search || '').match(/healthy|salad|south|sandwich/) ? 1 : 0) - ((a.dataset.search || '').match(/healthy|salad|south|sandwich/) ? 1 : 0);
-            if (mood === 'latenight' || mood === 'party') return ((b.dataset.search || '').match(/pizza|biryani|burger|wings/) ? 1 : 0) - ((a.dataset.search || '').match(/pizza|biryani|burger|wings/) ? 1 : 0);
-            return Number(b.dataset.rating || 4.0) - Number(a.dataset.rating || 4.0);
-        });
-    }
-    showToast('Mood switched: kitchens sorted & themed!', 'success');
-}
-function updateTasteProfile() {
-    var sp = document.getElementById('tpSpiceRange');
-    var bg = document.getElementById('tpBudgetRange');
-    var veg = document.getElementById('tpVegCheck');
-    var spiceNames = ['Mild', 'Medium', 'Fiery'];
-    if (sp && document.getElementById('tpSpiceLabel')) document.getElementById('tpSpiceLabel').textContent = spiceNames[Number(sp.value) - 1] || 'Medium';
-    if (bg && document.getElementById('tpBudgetLabel')) document.getElementById('tpBudgetLabel').textContent = bg.value;
-
-    var maxBudget = Number(bg ? bg.value : 200);
-    var preferVeg = veg && veg.checked;
-    document.querySelectorAll('.js-rest-card').forEach(function (card) {
-        var r = Number(card.dataset.rating || 4.2);
-        var minOrd = Number(card.dataset.min || 199);
-        var txt = card.dataset.search || '';
-        var score = 82 + Math.round((r - 3.8) * 10);
-        if (minOrd <= maxBudget) score += 6;
-        if (preferVeg && txt.match(/south|bakery|healthy|salad|ice cream|waffle|cafe/)) score += 6;
-        score = Math.min(99, Math.max(76, score));
-        var badge = card.querySelector('.js-taste-match');
-        if (badge) badge.textContent = score + '% Match';
-    });
-}
 document.addEventListener('DOMContentLoaded', function () {
     initLiveSearch('<%= ctx %>');
-    updateTasteProfile();
 
     // Time-aware Greeting
     var hr = new Date().getHours();
@@ -1079,7 +976,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var heroDock = hero ? hero.querySelector('.hero-floating-search') : null;
         var filterBar = document.getElementById('stickyFilterBar');
 
-        var targets = document.querySelectorAll('#mainRestGrid .sw-rest-card, .bento-grid > *, .ck-curated-card, .sw-section-head, .ck-step-card, .ck-story-card, .ck-city-card, .ck-explore-showcase');
+        var targets = document.querySelectorAll('#mainRestGrid .sw-rest-card, .sw-section-head, .ck-step-card, .ck-story-card, .ck-city-card, .ck-explore-showcase');
         if (!reduced && 'IntersectionObserver' in window && targets.length) {
             targets.forEach(function (el, idx) {
                 var r = el.getBoundingClientRect();

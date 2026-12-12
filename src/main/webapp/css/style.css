@@ -488,6 +488,60 @@ a { color: inherit; text-decoration: none; }
 .sw-mind-label { font-weight: 700; font-size: 0.83rem; color: var(--ink-2); }
 .sw-mind-item.active .sw-mind-label { color: var(--brand); }
 
+/* Swiggy-style top discovery tabs (All · Under ₹199 · Offers · Fast · Pure Veg · Top Rated) */
+.sw-quick-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    border-bottom: 1.5px solid var(--border);
+    margin: 2px 0 14px;
+    padding: 0 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.sw-quick-tabs::-webkit-scrollbar { display: none; }
+.sw-quick-tab {
+    position: relative;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: color 0.2s ease;
+}
+.sw-quick-tab:hover { color: var(--ink); }
+.sw-quick-tab.active { color: var(--ink); font-weight: 800; }
+.sw-quick-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 99px 99px 0 0;
+    background: var(--brand);
+}
+.sw-benefit-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(255, 82, 0, 0.08), rgba(255, 82, 0, 0.02));
+    border: 1px solid rgba(255, 82, 0, 0.14);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--brand-dark);
+}
+[data-theme="dark"] .sw-benefit-pill {
+    background: rgba(255, 138, 61, 0.12);
+    border-color: rgba(255, 138, 61, 0.22);
+    color: #FDBA74;
+}
+
 .sw-chains-row {
     display: flex;
     gap: 18px;
@@ -1824,7 +1878,106 @@ table.cw-table th { font-size: 0.76rem; text-transform: uppercase; letter-spacin
 @media (max-width: 560px) {
     .sw-rest-grid { grid-template-columns: 1fr; }
     .auth-form-pane { padding: 24px 20px; }
-    .hero-dialogue-pill { max-width: calc(100% - 125px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.72rem; }
+    .hero-dialogue-pill { max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.7rem; padding: 3px 10px; margin-bottom: 6px; }
+}
+@media (max-width: 680px) {
+    .container { padding-left: 14px; padding-right: 14px; }
+    .hero-slider-shell { margin: 8px 0 14px; }
+    .hero-slider-track, .hero-slide { height: 222px; border-radius: 18px; }
+    .hero-slide { padding: 16px 16px 28px; align-items: flex-end; }
+    .hero-slide-content { max-width: 100%; }
+    .hero-slide h1 { font-size: 1.28rem; line-height: 1.15; margin-bottom: 4px; }
+    .hero-slide .hero-sub { font-size: 0.76rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .hero-cta-row { margin-top: 8px; gap: 6px; }
+    .hero-cta-row .btn { padding: 7px 12px; font-size: 0.76rem; }
+    .hero-offer-pill { padding: 6px 10px; font-size: 0.72rem; }
+    .hero-motion-btn, .hero-arrow { display: none !important; }
+    .hero-dots { right: 14px; bottom: 10px; }
+    .hero-floating-search { margin: 10px 0 14px; padding: 0; }
+    .hero-floating-search .spotlight-search { padding: 4px; border-radius: 14px; }
+    .hero-floating-search .spotlight-search input { font-size: 0.86rem; padding: 8px 10px; }
+    .hero-floating-search .spotlight-search .btn { padding: 8px 14px; font-size: 0.8rem; }
+
+    .sw-section-title { font-size: 1.16rem; }
+    .sw-mind-row { gap: 12px; padding: 4px 2px 14px; margin-bottom: 16px; }
+    .sw-mind-item { min-width: 70px; gap: 6px; }
+    .sw-mind-circle { width: 64px; height: 64px; border-width: 2px; }
+    .sw-mind-label { font-size: 0.74rem; }
+    .sw-chain-card { min-width: 196px; max-width: 196px; flex-direction: column !important; }
+    .sw-chain-card .sw-rest-img-box { width: 100% !important; height: 132px !important; }
+
+    .sw-filter-bar {
+        top: 64px;
+        margin: 0 -6px 14px;
+        padding: 8px 10px;
+        gap: 8px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .sw-filter-scroll {
+        display: flex !important;
+        gap: 8px;
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 2px;
+    }
+    .sw-filter-scroll::-webkit-scrollbar { display: none; }
+    .sw-filter-scroll .sw-chip { white-space: nowrap; flex-shrink: 0; padding: 7px 12px; font-size: 0.78rem; }
+
+    /* Swiggy / Zomato mobile horizontal restaurant cards */
+    #mainRestGrid.sw-rest-grid { grid-template-columns: 1fr; gap: 12px; }
+    #mainRestGrid .sw-rest-card {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 12px;
+        padding: 10px;
+        border-radius: 20px;
+        border: 1px solid rgba(26, 18, 14, 0.08);
+    }
+    #mainRestGrid .sw-rest-img-box {
+        width: 124px;
+        min-width: 124px;
+        height: 138px;
+        border-radius: 16px;
+    }
+    #mainRestGrid .sw-rest-meta {
+        flex: 1;
+        min-width: 0;
+        padding: 2px 2px 2px 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    #mainRestGrid .sw-eta-pill {
+        top: 7px;
+        left: 7px;
+        padding: 3px 7px;
+        font-size: 0.66rem;
+    }
+    #mainRestGrid .fav-heart-btn {
+        top: 7px;
+        right: 7px;
+        width: 28px;
+        height: 28px;
+        font-size: 0.85rem;
+    }
+    #mainRestGrid .sw-offer-text {
+        left: 8px;
+        right: 8px;
+        bottom: 7px;
+        font-size: 0.78rem;
+        line-height: 1.15;
+    }
+    #mainRestGrid .sw-rest-name { font-size: 1.02rem; }
+    #mainRestGrid .sw-rating-eta { font-size: 0.8rem; margin: 2px 0; }
+    #mainRestGrid .sw-rest-cuisine, #mainRestGrid .sw-rest-locality { font-size: 0.78rem; }
+    #mainRestGrid .sw-benefit-pill { margin-top: 6px; padding: 5px 8px; font-size: 0.68rem; }
+
+    .trending-card { width: 176px; }
+    .trending-card img { height: 118px; }
+    .ck-how-section, .ck-love-band, .ck-explore-showcase { padding: 20px 16px; border-radius: 22px; margin: 26px 0; }
 }
 
 /* ================================================================
