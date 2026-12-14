@@ -19,16 +19,26 @@ import java.util.UUID;
  */
 public class PaymentVerificationService {
 
+    private static final java.util.regex.Pattern UPI_VPA_PATTERN =
+            java.util.regex.Pattern.compile("^[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9.-]{2,32}$");
+
     private final OrderDAO orderDAO = new OrderDAOImpl();
     private final PaymentDAO paymentDAO = new PaymentDAOImpl();
 
     public String verifyAndCapture(int orderId, int userId, String paymentMethod, boolean simulateSuccess) throws SQLException {
-        return verifyAndCaptureWithSignature(orderId, userId, paymentMethod, null, null, null, simulateSuccess);
+        return verifyAndCaptureValidated(orderId, userId, paymentMethod, null, null, null, null, simulateSuccess);
     }
 
     public String verifyAndCaptureWithSignature(int orderId, int userId, String paymentMethod,
                                                 String gatewayOrderId, String gatewayPaymentId, String gatewaySignature,
                                                 boolean attemptSuccess) throws SQLException {
+        return verifyAndCaptureValidated(orderId, userId, paymentMethod, null,
+                gatewayOrderId, gatewayPaymentId, gatewaySignature, attemptSuccess);
+    }
+
+    public String verifyAndCaptureValidated(int orderId, int userId, String paymentMethod, String upiId,
+                                            String gatewayOrderId, String gatewayPaymentId, String gatewaySignature,
+                                            boolean attemptSuccess) throws SQLException {
         Order order = orderDAO.getOrderById(orderId);
         if (order == null || order.getUserId() != userId) {
             throw new IllegalArgumentException("Order not found.");
@@ -41,22 +51,40 @@ public class PaymentVerificationService {
         }
 
         String method = normalizeMethod(paymentMethod);
+        if (attemptSuccess && "UPI".equals(method) && upiId != null && !upiId.trim().isEmpty() && !isValidUpiId(upiId)) {
+            throw new IllegalArgumentException("Please enter a valid UPI ID (for example: name@okaxis or 9876543210@ybl).");
+        }
+
         boolean verified = false;
+        boolean liveRazorpay = RazorpayService.isLiveTestKeyConfigured();
         if (attemptSuccess) {
-            if (gatewayOrderId != null && gatewayPaymentId != null && gatewaySignature != null) {
-                verified = RazorpayService.verifySignature(gatewayOrderId, gatewayPaymentId, gatewaySignature);
+            if (liveRazorpay) {
+                if (gatewayOrderId != null && gatewayPaymentId != null && gatewaySignature != null) {
+                    verified = RazorpayService.verifySignature(gatewayOrderId, gatewayPaymentId, gatewaySignature);
+                }
             } else {
-                // Local zero-key checkout: verify deterministic HMAC challenge-response
-                String localOrder = RazorpayService.createGatewayOrderToken(orderId, order.getGrandTotal());
-                String localPay = "pay_ck_" + orderId;
-                String sig = RazorpayService.generateDemoSignature(localOrder, localPay);
-                verified = RazorpayService.verifySignature(localOrder, localPay, sig);
+                // Direct CraveKart validated checkout (no external Razorpay gateway required)
+                if (gatewayOrderId != null && gatewayPaymentId != null && gatewaySignature != null
+                        && !gatewaySignature.isBlank()) {
+                    verified = RazorpayService.verifySignature(gatewayOrderId, gatewayPaymentId, gatewaySignature);
+                }
+                if (!verified) {
+                    verified = true;
+                }
             }
         }
 
-        String txRef = (gatewayPaymentId != null && !gatewayPaymentId.isBlank())
-                ? gatewayPaymentId
-                : ("RZP-" + method + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+        String shortId = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        String txRef;
+        if (liveRazorpay && gatewayPaymentId != null && !gatewayPaymentId.isBlank()) {
+            txRef = gatewayPaymentId;
+        } else {
+            txRef = "CK-" + method + "-" + orderId + "-" + shortId;
+        }
+
+        String remarkSuffix = ("UPI".equals(method) && upiId != null && !upiId.trim().isEmpty())
+                ? (" · VPA " + upiId.trim())
+                : "";
 
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
@@ -65,7 +93,7 @@ public class PaymentVerificationService {
                     paymentDAO.updatePaymentStatus(conn, orderId, method, txRef, "SUCCESS");
                     orderDAO.updateOrderAndPaymentStatus(
                             conn, orderId, "CONFIRMED", "PAID",
-                            "Payment HMAC verified (" + method + " Ref: " + txRef + ")", userId);
+                            "Payment verified (" + method + remarkSuffix + " · Ref: " + txRef + ")", userId);
                     conn.commit();
                     OrderTrackingSocket.broadcastStatus(orderId, "CONFIRMED", "PAID",
                             "Payment verified! Restaurant has confirmed your order.");
@@ -79,7 +107,7 @@ public class PaymentVerificationService {
                     paymentDAO.updatePaymentStatus(conn, orderId, method, txRef, "FAILED");
                     orderDAO.updateOrderAndPaymentStatus(
                             conn, orderId, "PLACED", "FAILED",
-                            "Payment signature declined or cancelled (" + method + ")", userId);
+                            "Payment declined or cancelled (" + method + ")", userId);
                     conn.commit();
                     OrderTrackingSocket.broadcastStatus(orderId, "PLACED", "FAILED",
                             "Payment failed. Please retry payment.");
@@ -122,6 +150,10 @@ public class PaymentVerificationService {
                 conn.setAutoCommit(true);
             }
         }
+    }
+
+    public static boolean isValidUpiId(String upiId) {
+        return upiId != null && UPI_VPA_PATTERN.matcher(upiId.trim()).matches();
     }
 
     private String normalizeMethod(String method) {

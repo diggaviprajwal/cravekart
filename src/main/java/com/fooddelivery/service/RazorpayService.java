@@ -43,7 +43,7 @@ public final class RazorpayService {
         if (!s.isEmpty()) {
             return s;
         }
-        return AppConfig.isDevMode() ? AppConfig.getTrackingTokenSecret() : "";
+        return AppConfig.getTrackingTokenSecret();
     }
 
     public static String createGatewayOrderToken(int orderId, BigDecimal amount) {

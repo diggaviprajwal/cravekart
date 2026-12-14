@@ -11,6 +11,7 @@ import com.fooddelivery.service.MapService;
 import com.fooddelivery.service.OrderCheckoutService;
 import com.fooddelivery.service.OrderStateMachine;
 import com.fooddelivery.service.OtpService;
+import com.fooddelivery.service.PaymentVerificationService;
 import com.fooddelivery.service.RazorpayService;
 import com.fooddelivery.service.TrackingAuthService;
 import com.fooddelivery.util.CouponUtil;
@@ -261,6 +262,28 @@ class CraveKartDomainTest {
                 stranger.setRole("CUSTOMER");
                 assertFalse(TrackingAuthService.canAccessOrder(stranger, oid, null));
                 assertFalse(TrackingAuthService.canAccessOrder(null, oid, "invalid_token_xyz"));
+            }
+        }
+    }
+
+    @Test
+    void upiValidationAndProdFallbackSignatureWorkWithoutRazorpayKeys() {
+        assertTrue(PaymentVerificationService.isValidUpiId("cravekart@okaxis"));
+        assertTrue(PaymentVerificationService.isValidUpiId("9876543210@ybl"));
+        assertFalse(PaymentVerificationService.isValidUpiId("invalid_upi"));
+        assertFalse(PaymentVerificationService.isValidUpiId("@okaxis"));
+
+        String prev = System.getProperty("cravekart.app.mode");
+        try {
+            System.setProperty("cravekart.app.mode", "prod");
+            String sig = RazorpayService.generateDemoSignature("order_ck_test", "pay_ck_test");
+            assertFalse(sig.isEmpty());
+            assertTrue(RazorpayService.verifySignature("order_ck_test", "pay_ck_test", sig));
+        } finally {
+            if (prev == null) {
+                System.clearProperty("cravekart.app.mode");
+            } else {
+                System.setProperty("cravekart.app.mode", prev);
             }
         }
     }

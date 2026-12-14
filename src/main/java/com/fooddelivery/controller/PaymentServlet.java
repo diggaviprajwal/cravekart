@@ -46,6 +46,7 @@ public class PaymentServlet extends HttpServlet {
 
             req.setAttribute("order", order);
             req.setAttribute("payment", payment);
+            req.setAttribute("isRazorpayLive", RazorpayService.isLiveTestKeyConfigured());
             req.setAttribute("razorpayKeyId", RazorpayService.getPublicKeyId());
             req.setAttribute("rzpOrderId", rzpOrderId);
             req.setAttribute("demoPayId", demoPayId);
@@ -63,6 +64,7 @@ public class PaymentServlet extends HttpServlet {
         User user = (User) session.getAttribute("loggedUser");
         int orderId = ValidationUtil.parseInt(req.getParameter("orderId"), -1);
         String paymentMethod = ValidationUtil.trimOrNull(req.getParameter("paymentMethod"));
+        String upiId = ValidationUtil.trimOrNull(req.getParameter("upiId"));
         String outcome = req.getParameter("outcome");
         boolean attemptSuccess = !"fail".equalsIgnoreCase(outcome);
 
@@ -71,16 +73,23 @@ public class PaymentServlet extends HttpServlet {
         String rzpSig = ValidationUtil.trimOrNull(req.getParameter("razorpay_signature"));
 
         try {
-            String txRef = paymentService.verifyAndCaptureWithSignature(
-                    orderId, user.getUserId(), paymentMethod, rzpOrderId, rzpPayId, rzpSig, attemptSuccess);
+            String txRef = paymentService.verifyAndCaptureValidated(
+                    orderId, user.getUserId(), paymentMethod, upiId, rzpOrderId, rzpPayId, rzpSig, attemptSuccess);
             if (txRef != null) {
-                session.setAttribute("flashSuccess", "Payment HMAC-verified (" + txRef + ")! Your order is confirmed.");
+                session.setAttribute("flashSuccess", "Payment confirmed (" + txRef + ")! Your order is confirmed.");
                 resp.sendRedirect(req.getContextPath() + "/track?orderId=" + orderId);
             } else {
-                session.setAttribute("flashError", "Payment declined or signature invalid. You can retry with another method.");
+                session.setAttribute("flashError", "Payment declined. You can retry with UPI or another payment method.");
                 resp.sendRedirect(req.getContextPath() + "/payment?orderId=" + orderId);
             }
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (IllegalArgumentException e) {
+            session.setAttribute("flashError", e.getMessage());
+            if (orderId > 0 && !"Order not found.".equals(e.getMessage())) {
+                resp.sendRedirect(req.getContextPath() + "/payment?orderId=" + orderId);
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/orders");
+            }
+        } catch (IllegalStateException e) {
             session.setAttribute("flashError", e.getMessage());
             resp.sendRedirect(req.getContextPath() + "/orders");
         } catch (SQLException e) {

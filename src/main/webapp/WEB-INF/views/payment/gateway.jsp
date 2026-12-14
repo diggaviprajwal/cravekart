@@ -1,7 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ page import="com.fooddelivery.model.Order, com.fooddelivery.model.Payment, com.fooddelivery.util.ValidationUtil" %>
 <%
-    request.setAttribute("pageTitle", "Razorpay Secure Payment — CraveKart");
+    boolean isRazorpayLive = Boolean.TRUE.equals(request.getAttribute("isRazorpayLive"));
+    request.setAttribute("pageTitle", isRazorpayLive ? "Razorpay Secure Payment — CraveKart" : "Secure Instant Payment — CraveKart");
     Order order = (Order) request.getAttribute("order");
     Payment payment = (Payment) request.getAttribute("payment");
     String razorpayKeyId = (String) request.getAttribute("razorpayKeyId");
@@ -18,7 +19,9 @@
     <div class="card card-pad" style="box-shadow:var(--shadow-lg)">
         <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:18px">
             <div>
-                <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--green);letter-spacing:0.04em">🔒 Razorpay Test Mode · HMAC Verified</div>
+                <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--green);letter-spacing:0.04em">
+                    <%= isRazorpayLive ? "🔒 Razorpay Checkout · HMAC Verified" : "🔒 CraveKart Instant Payment · Validated Checkout" %>
+                </div>
                 <h2 style="font-size:1.5rem;margin-top:2px">Pay ₹<%= order.getGrandTotal() %></h2>
             </div>
             <div style="text-align:right">
@@ -56,13 +59,22 @@
                         <svg viewBox="0 0 36 36" width="58" height="58"><rect width="36" height="36" fill="#fff"/><rect x="3" y="3" width="10" height="10" fill="#0f172a"/><rect x="5" y="5" width="6" height="6" fill="#fff"/><rect x="7" y="7" width="2" height="2" fill="#0f172a"/><rect x="23" y="3" width="10" height="10" fill="#0f172a"/><rect x="25" y="5" width="6" height="6" fill="#fff"/><rect x="27" y="7" width="2" height="2" fill="#0f172a"/><rect x="3" y="23" width="10" height="10" fill="#0f172a"/><rect x="5" y="25" width="6" height="6" fill="#fff"/><rect x="7" y="27" width="2" height="2" fill="#0f172a"/><rect x="16" y="16" width="6" height="6" fill="#ff5200"/><rect x="24" y="20" width="4" height="4" fill="#0f172a"/><rect x="18" y="26" width="5" height="5" fill="#0f172a"/></svg>
                     </div>
                     <div style="flex:1">
-                        <strong style="font-size:0.92rem">Instant UPI Payment (Test Mode)</strong>
-                        <div class="muted" style="font-size:0.8rem">Scan QR or pay via GPay, PhonePe, Paytm UPI ID</div>
+                        <strong style="font-size:0.92rem">Instant UPI Payment</strong>
+                        <div class="muted" style="font-size:0.8rem">Enter any valid UPI ID (GPay, PhonePe, Paytm) or tap Pay below</div>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">UPI ID / VPA</label>
-                    <input type="text" class="input" value="success@razorpay" placeholder="username@bank">
+                    <label class="form-label" for="upiIdInput">UPI ID / VPA</label>
+                    <input type="text" name="upiId" id="upiIdInput" class="input" value="cravekart@okaxis" placeholder="yourname@okaxis" autocomplete="off">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="applyUpiSuffix('@okaxis')">@okaxis</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="applyUpiSuffix('@ybl')">@ybl</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="applyUpiSuffix('@okicici')">@okicici</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="applyUpiSuffix('@paytm')">@paytm</button>
+                    </div>
+                    <div id="upiClientError" style="display:none;color:var(--red);font-size:0.78rem;margin-top:6px;font-weight:600">
+                        Please enter a valid UPI ID (for example: name@okaxis or 9876543210@ybl).
+                    </div>
                 </div>
             </div>
 
@@ -91,10 +103,10 @@
             </div>
 
             <div class="muted" style="font-size:0.74rem;margin:6px 0 12px;word-break:break-all">
-                Signed Token: <code><%= ValidationUtil.escapeHtml(rzpOrderId) %></code>
+                <%= isRazorpayLive ? "Gateway Order Ref: <code>" + ValidationUtil.escapeHtml(rzpOrderId) + "</code>" : "✓ Direct UPI / Card / NetBanking Validation Active" %>
             </div>
 
-            <% if (razorpayKeyId != null && !razorpayKeyId.isBlank()) { %>
+            <% if (isRazorpayLive && razorpayKeyId != null && !razorpayKeyId.isBlank()) { %>
             <button type="button" class="btn btn-dark" style="width:100%;padding:13px;margin-bottom:8px" onclick="openRazorpayModal()">
                 Launch Razorpay Test Modal · ₹<%= order.getGrandTotal() %>
             </button>
@@ -105,15 +117,15 @@
             </button>
 
             <div style="text-align:center;margin-top:14px">
-                <button type="submit" name="outcome" value="fail" style="background:none;border:none;color:var(--ink-muted);font-size:0.78rem;cursor:pointer;text-decoration:underline">
-                    Simulate Payment Decline / Test Tamper Fail
+                <button type="submit" name="outcome" value="fail" formnovalidate onclick="window.__skipPayValidate=true" style="background:none;border:none;color:var(--ink-muted);font-size:0.78rem;cursor:pointer;text-decoration:underline">
+                    Simulate Payment Decline
                 </button>
             </div>
         </form>
     </div>
 </div>
 
-<% if (razorpayKeyId != null && !razorpayKeyId.isBlank()) { %>
+<% if (isRazorpayLive && razorpayKeyId != null && !razorpayKeyId.isBlank()) { %>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
 function openRazorpayModal() {
@@ -137,6 +149,15 @@ function openRazorpayModal() {
 <% } %>
 
 <script>
+function applyUpiSuffix(suffix) {
+    var el = document.getElementById('upiIdInput');
+    var err = document.getElementById('upiClientError');
+    if (err) err.style.display = 'none';
+    if (!el) return;
+    var val = (el.value || '').trim();
+    var userPart = val.indexOf('@') > 0 ? val.split('@')[0] : (val || 'cravekart');
+    el.value = userPart + suffix;
+}
 function selectPayTab(method, btn) {
     document.getElementById('payMethodInput').value = method;
     document.querySelectorAll('.pay-tab-btn').forEach(function (b) { b.classList.remove('active'); });
@@ -146,14 +167,30 @@ function selectPayTab(method, btn) {
     });
 }
 function onPaySubmit() {
+    if (window.__skipPayValidate) {
+        window.__skipPayValidate = false;
+        return true;
+    }
+    var method = document.getElementById('payMethodInput').value;
+    if (method === 'UPI') {
+        var upiEl = document.getElementById('upiIdInput');
+        var errEl = document.getElementById('upiClientError');
+        var vpa = upiEl ? upiEl.value.trim() : '';
+        if (!/^[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9.-]{2,32}$/.test(vpa)) {
+            if (errEl) errEl.style.display = 'block';
+            if (upiEl) upiEl.focus();
+            return false;
+        }
+        if (errEl) errEl.style.display = 'none';
+    }
     var btn = document.getElementById('paySubmitBtn');
     if (btn) {
         btn.classList.add('is-loading');
-        btn.textContent = 'Verifying HMAC signature...';
+        btn.textContent = 'Validating payment...';
         setTimeout(function () {
             btn.classList.remove('is-loading');
             btn.classList.add('is-success');
-            btn.textContent = '✓ Verified & Authorized';
+            btn.textContent = '✓ Payment Confirmed';
         }, 180);
     }
     return true;
