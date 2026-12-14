@@ -103,18 +103,19 @@
 <button type="button" id="backToTopBtn" class="ck-back-to-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 
 <!-- Floating Help-Chat FAQ Bot -->
-<button type="button" id="helpChatFab" class="help-chat-fab" aria-label="CraveKart Help Chat" title="Need Help?" onclick="toggleHelpChat()">💬</button>
-<div id="helpChatPanel" class="help-chat-panel" role="dialog" aria-label="Help Assistant">
+<button type="button" id="helpChatFab" class="help-chat-fab" aria-label="CraveKart AI Voice Assistant" title="CraveKart AI Voice Assistant" onclick="toggleHelpChat()"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><circle cx="12" cy="2" r="1" fill="currentColor"/><rect x="4" y="6" width="16" height="13" rx="5"/><circle cx="9.2" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="14.8" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M9.5 15.5c1 .8 4 .8 5 0"/><path d="M2 11.5v2M22 11.5v2"/></svg></button>
+<div id="helpChatPanel" class="help-chat-panel" role="dialog" aria-label="CraveKart AI Assistant">
     <div style="padding:12px 16px;background:var(--brand-grad);color:#FFF;display:flex;justify-content:space-between;align-items:center">
-        <strong>🍲 CraveKart Care Bot</strong>
-        <div style="display:flex;align-items:center;gap:8px">
+        <strong>🤖 CraveKart AI</strong>
+        <div style="display:flex;align-items:center;gap:6px">
+            <button type="button" id="helpVoiceLangBtn" onclick="window.cycleHelpVoiceLang && window.cycleHelpVoiceLang()" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.32);color:#FFF;border-radius:999px;padding:3px 8px;font-size:0.68rem;font-weight:700;cursor:pointer" title="Switch speech language (English / Kanglish / Kannada)">IN·EN</button>
             <button type="button" id="helpVoiceAiToggle" onclick="window.toggleJarvisVoiceMode && window.toggleJarvisVoiceMode()" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:#FFF;border-radius:999px;padding:3px 9px;font-size:0.72rem;font-weight:700;cursor:pointer" title="Turn on two-way speaking voice assistant">🗣️ Voice AI: OFF</button>
             <button type="button" onclick="toggleHelpChat()" style="background:none;border:none;color:#FFF;font-weight:800;cursor:pointer">✕</button>
         </div>
     </div>
-    <div id="helpChatMessages" style="padding:12px;display:flex;flex-direction:column;gap:8px;max-height:230px;overflow-y:auto">
-        <div style="background:var(--canvas-soft);color:var(--ink);padding:8px 12px;border-radius:14px 14px 14px 2px;font-size:0.82rem">
-            Hi! Ask about coupons, Delivery OTP, CraveOne VIP, or instant refunds.
+    <div id="helpChatMessages" style="padding:12px;display:flex;flex-direction:column;gap:9px;max-height:310px;overflow-y:auto">
+        <div style="background:var(--canvas-soft);color:var(--ink);padding:9px 12px;border-radius:14px 14px 14px 2px;font-size:0.82rem;line-height:1.42">
+            Namaskara! Ask me anything — coding, jokes, weather, or speak in English / Kanglish to explore menus &amp; order food!
         </div>
     </div>
     <div style="padding:8px 10px;border-top:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap">
@@ -165,7 +166,7 @@
 </nav>
 
 <script src="<%= fCtx %>/js/motion.js?v=20261214a"></script>
-<script src="<%= fCtx %>/js/ui-kit.js?v=20261215b"></script>
+<script src="<%= fCtx %>/js/ui-kit.js?v=20261215e"></script>
 <script src="<%= fCtx %>/js/map-service.js?v=20261214a"></script>
 <script src="<%= fCtx %>/js/app.js?v=20261214a"></script>
 <script src="<%= fCtx %>/js/i18n.js?v=20261214a"></script>

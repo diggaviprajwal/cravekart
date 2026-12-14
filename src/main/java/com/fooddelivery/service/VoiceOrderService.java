@@ -117,7 +117,9 @@ public class VoiceOrderService {
             "option", "options", "variety", "varieties", "quickly", "now", "hey", "hi", "hello", "feel", "feeling",
             "craving", "crave", "hungry", "love", "prefer", "think", "thinking", "maybe", "about", "how",
             "actually", "wait", "instead", "rather", "make", "it", "them", "that", "this", "one", "ones",
-            "those", "these", "just", "only", "uh", "um", "okay", "ok", "sure", "great", "perfect", "thanks", "thank"
+            "those", "these", "just", "only", "uh", "um", "okay", "ok", "sure", "yes", "yeah", "yep", "great", "perfect", "thanks", "thank",
+            "madu", "madi", "haki", "haku", "torisu", "torsu", "beku", "saaku", "saku", "alli", "olage", "rupayi", "rs",
+            "bere", "enadru", "yenadru", "nanage", "nanna", "nanu", "swalpa", "solpa", "guru", "machaa", "maga", "helu", "kodu", "banni"
     ));
 
     private static final Map<String, Integer> WORD_NUMBERS = new HashMap<>();
@@ -137,6 +139,21 @@ public class VoiceOrderService {
         WORD_NUMBERS.put("ten", 10);
         WORD_NUMBERS.put("couple", 2);
         WORD_NUMBERS.put("dozen", 12);
+        WORD_NUMBERS.put("ondu", 1);
+        WORD_NUMBERS.put("ondhu", 1);
+        WORD_NUMBERS.put("eradu", 2);
+        WORD_NUMBERS.put("yeradu", 2);
+        WORD_NUMBERS.put("mooru", 3);
+        WORD_NUMBERS.put("muuru", 3);
+        WORD_NUMBERS.put("muru", 3);
+        WORD_NUMBERS.put("naalku", 4);
+        WORD_NUMBERS.put("nalku", 4);
+        WORD_NUMBERS.put("aidu", 5);
+        WORD_NUMBERS.put("aaru", 6);
+        WORD_NUMBERS.put("elu", 7);
+        WORD_NUMBERS.put("entu", 8);
+        WORD_NUMBERS.put("ombattu", 9);
+        WORD_NUMBERS.put("hattu", 10);
 
         ORDINAL_WORDS.put("first", 0);
         ORDINAL_WORDS.put("1st", 0);
@@ -189,12 +206,24 @@ public class VoiceOrderService {
         SPEECH_TYPO_SYNONYMS.put("alu", "aloo");
         SPEECH_TYPO_SYNONYMS.put("tiki", "tikki");
         SPEECH_TYPO_SYNONYMS.put("tikka", "tikka");
+        SPEECH_TYPO_SYNONYMS.put("mogali", "mughal");
+        SPEECH_TYPO_SYNONYMS.put("mugali", "mughal");
+        SPEECH_TYPO_SYNONYMS.put("moghul", "mughal");
+        SPEECH_TYPO_SYNONYMS.put("dam", "dum");
+        SPEECH_TYPO_SYNONYMS.put("jyada", "zaza");
+        SPEECH_TYPO_SYNONYMS.put("jada", "zaza");
+        SPEECH_TYPO_SYNONYMS.put("zyada", "zaza");
+        SPEECH_TYPO_SYNONYMS.put("sahi", "shahi");
+        SPEECH_TYPO_SYNONYMS.put("autocart", "add to cart");
+        SPEECH_TYPO_SYNONYMS.put("khara", "spicy");
+        SPEECH_TYPO_SYNONYMS.put("kaara", "spicy");
+        SPEECH_TYPO_SYNONYMS.put("sihi", "sweet");
     }
 
     private static final Pattern QTY_WORD_PATTERN = Pattern.compile(
-            "\\b(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|couple|dozen)\\b", Pattern.CASE_INSENSITIVE);
+            "\\b(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|couple|dozen|ondu|ondhu|eradu|yeradu|mooru|muuru|muru|naalku|nalku|aidu|aaru|elu|entu|ombattu|hattu)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern EXPLICIT_QTY_MARKER_PATTERN = Pattern.compile(
-            "\\b(?:make\\s+(?:it|them)|change\\s+(?:quantity|qty)\\s+to|qty|quantity|times|x)\\s+(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\\b",
+            "\\b(?:make\\s+(?:it|them)|change\\s+(?:quantity|qty)\\s+to|qty|quantity|times|x)\\s+(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|ondu|ondhu|eradu|yeradu|mooru|muuru|muru|naalku|aidu)\\b",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern ORDINAL_PATTERN = Pattern.compile(
             "\\b(?:(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|sixth|6th|last)(?:\\s+one)?|(?:number|no|option|item)\\s+(\\d|one|two|three|four|five|six))\\b",
@@ -353,7 +382,32 @@ public class VoiceOrderService {
             }
         }
 
-        // 6. Rejection / "No, not that one" / "I meant the other burger"
+        // 5b. "Same one" / "the same" -> recall previously selected/added dish
+        if (isSameOneIntent(cleaned)) {
+            MenuItem target = null;
+            if (pendingConfirmItemId != null && pendingConfirmItemId > 0) {
+                target = menuDAO.getMenuItemById(pendingConfirmItemId);
+            } else if (state.getLastConfirmedOrAddedItem() != null) {
+                target = menuDAO.getMenuItemById(state.getLastConfirmedOrAddedItem().getItemId());
+            }
+            if (target != null && target.isAvailable()) {
+                Restaurant tr = findById(approved, target.getRestaurantId());
+                int q = qtyInfo.explicit ? qtyInfo.quantity : Math.max(1, state.getLastAddedQuantity());
+                return buildConfirmResult(target, tr, q, res, state, turn);
+            }
+            res.setStatus(Status.CLARIFY_SMALLTALK);
+            res.setRestaurant(activeRest);
+            res.setReply("We haven't confirmed a dish yet — tell me which item you want, and I'll queue it up!");
+            return res;
+        }
+
+        // 6. Dietary / variant swap ("No, the veg one" / "make it veg")
+        if (isVegSwapIntent(cleaned)) {
+            MatchResult vegRes = handleVegSwap(activeRest, approved, state, pendingConfirmItemId, qtyInfo.explicit ? qtyInfo.quantity : pendingConfirmQty, turn);
+            if (vegRes != null) return vegRes;
+        }
+
+        // 6b. Rejection / "No, not that one" / "I meant the other burger"
         if (isRejectionAlternativeIntent(cleaned)) {
             if (pendingConfirmItemId != null && pendingConfirmItemId > 0) {
                 state.excludeItemId(pendingConfirmItemId);
@@ -390,14 +444,29 @@ public class VoiceOrderService {
             return handleCheapestQuery(cleaned, activeRest, approved, state, pendingConfirmItemId, pendingConfirmQty, turn);
         }
 
-        // 8. Pure quantity update when an item is already awaiting confirmation or quantity ("Make it two")
-        if (pendingConfirmItemId != null && pendingConfirmItemId > 0
-                && qtyInfo.explicit
-                && isPureQuantityModification(cleaned)) {
-            MenuItem pi = menuDAO.getMenuItemById(pendingConfirmItemId);
-            if (pi != null) {
-                Restaurant pr = findById(approved, pi.getRestaurantId());
-                return buildConfirmResult(pi, pr, qtyInfo.quantity, res, state, turn);
+        // 8. Pure quantity update when an item is already awaiting confirmation, selected, or just ordered ("Yes, make it three", "Add 3")
+        if (qtyInfo.explicit && isPureQuantityModification(cleaned)) {
+            MenuItem targetPi = null;
+            if (pendingConfirmItemId != null && pendingConfirmItemId > 0) {
+                targetPi = menuDAO.getMenuItemById(pendingConfirmItemId);
+            } else if (state.getLastConfirmedOrAddedItem() != null) {
+                targetPi = menuDAO.getMenuItemById(state.getLastConfirmedOrAddedItem().getItemId());
+            } else if (state.getLastPresentedItems().size() == 1) {
+                targetPi = menuDAO.getMenuItemById(state.getLastPresentedItems().get(0).getItemId());
+            }
+            if (targetPi != null) {
+                Restaurant pr = findById(approved, targetPi.getRestaurantId());
+                return buildConfirmResult(targetPi, pr, qtyInfo.quantity, res, state, turn);
+            }
+            if (!state.getLastPresentedItems().isEmpty()) {
+                state.setQuantityDraft(qtyInfo.quantity);
+                res.setStatus(Status.AMBIGUOUS_ITEMS);
+                res.setRestaurant(activeRest);
+                res.setQuantity(qtyInfo.quantity);
+                res.setItemOptions(state.getLastPresentedItems());
+                res.setReply("Got it — quantity set to " + qtyInfo.quantity + ". Which option would you like: " + buildNumberedOptionsText(state.getLastPresentedItems(), false));
+                res.setSpokenReply("Sure, I noted quantity " + qtyInfo.quantity + ". Which option would you like? " + buildNumberedOptionsText(state.getLastPresentedItems(), true));
+                return res;
             }
         }
 
@@ -1284,7 +1353,7 @@ public class VoiceOrderService {
         return null;
     }
 
-    private List<Restaurant> loadApprovedRestaurantsCached() throws SQLException {
+    public List<Restaurant> loadApprovedRestaurantsCached() throws SQLException {
         long now = System.currentTimeMillis();
         List<Restaurant> snap = cachedApprovedRestaurants;
         if (snap != null && now < cachedApprovedExpiresAt) {
@@ -1313,14 +1382,14 @@ public class VoiceOrderService {
         return out;
     }
 
-    private Restaurant findById(List<Restaurant> list, int id) {
+    public Restaurant findById(List<Restaurant> list, int id) {
         for (Restaurant r : list) {
             if (r.getRestaurantId() == id) return r;
         }
         return null;
     }
 
-    private List<Restaurant> topOpenRestaurants(List<Restaurant> approved, int limit) {
+    public List<Restaurant> topOpenRestaurants(List<Restaurant> approved, int limit) {
         List<Restaurant> out = new ArrayList<>();
         for (Restaurant r : approved) {
             if (r.isOpen()) {
@@ -1333,9 +1402,53 @@ public class VoiceOrderService {
 
     // --- Spoken & Conversational Helper Matchers ---
 
+    public static String transliterateKannadaFoodTokens(String raw) {
+        if (raw == null) return "";
+        boolean hasKn = false;
+        for (int i = 0; i < raw.length(); i++) {
+            char ch = raw.charAt(i);
+            if (ch >= '\u0C80' && ch <= '\u0CFF') { hasKn = true; break; }
+        }
+        if (!hasKn) return raw;
+        return raw
+                .replace("\u200C", "")
+                .replace("ಇನ್ನೊಂದು", " innondu ")
+                .replace("ಒಂದು", " ondu ")
+                .replace("ಎರಡು", " eradu ")
+                .replace("ಮೂರು", " mooru ")
+                .replace("ನಾಲ್ಕು", " naalku ")
+                .replace("ಐದು", " aidu ")
+                .replace("ಆರು", " aaru ")
+                .replace("ಮಸಾಲೆ ದೋಸೆ", " masala dosa ")
+                .replace("ಮಸಾಲ ದೋಸೆ", " masala dosa ")
+                .replace("ರವಾ ದೋಸೆ", " rava dosa ")
+                .replace("ದೋಸೆ", " dosa ")
+                .replace("ಬಿರಿಯಾನಿ", " biryani ")
+                .replace("ಚಿಕನ್", " chicken ")
+                .replace("ಮಟನ್", " mutton ")
+                .replace("ಪನೀರ್", " paneer ")
+                .replace("ಇಡ್ಲಿ", " idli ")
+                .replace("ವಡೆ", " vada ")
+                .replace("ಪೂರಿ", " poori ")
+                .replace("ಪಿಜ್ಜಾ", " pizza ")
+                .replace("ಬರ್ಗರ್", " burger ")
+                .replace("ಐಸ್ ಕ್ರೀಮ್", " ice cream ")
+                .replace("ಖಾರವಾಗಿರುವ", " spicy ")
+                .replace("ಖಾರ", " spicy ")
+                .replace("ಸಿಹಿ", " sweet ")
+                .replace("ಕಾರ್ಟ್‌ಗೆ", " cart ")
+                .replace("ಕಾರ್ಟ್ಗೆ", " cart ")
+                .replace("ಕಾರ್ಟ್", " cart ")
+                .replace("ಮೆನು", " menu ")
+                .replace("ಆರ್ಡರ್", " order ")
+                .replace("ಹಾಕಿ", " add ")
+                .replace("ಸೇರಿಸಿ", " add ")
+                .replace("ತೆಗೆಯಿರಿ", " remove ");
+    }
+
     private static String preNormalizeSpeech(String raw) {
         if (raw == null) return "";
-        String s = raw.toLowerCase(Locale.ROOT).trim()
+        String s = transliterateKannadaFoodTokens(raw).toLowerCase(Locale.ROOT).trim()
                 .replace("'s", " s")
                 .replace("\u2019s", " s")
                 .replace("n't", " not")
@@ -1386,6 +1499,7 @@ public class VoiceOrderService {
 
     private static QuantityExtraction extractConversationalQuantity(String text) {
         if (text == null || text.isEmpty()) return new QuantityExtraction(1, false);
+        text = transliterateKannadaFoodTokens(text);
         // 1. Check explicit quantity cues first: "make it two", "make them 3", "qty 2"
         Matcher expM = EXPLICIT_QTY_MARKER_PATTERN.matcher(text);
         if (expM.find()) {
@@ -1482,10 +1596,133 @@ public class VoiceOrderService {
     }
 
     private static boolean isPureQuantityModification(String s) {
-        String stripped = s.replaceAll("\\b(actually|wait|please|make|it|them|change|quantity|qty|to|of|those|these|give|me|just|only)\\b", " ")
+        String stripped = s.replaceAll("\\b(actually|wait|please|yes|yeah|yep|sure|ok|okay|add|set|make|it|them|change|quantity|qty|to|of|those|these|give|me|just|only|for)\\b", " ")
                 .replaceAll(QTY_WORD_PATTERN.pattern(), " ")
                 .replaceAll("\\s+", " ").trim();
         return stripped.isEmpty();
+    }
+
+    private static boolean isSameOneIntent(String s) {
+        return s.contains("same one") || s.equals("same") || s.equals("the same")
+                || s.contains("same dish") || s.contains("same item")
+                || s.equals("repeat") || s.contains("same again");
+    }
+
+    private static boolean isVegSwapIntent(String s) {
+        return s.contains("the veg one") || s.equals("veg one") || s.contains("make it veg")
+                || s.contains("vegetarian one") || s.contains("veg option")
+                || (s.contains("no") && s.contains("veg") && s.length() <= 24);
+    }
+
+    private MatchResult handleVegSwap(Restaurant activeRest, List<Restaurant> approved,
+                                      VoiceSessionState state, Integer pendingConfirmItemId, int qty, int turn) throws SQLException {
+        if (pendingConfirmItemId != null && pendingConfirmItemId > 0) {
+            state.excludeItemId(pendingConfirmItemId);
+        }
+        Restaurant scopeRest = activeRest;
+        if (scopeRest == null && state.getLastConfirmedOrAddedItem() != null) {
+            scopeRest = findById(approved, state.getLastConfirmedOrAddedItem().getRestaurantId());
+        }
+        List<MenuItem> vegMatches = new ArrayList<>();
+        String baseType = "";
+        if (state.getLastConfirmedOrAddedItem() != null && state.getLastConfirmedOrAddedItem().getName() != null) {
+            String n = state.getLastConfirmedOrAddedItem().getName().toLowerCase(Locale.ROOT);
+            for (String kw : Arrays.asList("biryani", "burger", "dosa", "pizza", "waffle", "wrap", "noodle", "momo")) {
+                if (n.contains(kw)) { baseType = kw; break; }
+            }
+        }
+        if (scopeRest != null) {
+            for (MenuItem m : menuDAO.getMenuItemsByRestaurant(scopeRest.getRestaurantId(), true)) {
+                if (!m.isVeg() || state.getExcludedItemIds().contains(m.getItemId())) continue;
+                if (baseType.isEmpty() || m.getName().toLowerCase(Locale.ROOT).contains(baseType)) {
+                    vegMatches.add(m);
+                }
+            }
+            if (vegMatches.isEmpty() && !baseType.isEmpty()) {
+                for (MenuItem m : menuDAO.getMenuItemsByRestaurant(scopeRest.getRestaurantId(), true)) {
+                    if (m.isVeg() && !state.getExcludedItemIds().contains(m.getItemId())) vegMatches.add(m);
+                }
+            }
+        } else if (!state.getLastPresentedItems().isEmpty()) {
+            for (MenuItem m : state.getLastPresentedItems()) {
+                if (m.isVeg() && m.isAvailable() && !state.getExcludedItemIds().contains(m.getItemId())) vegMatches.add(m);
+            }
+        }
+        if (vegMatches.isEmpty()) return null;
+
+        MatchResult out = new MatchResult();
+        out.setClearPendingConfirm(true);
+        if (vegMatches.size() == 1) {
+            Restaurant r = findById(approved, vegMatches.get(0).getRestaurantId());
+            return buildConfirmResult(vegMatches.get(0), r, Math.max(1, qty), out, state, turn);
+        }
+        List<MenuItem> top = vegMatches.size() > 4 ? vegMatches.subList(0, 4) : vegMatches;
+        state.setLastPresentedItems(top);
+        out.setStatus(Status.AMBIGUOUS_ITEMS);
+        out.setRestaurant(scopeRest);
+        out.setQuantity(Math.max(1, qty));
+        out.setItemOptions(top);
+        out.setReply("Got it — here are the vegetarian options" + (scopeRest != null ? " at " + scopeRest.getName() : "") + ": " + buildNumberedOptionsText(top, false));
+        out.setSpokenReply("Sure, let's switch to vegetarian. " + buildNumberedOptionsText(top, true));
+        return out;
+    }
+
+    /**
+     * Loads approved restaurants and relevant available MySQL menu items so Gemini NLU stays 100% database-grounded.
+     */
+    public GroundingData loadGroundingData(String rawMessage, Restaurant activeRest, VoiceSessionState state) throws SQLException {
+        List<Restaurant> approved = loadApprovedRestaurantsCached();
+        List<MenuItem> candidates = new ArrayList<>();
+        if (activeRest != null) {
+            candidates.addAll(menuDAO.getMenuItemsByRestaurant(activeRest.getRestaurantId(), true));
+        } else {
+            String norm = normalizeForMatch(rawMessage);
+            List<String> toks = tokenizeMeaningful(norm);
+            String sql = "SELECT m.*, COALESCE(m.cuisine_tag, c.name, 'Specials') AS category_name, r.name AS rest_name "
+                    + "FROM menu_items m JOIN restaurants r ON m.restaurant_id = r.restaurant_id "
+                    + "LEFT JOIN menu_categories c ON m.category_id = c.category_id "
+                    + "WHERE r.is_approved = TRUE AND COALESCE(r.status,'APPROVED') = 'APPROVED' "
+                    + "AND r.is_open = TRUE AND m.is_available = TRUE "
+                    + "ORDER BY m.is_bestseller DESC, r.rating DESC";
+            List<MenuItem> matched = new ArrayList<>();
+            List<MenuItem> fallbackBest = new ArrayList<>();
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    MenuItem m = mapQuickMenuItem(rs);
+                    if (fallbackBest.size() < 12) fallbackBest.add(m);
+                    if (!toks.isEmpty()) {
+                        String combined = normalizeForMatch(m.getName() + " " + m.getRestaurantName());
+                        for (String t : toks) {
+                            if (t.length() >= 3 && (combined.contains(t) || phoneticMatch(t, combined))) {
+                                matched.add(m);
+                                break;
+                            }
+                        }
+                    }
+                    if (matched.size() >= 28) break;
+                }
+            }
+            candidates.addAll(matched.isEmpty() ? fallbackBest : matched);
+        }
+        if (state != null && !state.getLastPresentedItems().isEmpty()) {
+            Set<Integer> seen = new HashSet<>();
+            for (MenuItem m : candidates) seen.add(m.getItemId());
+            for (MenuItem m : state.getLastPresentedItems()) {
+                if (seen.add(m.getItemId())) candidates.add(m);
+            }
+        }
+        return new GroundingData(approved, candidates);
+    }
+
+    public static final class GroundingData {
+        public final List<Restaurant> approvedRestaurants;
+        public final List<MenuItem> menuItems;
+        public GroundingData(List<Restaurant> approvedRestaurants, List<MenuItem> menuItems) {
+            this.approvedRestaurants = approvedRestaurants;
+            this.menuItems = menuItems;
+        }
     }
 
     private static boolean isYesHearOptions(String s) {
@@ -1741,6 +1978,63 @@ public class VoiceOrderService {
         return dp[b.length()];
     }
 
+    public List<MenuItem> queryRecommendations(Restaurant activeRest, boolean vegOnly, boolean nonVegOnly,
+                                               boolean spicyOnly, boolean sweetOnly, boolean lightOnly,
+                                               Integer maxPrice, String excludeKeyword, int limit) throws SQLException {
+        List<MenuItem> candidates = new ArrayList<>();
+        String exclLow = excludeKeyword != null ? excludeKeyword.trim().toLowerCase(Locale.ROOT) : "";
+        String sql = "SELECT m.*, COALESCE(m.cuisine_tag, c.name, 'Specials') AS category_name, r.name AS rest_name "
+                + "FROM menu_items m "
+                + "JOIN restaurants r ON m.restaurant_id = r.restaurant_id "
+                + "LEFT JOIN menu_categories c ON m.category_id = c.category_id "
+                + "WHERE r.is_approved = TRUE AND COALESCE(r.status,'APPROVED') = 'APPROVED' "
+                + "AND r.is_open = TRUE AND m.is_available = TRUE "
+                + (activeRest != null ? "AND r.restaurant_id = ? " : "")
+                + "ORDER BY " + (spicyOnly ? "CASE WHEN UPPER(m.spice_level)='HOT' THEN 0 ELSE 1 END, " : "")
+                + (lightOnly ? "m.calories ASC, " : "")
+                + "m.is_bestseller DESC, r.rating DESC, m.price ASC LIMIT 90";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            if (activeRest != null) ps.setInt(1, activeRest.getRestaurantId());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    MenuItem m = mapQuickMenuItem(rs);
+                    String lowName = m.getName() != null ? m.getName().toLowerCase(Locale.ROOT) : "";
+                    if (!exclLow.isEmpty() && lowName.contains(exclLow)) continue;
+                    if (vegOnly && !m.isVeg()) continue;
+                    if (nonVegOnly && m.isVeg()) continue;
+                    if (maxPrice != null && m.getPrice().compareTo(BigDecimal.valueOf(maxPrice)) > 0) continue;
+                    if (spicyOnly) {
+                        String spice = m.getSpiceLevel() != null ? m.getSpiceLevel().toUpperCase(Locale.ROOT) : "";
+                        if (lowName.contains("shikanji") || lowName.contains("cooler") || lowName.contains("latte")
+                                || lowName.contains("coffee") || lowName.contains("shake") || lowName.contains("lemonade")) {
+                            continue;
+                        }
+                        if (!"HOT".equals(spice) && !lowName.contains("spicy") && !lowName.contains("chilli")
+                                && !lowName.contains("peri") && !lowName.contains("andhra")) {
+                            continue;
+                        }
+                    }
+                    if (sweetOnly) {
+                        String txt = (lowName + " " + (m.getCategoryName() != null ? m.getCategoryName() : "")).toLowerCase(Locale.ROOT);
+                        if (!txt.contains("chocolate") && !txt.contains("sundae") && !txt.contains("waffle")
+                                && !txt.contains("cake") && !txt.contains("pastry") && !txt.contains("sweet")
+                                && !txt.contains("jamun") && !txt.contains("dessert")) {
+                            continue;
+                        }
+                    }
+                    if (lightOnly) {
+                        String txt = lowName + " " + (m.getCategoryName() != null ? m.getCategoryName().toLowerCase(Locale.ROOT) : "");
+                        if (txt.contains("biryani") || txt.contains("family pack") || txt.contains("jumbo")) continue;
+                    }
+                    candidates.add(m);
+                    if (candidates.size() >= Math.max(1, limit)) break;
+                }
+            }
+        }
+        return candidates;
+    }
+
     private MenuItem mapQuickMenuItem(ResultSet rs) throws SQLException {
         MenuItem m = new MenuItem();
         m.setItemId(rs.getInt("item_id"));
@@ -1754,6 +2048,7 @@ public class VoiceOrderService {
         m.setAvailable(rs.getBoolean("is_available"));
         m.setBestseller(rs.getBoolean("is_bestseller"));
         try { m.setSpiceLevel(rs.getString("spice_level")); } catch (SQLException ignored) {}
+        try { m.setImageUrl(rs.getString("image_url")); } catch (SQLException ignored) {}
         return m;
     }
 }

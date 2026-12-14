@@ -14,12 +14,16 @@ import com.fooddelivery.service.OtpService;
 import com.fooddelivery.service.PaymentVerificationService;
 import com.fooddelivery.service.RazorpayService;
 import com.fooddelivery.service.TrackingAuthService;
+import com.fooddelivery.service.GeminiVoiceService;
 import com.fooddelivery.service.VoiceOrderService;
 import com.fooddelivery.service.VoiceSessionState;
+import com.fooddelivery.service.VoiceToolExecutor;
+import com.fooddelivery.service.WeatherService;
 import com.fooddelivery.util.CouponUtil;
 import com.fooddelivery.util.DBConnection;
 import com.fooddelivery.util.DatabaseSyncListener;
 import com.fooddelivery.util.LocationUtil;
+import com.fooddelivery.util.MiniJsonParser;
 import com.fooddelivery.util.PasswordUtil;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -28,7 +32,9 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -431,6 +437,140 @@ class CraveKartDomainTest {
                 cheap.getMatchedItem().getItemId(), 1);
         assertEquals(VoiceOrderService.Status.CANCELLED, drop.getStatus());
         assertTrue(drop.isClearPendingConfirm());
+
+        // 7. Indian accent / Hinglish speech-to-text errors & Gemini grounding safety verification
+        VoiceSessionState zazaState = new VoiceSessionState();
+        VoiceOrderService.MatchResult jyada = vos.converse("Jyada chicken dam biryani", null, zazaState, null, 1);
+        assertEquals(VoiceOrderService.Status.CONFIRM_ITEM, jyada.getStatus());
+        assertEquals("ZAZA Mughal Biryani", jyada.getRestaurant().getName());
+        assertEquals("ZAZA Shahi Chicken Dum Biryani", jyada.getMatchedItem().getName());
+
+        VoiceOrderService.MatchResult plusThree = vos.converse("Yes, make it three", null, zazaState,
+                jyada.getMatchedItem().getItemId(), 1);
+        assertEquals(VoiceOrderService.Status.CONFIRM_ITEM, plusThree.getStatus());
+        assertEquals(3, plusThree.getQuantity());
+
+        VoiceOrderService.MatchResult vegSwap = vos.converse("No, the veg one", null, zazaState,
+                plusThree.getMatchedItem().getItemId(), 3);
+        assertTrue(vegSwap.getStatus() == VoiceOrderService.Status.AMBIGUOUS_ITEMS
+                || vegSwap.getStatus() == VoiceOrderService.Status.CONFIRM_ITEM);
+        assertEquals("ZAZA Mughal Biryani", vegSwap.getRestaurant().getName());
+
+        VoiceOrderService.MatchResult add3 = vos.converse("Add 3", null, zazaState,
+                plusThree.getMatchedItem().getItemId(), 1);
+        assertEquals(VoiceOrderService.Status.CONFIRM_ITEM, add3.getStatus());
+        assertEquals(3, add3.getQuantity());
+
+        VoiceOrderService.MatchResult sameOne = vos.converse("Same one", null, zazaState, null, 1);
+        assertEquals(VoiceOrderService.Status.CONFIRM_ITEM, sameOne.getStatus());
+        assertNotNull(sameOne.getMatchedItem());
+
+        // 8. Verify GeminiVoiceService validates real MySQL IDs & rejects hallucinated/protein-mismatched IDs
+        GeminiVoiceService gem = new GeminiVoiceService();
+        List<Restaurant> approved = vos.loadApprovedRestaurantsCached();
+        VoiceSessionState gemState = new VoiceSessionState();
+
+        String validGemJson = "{\"intent\":\"SELECT_ITEM\",\"restaurantId\":16,\"itemId\":46,\"quantity\":3,\"reply\":\"Three ZAZA Shahi Chicken Dum Biryanis for 987 rupees.\"}";
+        GeminiVoiceService.GeminiTurnOutcome validOut = gem.applyVerifiedGeminiJson("Yes, make it three", validGemJson, gemState, approved, null, 1);
+        assertNotNull(validOut);
+        assertNotNull(validOut.matchResult);
+        assertEquals(VoiceOrderService.Status.CONFIRM_ITEM, validOut.matchResult.getStatus());
+        assertEquals("ZAZA Shahi Chicken Dum Biryani", validOut.matchResult.getMatchedItem().getName());
+        assertEquals(3, validOut.matchResult.getQuantity());
+
+        String hallucinatedGemJson = "{\"intent\":\"SELECT_ITEM\",\"restaurantId\":16,\"itemId\":999999,\"quantity\":1,\"reply\":\"Fake item\"}";
+        assertNull(gem.applyVerifiedGeminiJson("fake", hallucinatedGemJson, gemState, approved, null, 1));
+
+        String unconfirmedCartJson = "{\"intent\":\"CONFIRM_ADD_CART\",\"restaurantId\":16,\"itemId\":46,\"quantity\":2,\"reply\":\"Added\"}";
+        GeminiVoiceService.GeminiTurnOutcome blockedAutoCart = gem.applyVerifiedGeminiJson("autocart", unconfirmedCartJson, gemState, approved, null, 1);
+        assertNotNull(blockedAutoCart);
+        assertFalse(blockedAutoCart.executePendingCartAdd);
+        assertEquals(VoiceOrderService.Status.CONFIRM_ITEM, blockedAutoCart.matchResult.getStatus());
+    }
+
+    @Test
+    void miniJsonParserAndWeatherServiceWorkCleanly() {
+        String sample = "{\"candidates\":[{\"content\":{\"parts\":[{\"functionCall\":{\"name\":\"manage_cart\",\"args\":{\"quantity\":2,\"dishQuery\":\"Podi\\u0020Rava\",\"replaceCart\":false},\"id\":\"c1\"},\"thoughtSignature\":\"sigABC\"}]}}]}";
+        Map<String, Object> root = MiniJsonParser.parseObject(sample);
+        List<Object> cands = MiniJsonParser.asList(root.get("candidates"));
+        assertNotNull(cands);
+        assertEquals(1, cands.size());
+        Map<String, Object> c0 = MiniJsonParser.asMap(cands.get(0));
+        Map<String, Object> content = MiniJsonParser.asMap(c0.get("content"));
+        List<Object> parts = MiniJsonParser.asList(content.get("parts"));
+        Map<String, Object> p0 = MiniJsonParser.asMap(parts.get(0));
+        assertEquals("sigABC", MiniJsonParser.asString(p0.get("thoughtSignature"), ""));
+        Map<String, Object> fc = MiniJsonParser.asMap(p0.get("functionCall"));
+        assertEquals("manage_cart", MiniJsonParser.asString(fc.get("name"), ""));
+        Map<String, Object> args = MiniJsonParser.asMap(fc.get("args"));
+        assertEquals(2, MiniJsonParser.asInt(args.get("quantity")));
+        assertEquals("Podi Rava", MiniJsonParser.asString(args.get("dishQuery"), ""));
+        assertEquals(Boolean.FALSE, MiniJsonParser.asBool(args.get("replaceCart")));
+
+        // Malformed JSON must terminate cleanly without infinite loop or OOM
+        Map<String, Object> malformed = MiniJsonParser.parseObject("{\"bad\":[:::invalid]}");
+        assertNotNull(malformed);
+
+        String wx = WeatherService.getCurrentWeatherSummary("Bengaluru");
+        assertNotNull(wx);
+        assertFalse(wx.isBlank());
+    }
+
+    @Test
+    void kanglishRecommendationsAndVoiceToolSafetyPass() throws Exception {
+        VoiceOrderService vos = new VoiceOrderService();
+        assertEquals(2, VoiceOrderService.extractQuantity("eradu dosa cart-ge haki"));
+        assertEquals(3, VoiceOrderService.extractQuantity("muuru masala dosa"));
+        assertEquals(2, VoiceOrderService.extractQuantity("ಎರಡು ದೋಸೆ ಕಾರ್ಟ್‌ಗೆ ಹಾಕಿ."));
+        String knNorm = VoiceOrderService.normalizeForMatch("ಎರಡು ದೋಸೆ ಕಾರ್ಟ್‌ಗೆ ಹಾಕಿ.");
+        assertTrue(knNorm.contains("dosa"));
+        assertTrue(knNorm.contains("cart"));
+
+        List<MenuItem> under200 = vos.queryRecommendations(null, false, false, false, false, false, 200, "biryani", 10);
+        assertFalse(under200.isEmpty());
+        for (MenuItem m : under200) {
+            assertTrue(m.getPrice().compareTo(BigDecimal.valueOf(200)) <= 0, "Expected <= 200, got " + m.getPrice());
+            assertFalse(m.getName().toLowerCase().contains("biryani"), "Excluded biryani still matched: " + m.getName());
+            assertNotNull(m.getImageUrl());
+        }
+
+        VoiceToolExecutor exec = new VoiceToolExecutor();
+        VoiceSessionState state = new VoiceSessionState();
+
+        // Search NH1 & open menu
+        Map<String, Object> searchArgs = new HashMap<>();
+        searchArgs.put("query", "NH1");
+        VoiceToolExecutor.ToolOutcome sr = exec.execute("search_restaurants", searchArgs, state, null, "/FoodDeliveryApp", "/restaurants");
+        assertEquals("SHOW_MENU", sr.uiStatus);
+        assertNotNull(sr.restaurant);
+        assertTrue(sr.restaurant.getName().contains("NH1"));
+        assertFalse(sr.itemOptions.isEmpty());
+
+        // Menu filtered cheapest first & maxPrice 150
+        Map<String, Object> menuArgs = new HashMap<>();
+        menuArgs.put("cheapestFirst", Boolean.TRUE);
+        menuArgs.put("maxPrice", 150);
+        VoiceToolExecutor.ToolOutcome mr = exec.execute("get_restaurant_menu", menuArgs, state, null, "/FoodDeliveryApp", "/restaurants");
+        assertEquals("SHOW_MENU", mr.uiStatus);
+        assertFalse(mr.itemOptions.isEmpty());
+        assertTrue(mr.itemOptions.get(0).getPrice().compareTo(BigDecimal.valueOf(150)) <= 0);
+
+        // Unauthenticated cart add must require login without throwing
+        Map<String, Object> addArgs = new HashMap<>();
+        addArgs.put("operation", "ADD");
+        addArgs.put("dishQuery", "Podi rava dosa");
+        addArgs.put("quantity", 1);
+        VoiceToolExecutor.ToolOutcome cartUnauth = exec.execute("manage_cart", addArgs, state, null, "/FoodDeliveryApp", "/restaurants");
+        assertEquals("AUTH_REQUIRED", cartUnauth.uiStatus);
+        assertNotNull(cartUnauth.matchedItem);
+        assertTrue(cartUnauth.matchedItem.getName().toLowerCase().contains("podi rava"));
+
+        // Unauthenticated order/checkout must require auth and never place order
+        Map<String, Object> coArgs = new HashMap<>();
+        coArgs.put("operation", "CONFIRM_PLACE_ORDER");
+        VoiceToolExecutor.ToolOutcome coUnauth = exec.execute("order_and_checkout", coArgs, state, null, "/FoodDeliveryApp", "/restaurants");
+        assertEquals("AUTH_REQUIRED", coUnauth.uiStatus);
+        assertNull(coUnauth.orderId);
     }
 
     private static MenuItem mkItem(int id, String name, String price) {

@@ -30,11 +30,64 @@ public class VoiceSessionState implements Serializable {
     private boolean awaitingPreference;
     private boolean awaitingOptionReadout;
     private String lastClarifiedTopic;
+    private String preferredLanguage = "AUTO"; // AUTO | EN | KANGLISH | KANNADA
+    private String currentTopic = "GENERAL";
+    private String pendingSpecialInstructions;
+    private boolean awaitingFinalOrderConfirm;
+    private Integer pendingCheckoutAddressId;
+    private String pendingCheckoutPaymentMethod = "COD";
+    private String pendingCheckoutGrandTotal;
 
     private final List<MenuItem> lastPresentedItems = new ArrayList<>();
     private final List<Restaurant> lastRestaurantOptions = new ArrayList<>();
     private final Set<Integer> excludedItemIds = new LinkedHashSet<>();
+    private final List<String> recentTurns = new ArrayList<>();
     private int turnCounter = 0;
+
+    public List<String> getRecentTurns() {
+        return recentTurns;
+    }
+
+    public void appendConversationTurn(String speaker, String text) {
+        if (text == null || text.isBlank()) return;
+        String clean = text.replaceAll("\\s+", " ").trim();
+        if (clean.length() > 320) clean = clean.substring(0, 320) + "...";
+        recentTurns.add(speaker + ": " + clean);
+        while (recentTurns.size() > 10) {
+            recentTurns.remove(0);
+        }
+    }
+
+    public String getPreferredLanguage() { return preferredLanguage; }
+    public void setPreferredLanguage(String preferredLanguage) {
+        if (preferredLanguage != null && !preferredLanguage.isBlank()) {
+            this.preferredLanguage = preferredLanguage.trim().toUpperCase();
+        }
+    }
+    public String getCurrentTopic() { return currentTopic; }
+    public void setCurrentTopic(String currentTopic) {
+        if (currentTopic != null && !currentTopic.isBlank()) {
+            this.currentTopic = currentTopic.trim();
+        }
+    }
+    public String getPendingSpecialInstructions() { return pendingSpecialInstructions; }
+    public void setPendingSpecialInstructions(String s) { this.pendingSpecialInstructions = s; }
+
+    public boolean isAwaitingFinalOrderConfirm() { return awaitingFinalOrderConfirm; }
+    public Integer getPendingCheckoutAddressId() { return pendingCheckoutAddressId; }
+    public String getPendingCheckoutPaymentMethod() { return pendingCheckoutPaymentMethod; }
+    public String getPendingCheckoutGrandTotal() { return pendingCheckoutGrandTotal; }
+    public void setPendingCheckout(int addressId, String paymentMethod, String grandTotal) {
+        this.awaitingFinalOrderConfirm = true;
+        this.pendingCheckoutAddressId = addressId;
+        this.pendingCheckoutPaymentMethod = (paymentMethod != null && !paymentMethod.isBlank()) ? paymentMethod : "COD";
+        this.pendingCheckoutGrandTotal = grandTotal;
+    }
+    public void clearPendingCheckout() {
+        this.awaitingFinalOrderConfirm = false;
+        this.pendingCheckoutAddressId = null;
+        this.pendingCheckoutGrandTotal = null;
+    }
 
     public int nextTurn() {
         return ++turnCounter;
@@ -182,5 +235,6 @@ public class VoiceSessionState implements Serializable {
         this.lastClarifiedTopic = null;
         this.lastPresentedItems.clear();
         this.excludedItemIds.clear();
+        clearPendingCheckout();
     }
 }

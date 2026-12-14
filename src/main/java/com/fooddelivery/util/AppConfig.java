@@ -172,4 +172,24 @@ public final class AppConfig {
     public static boolean isRazorpayConfigured() {
         return !get("payment.razorpay.keyId", "").isEmpty() && !get("payment.razorpay.keySecret", "").isEmpty();
     }
+
+    public static String getGeminiApiKey() {
+        String key = get("gemini.api.key", "");
+        if (!key.isEmpty()) return key;
+        String stdEnv = System.getenv("GEMINI_API_KEY");
+        if (stdEnv != null && !stdEnv.trim().isEmpty()) return stdEnv.trim();
+        String sysProp = System.getProperty("GEMINI_API_KEY");
+        return (sysProp != null && !sysProp.trim().isEmpty()) ? sysProp.trim() : "";
+    }
+
+    public static String getGeminiModel() {
+        String m = get("gemini.model", "");
+        if (!m.isEmpty()) return m;
+        String env = System.getenv("GEMINI_MODEL");
+        return (env != null && !env.trim().isEmpty()) ? env.trim() : "gemini-2.5-flash";
+    }
+
+    public static boolean isGeminiConfigured() {
+        return !getGeminiApiKey().isEmpty();
+    }
 }
