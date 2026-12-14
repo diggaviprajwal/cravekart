@@ -201,7 +201,7 @@ public class OrderServlet extends HttpServlet {
             session.removeAttribute("appliedCoupon");
             if ("COD".equalsIgnoreCase(paymentMethod)) {
                 session.setAttribute("flashSuccess", "Order #" + orderId + " confirmed! Track your meal live below.");
-                resp.sendRedirect(req.getContextPath() + "/track?orderId=" + orderId);
+                resp.sendRedirect(req.getContextPath() + "/track?orderId=" + orderId + "&confirmed=1");
             } else {
                 resp.sendRedirect(req.getContextPath() + "/payment?orderId=" + orderId);
             }

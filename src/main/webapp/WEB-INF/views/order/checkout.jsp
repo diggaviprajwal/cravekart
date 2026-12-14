@@ -465,8 +465,9 @@ function handleCheckoutSubmit() {
     }
     var b = document.getElementById('placeOrderBtn');
     if (b) {
-        b.classList.add('is-loading');
-        b.textContent = 'Placing Order...';
+        b.style.background = '#16A34A';
+        b.style.borderColor = '#16A34A';
+        b.textContent = '✓ Confirming Order...';
     }
     return true;
 }

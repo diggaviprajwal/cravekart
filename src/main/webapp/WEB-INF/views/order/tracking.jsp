@@ -27,7 +27,94 @@
             || "CONFIRMED".equals(order.getOrderStatus())
             || "PREPARING".equals(order.getOrderStatus()));
     boolean isCancelledOrder = "CANCELLED".equals(order.getOrderStatus());
+    boolean showConfirmedTick = "1".equals(request.getParameter("confirmed")) && !isCancelledOrder;
 %>
+<% if (showConfirmedTick) { %>
+<style>
+@keyframes ckConfPop {
+    0%   { opacity: 0; transform: translateY(-8px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ckTickCircle {
+    0%   { transform: scale(0.5); opacity: 0; }
+    70%  { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+@keyframes ckTickDraw {
+    to { stroke-dashoffset: 0; }
+}
+.ck-confirmed-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 6px 0 16px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    border: 1.5px solid #22C55E;
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.14), rgba(34, 197, 94, 0.05));
+    animation: ckConfPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.ck-tick-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background: #16A34A;
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.32);
+    animation: ckTickCircle 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.ck-tick-path {
+    stroke: #FFFFFF;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    stroke-dasharray: 32;
+    stroke-dashoffset: 32;
+    animation: ckTickDraw 0.28s 0.12s ease-out forwards;
+}
+</style>
+<div id="orderConfirmedHero" class="ck-confirmed-card" role="status" aria-live="polite">
+    <div style="display:flex;align-items:center;gap:14px;min-width:0;flex:1">
+        <div class="ck-tick-badge" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="26" height="26">
+                <path class="ck-tick-path" d="M6.5 14.5 L11.5 19.5 L21.5 8.5"/>
+            </svg>
+        </div>
+        <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong style="font-size:1.12rem;color:var(--green, #16A34A)">Order Confirmed!</strong>
+                <span class="status-chip status-DELIVERED" style="font-size:0.72rem">#<%= order.getOrderId() %> · ₹<%= order.getGrandTotal() %></span>
+                <% if (order.getDeliveryOtp() != null && !order.getDeliveryOtp().isBlank()) { %>
+                    <span class="status-chip" style="background:rgba(22,163,74,0.14);color:var(--green, #16A34A);font-size:0.72rem">OTP: <%= ValidationUtil.escapeHtml(order.getDeliveryOtp()) %></span>
+                <% } %>
+            </div>
+            <div class="muted" style="font-size:0.84rem;margin-top:3px">
+                <%= ValidationUtil.escapeHtml(order.getRestaurantName()) %> received your order · Estimated arrival ~<%= etaMins %> mins.
+            </div>
+        </div>
+    </div>
+    <button type="button" onclick="var el=document.getElementById('orderConfirmedHero');if(el)el.style.display='none';"
+            style="background:none;border:1px solid rgba(22,163,74,0.35);color:var(--green, #16A34A);border-radius:999px;padding:4px 11px;font-size:0.78rem;font-weight:700;cursor:pointer">
+        Dismiss ✓
+    </button>
+</div>
+<script>
+if (window.history && window.history.replaceState) {
+    try {
+        var cleanUrl = window.location.pathname + window.location.search.replace(/([?&])confirmed=1(&|$)/, function (m, p1, p2) {
+            return p1 === '?' && p2 === '&' ? '?' : (p2 === '&' ? p1 : '');
+        }).replace(/\?$/, '');
+        window.history.replaceState(null, '', cleanUrl);
+    } catch (e) {}
+}
+</script>
+<% } %>
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:14px 0 18px">
     <div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">

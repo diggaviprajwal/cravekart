@@ -77,7 +77,7 @@ public class PaymentServlet extends HttpServlet {
                     orderId, user.getUserId(), paymentMethod, upiId, rzpOrderId, rzpPayId, rzpSig, attemptSuccess);
             if (txRef != null) {
                 session.setAttribute("flashSuccess", "Payment confirmed (" + txRef + ")! Your order is confirmed.");
-                resp.sendRedirect(req.getContextPath() + "/track?orderId=" + orderId);
+                resp.sendRedirect(req.getContextPath() + "/track?orderId=" + orderId + "&confirmed=1");
             } else {
                 session.setAttribute("flashError", "Payment declined. You can retry with UPI or another payment method.");
                 resp.sendRedirect(req.getContextPath() + "/payment?orderId=" + orderId);

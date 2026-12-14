@@ -185,13 +185,9 @@ function onPaySubmit() {
     }
     var btn = document.getElementById('paySubmitBtn');
     if (btn) {
-        btn.classList.add('is-loading');
-        btn.textContent = 'Validating payment...';
-        setTimeout(function () {
-            btn.classList.remove('is-loading');
-            btn.classList.add('is-success');
-            btn.textContent = '✓ Payment Confirmed';
-        }, 180);
+        btn.style.background = '#16A34A';
+        btn.style.borderColor = '#16A34A';
+        btn.textContent = '✓ Confirming Payment...';
     }
     return true;
 }
