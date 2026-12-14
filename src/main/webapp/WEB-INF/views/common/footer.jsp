@@ -107,7 +107,10 @@
 <div id="helpChatPanel" class="help-chat-panel" role="dialog" aria-label="Help Assistant">
     <div style="padding:12px 16px;background:var(--brand-grad);color:#FFF;display:flex;justify-content:space-between;align-items:center">
         <strong>🍲 CraveKart Care Bot</strong>
-        <button type="button" onclick="toggleHelpChat()" style="background:none;border:none;color:#FFF;font-weight:800;cursor:pointer">✕</button>
+        <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" id="helpVoiceAiToggle" onclick="window.toggleJarvisVoiceMode && window.toggleJarvisVoiceMode()" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:#FFF;border-radius:999px;padding:3px 9px;font-size:0.72rem;font-weight:700;cursor:pointer" title="Turn on two-way speaking voice assistant">🗣️ Voice AI: OFF</button>
+            <button type="button" onclick="toggleHelpChat()" style="background:none;border:none;color:#FFF;font-weight:800;cursor:pointer">✕</button>
+        </div>
     </div>
     <div id="helpChatMessages" style="padding:12px;display:flex;flex-direction:column;gap:8px;max-height:230px;overflow-y:auto">
         <div style="background:var(--canvas-soft);color:var(--ink);padding:8px 12px;border-radius:14px 14px 14px 2px;font-size:0.82rem">
@@ -119,6 +122,21 @@
         <button type="button" class="btn btn-outline btn-sm" style="min-height:30px;padding:3px 9px;font-size:0.72rem" onclick="sendHelpQuery('Delivery OTP?')">OTP</button>
         <button type="button" class="btn btn-outline btn-sm" style="min-height:30px;padding:3px 9px;font-size:0.72rem" onclick="sendHelpQuery('Refunds?')">Refunds</button>
     </div>
+    <div id="helpChatVoiceHint" class="help-chat-voice-hint" aria-live="polite"></div>
+    <form id="helpChatForm" class="help-chat-form" onsubmit="return window.submitHelpChatForm ? window.submitHelpChatForm(event) : false;">
+        <div class="help-chat-input-wrap">
+            <input type="text" id="helpChatInput" class="input help-chat-input" placeholder="Ask FAQ or say order (e.g. 2 dosas)..." autocomplete="off" maxlength="180">
+            <button type="button" id="helpChatMicBtn" class="help-chat-mic-btn" onclick="window.toggleVoiceChatMic && window.toggleVoiceChatMic()" aria-label="Voice input" title="Speak your order or question">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="12" rx="3"/>
+                    <path d="M5 10a7 7 0 0 0 14 0"/>
+                    <line x1="12" y1="19" x2="12" y2="22"/>
+                    <line x1="8" y1="22" x2="16" y2="22"/>
+                </svg>
+            </button>
+        </div>
+        <button type="submit" id="helpChatSendBtn" class="btn btn-primary btn-sm help-chat-send-btn">Send</button>
+    </form>
 </div>
 
 <!-- 5-Tab Mobile Bottom Bar -->
@@ -146,11 +164,11 @@
     </a>
 </nav>
 
-<script src="<%= fCtx %>/js/motion.js?v=20261213a"></script>
-<script src="<%= fCtx %>/js/ui-kit.js?v=20261213a"></script>
-<script src="<%= fCtx %>/js/map-service.js?v=20261213a"></script>
-<script src="<%= fCtx %>/js/app.js?v=20261213a"></script>
-<script src="<%= fCtx %>/js/i18n.js?v=20261213a"></script>
+<script src="<%= fCtx %>/js/motion.js?v=20261214a"></script>
+<script src="<%= fCtx %>/js/ui-kit.js?v=20261215b"></script>
+<script src="<%= fCtx %>/js/map-service.js?v=20261214a"></script>
+<script src="<%= fCtx %>/js/app.js?v=20261214a"></script>
+<script src="<%= fCtx %>/js/i18n.js?v=20261214a"></script>
 <script>
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('<%= fCtx %>/sw.js').catch(function () {});

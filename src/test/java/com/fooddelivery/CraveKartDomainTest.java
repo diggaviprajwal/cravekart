@@ -14,6 +14,8 @@ import com.fooddelivery.service.OtpService;
 import com.fooddelivery.service.PaymentVerificationService;
 import com.fooddelivery.service.RazorpayService;
 import com.fooddelivery.service.TrackingAuthService;
+import com.fooddelivery.service.VoiceOrderService;
+import com.fooddelivery.service.VoiceSessionState;
 import com.fooddelivery.util.CouponUtil;
 import com.fooddelivery.util.DBConnection;
 import com.fooddelivery.util.DatabaseSyncListener;
@@ -286,5 +288,158 @@ class CraveKartDomainTest {
                 System.setProperty("cravekart.app.mode", prev);
             }
         }
+    }
+
+    @Test
+    void voiceOrderingMatcherPreservesVariantsTyposAndAmbiguity() throws Exception {
+        assertEquals(2, VoiceOrderService.extractQuantity("add two masala dosas from vishnu park"));
+        assertEquals(3, VoiceOrderService.extractQuantity("order 3 cold coffees"));
+        assertEquals("boneless chicken biryani", VoiceOrderService.normalizeForMatch("bone less chiken biriyani"));
+
+        MenuItem m1 = mkItem(1, "Meghana Special Chicken Biryani", "340.00");
+        MenuItem m2 = mkItem(2, "Chicken Biryani", "290.00");
+        MenuItem m3 = mkItem(3, "Boneless Chicken Biryani", "320.00");
+        MenuItem m4 = mkItem(4, "Mutton Biryani", "390.00");
+        MenuItem m5 = mkItem(5, "Egg Biryani", "240.00");
+        List<MenuItem> meghanaMenu = List.of(m1, m2, m3, m4, m5);
+
+        // Generic "biryani" must ask for clarification instead of auto-picking #1
+        VoiceOrderService.MenuSelectionResult generic = VoiceOrderService.selectMatchingItems("biryani", meghanaMenu);
+        assertNull(generic.exactUnambiguous);
+        assertEquals(5, generic.candidates.size());
+
+        // Exact & modifier-specific selections
+        VoiceOrderService.MenuSelectionResult spec = VoiceOrderService.selectMatchingItems("meghana special chicken biryani", meghanaMenu);
+        assertNotNull(spec.exactUnambiguous);
+        assertEquals("Meghana Special Chicken Biryani", spec.exactUnambiguous.getName());
+
+        VoiceOrderService.MenuSelectionResult boneless = VoiceOrderService.selectMatchingItems("bone less chiken biriyani", meghanaMenu);
+        assertNotNull(boneless.exactUnambiguous);
+        assertEquals("Boneless Chicken Biryani", boneless.exactUnambiguous.getName());
+
+        VoiceOrderService.MenuSelectionResult regularChicken = VoiceOrderService.selectMatchingItems("chiken biriani", meghanaMenu);
+        assertNotNull(regularChicken.exactUnambiguous);
+        assertEquals("Chicken Biryani", regularChicken.exactUnambiguous.getName());
+
+        // Mutually exclusive proteins must never cross-match via typo distance
+        VoiceOrderService.MenuSelectionResult muttonOnly = VoiceOrderService.selectMatchingItems("mutton biryani", List.of(m2, m3));
+        assertNull(muttonOnly.exactUnambiguous);
+        assertTrue(muttonOnly.candidates.isEmpty());
+
+        // Fuzzy restaurant resolution handles speech mistakes cleanly
+        Restaurant rMeghana = new Restaurant();
+        rMeghana.setRestaurantId(10);
+        rMeghana.setName("Meghana Foods");
+        rMeghana.setOpen(true);
+        Restaurant rPolar = new Restaurant();
+        rPolar.setRestaurantId(11);
+        rPolar.setName("Polar Bear");
+        rPolar.setOpen(true);
+
+        VoiceOrderService vos = new VoiceOrderService();
+        Restaurant foundM = vos.findBestRestaurant("megana", List.of(rMeghana, rPolar));
+        assertNotNull(foundM);
+        assertEquals("Meghana Foods", foundM.getName());
+        Restaurant foundP = vos.findBestRestaurant("polarbeer", List.of(rMeghana, rPolar));
+        assertNotNull(foundP);
+        assertEquals("Polar Bear", foundP.getName());
+
+        // Live DB sanity check against actual approved MySQL restaurants
+        VoiceOrderService.MatchResult dbRes = vos.interpret("Order biryani", null);
+        assertNotNull(dbRes);
+        assertNotNull(dbRes.getReply());
+    }
+
+    @Test
+    void conversationalVoiceEngineHandlesMultiTurnContextCorrectionsAndSuggestions() throws Exception {
+        VoiceOrderService vos = new VoiceOrderService();
+        VoiceSessionState state = new VoiceSessionState();
+
+        // 1. Open hunger / recommendation flow
+        VoiceOrderService.MatchResult r1 = vos.converse("Hi, I am hungry. Can you suggest something good?", null, state, null, 1);
+        assertEquals(VoiceOrderService.Status.SUGGEST_FOOD, r1.getStatus());
+        assertTrue(state.isAwaitingPreference());
+
+        VoiceOrderService.MatchResult r2 = vos.converse("Something non-vegetarian", null, state, null, 1);
+        assertEquals(VoiceOrderService.Status.SUGGEST_FOOD, r2.getStatus());
+        assertFalse(r2.getItemOptions().isEmpty());
+
+        // 2. Dish first -> clarify or narrow -> restaurant -> boneless + quantity
+        VoiceOrderService.MatchResult m1 = vos.converse("I feel like having chicken biryani from Meghana", null, state, null, 1);
+        assertNotNull(m1.getRestaurant());
+        assertEquals("Meghana Foods", m1.getRestaurant().getName());
+        assertTrue(m1.getStatus() == VoiceOrderService.Status.AMBIGUOUS_ITEMS
+                || m1.getStatus() == VoiceOrderService.Status.CONFIRM_ITEM);
+
+        VoiceOrderService.MatchResult m2 = vos.converse("The boneless one, and make it two", null, state,
+                m1.getMatchedItem() != null ? m1.getMatchedItem().getItemId() : null, 1);
+        assertEquals(VoiceOrderService.Status.CONFIRM_ITEM, m2.getStatus());
+        assertNotNull(m2.getMatchedItem());
+        assertTrue(m2.getMatchedItem().getName().toLowerCase().contains("boneless"));
+        assertEquals(2, m2.getQuantity());
+
+        // 3. Mid-flow correction ("Actually, make it egg biryani") replaces instead of stacking
+        VoiceOrderService.MatchResult m3 = vos.converse("Actually, make it egg biryani", null, state,
+                m2.getMatchedItem().getItemId(), m2.getQuantity());
+        assertEquals(VoiceOrderService.Status.CONFIRM_ITEM, m3.getStatus());
+        assertNotNull(m3.getMatchedItem());
+        assertTrue(m3.getMatchedItem().getName().toLowerCase().contains("egg"));
+
+        // 4. Polar Bear multi-turn discovery -> option readout -> "the second one" -> "Two"
+        VoiceSessionState polarState = new VoiceSessionState();
+        VoiceOrderService.MatchResult p1 = vos.converse("I want to order something from Polar Bear", null, polarState, null, 1);
+        assertEquals(VoiceOrderService.Status.SHOW_MENU, p1.getStatus());
+        assertEquals("Polar Bear", p1.getRestaurant().getName());
+
+        VoiceOrderService.MatchResult p2 = vos.converse("Chocolate ice cream", null, polarState, null, 1);
+        assertTrue(p2.getStatus() == VoiceOrderService.Status.ASK_OPTION_READOUT
+                || p2.getStatus() == VoiceOrderService.Status.AMBIGUOUS_ITEMS);
+        assertTrue(p2.getItemOptions().size() >= 2);
+
+        if (p2.getStatus() == VoiceOrderService.Status.ASK_OPTION_READOUT) {
+            VoiceOrderService.MatchResult p2b = vos.converse("Yes", null, polarState, null, 1);
+            assertEquals(VoiceOrderService.Status.AMBIGUOUS_ITEMS, p2b.getStatus());
+        }
+
+        VoiceOrderService.MatchResult p3 = vos.converse("The second one", null, polarState, null, 1);
+        assertEquals(VoiceOrderService.Status.ASK_QUANTITY, p3.getStatus());
+
+        VoiceOrderService.MatchResult p4 = vos.converse("Two", null, polarState, null, 1);
+        assertEquals(VoiceOrderService.Status.CONFIRM_ITEM, p4.getStatus());
+        assertEquals(2, p4.getQuantity());
+
+        // 5. Switch restaurant -> McDonald's + "aloo tikki" -> McAloo Tikki Double Cheese Burger
+        VoiceOrderService.MatchResult sw = vos.converse("Let's change the restaurant", null, polarState,
+                p4.getMatchedItem().getItemId(), 2);
+        assertEquals(VoiceOrderService.Status.ASK_RESTAURANT, sw.getStatus());
+        assertNull(polarState.getActiveRestaurantId());
+
+        VoiceOrderService.MatchResult mc1 = vos.converse("Order from McDonald's", null, polarState, null, 1);
+        assertEquals("McDonald's", mc1.getRestaurant().getName());
+
+        VoiceOrderService.MatchResult mc2 = vos.converse("aloo tikki", null, polarState, null, 1);
+        assertEquals(VoiceOrderService.Status.CONFIRM_ITEM, mc2.getStatus());
+        assertEquals("McAloo Tikki Double Cheese Burger", mc2.getMatchedItem().getName());
+
+        // 6. Cheaper query & abandonment
+        VoiceOrderService.MatchResult cheap = vos.converse("What's cheaper?", null, polarState,
+                mc2.getMatchedItem().getItemId(), 1);
+        assertEquals(VoiceOrderService.Status.CONFIRM_ITEM, cheap.getStatus());
+        assertNotNull(cheap.getMatchedItem());
+
+        VoiceOrderService.MatchResult drop = vos.converse("I don't want it anymore", null, polarState,
+                cheap.getMatchedItem().getItemId(), 1);
+        assertEquals(VoiceOrderService.Status.CANCELLED, drop.getStatus());
+        assertTrue(drop.isClearPendingConfirm());
+    }
+
+    private static MenuItem mkItem(int id, String name, String price) {
+        MenuItem m = new MenuItem();
+        m.setItemId(id);
+        m.setRestaurantId(10);
+        m.setName(name);
+        m.setPrice(new BigDecimal(price));
+        m.setAvailable(true);
+        return m;
     }
 }
